@@ -26,6 +26,8 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - [ ] **De sleutel voor de echte app** (`app.protecturtle`) maken bij Expo, vóór de eerste bouw voor Google Play.
 - [ ] **Vóór de echte versie:** de testknoppen eruit (`src/simple/`, `src/deal/TestCard.tsx`), en `WEBSITE`, `CONTACT_EMAIL` en `APP_DOWNLOAD_URL` invullen in
   `src/config/contact.ts`.
+- [ ] **Ook vóór de echte versie:** rechten die pakketten meebrengen en die wij niet gebruiken eruit halen (`blockedPermissions` in `app.config.ts`), zoals "install
+  referrer". We meten niemand, dus dat moet ook aan de lijst met rechten te zien zijn.
 
 ## Keuzes voor Geoff
 
