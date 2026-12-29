@@ -1,0 +1,93 @@
+import React, { useState } from 'react';
+import { Linking, StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+
+import { GlassCard, GlassButton, NotificationsNotice, PrimaryButton, SettingsScreen, TextButton } from '@/components';
+import { BILLING_ENABLED, PLAY_SUBSCRIPTIONS_URL, PREMIUM_PREVIEW } from '@/config/billing';
+import { restore } from '@/services/billing';
+import { restoreMessage } from '@/lib/billingErrors';
+import { usePremium } from '@/store/premium';
+import { space, useTheme } from '@/theme';
+import { FEATURES } from '@/config/features';
+import { dateLocale, tr } from '@/i18n';
+
+function formatDay(ms: number): string {
+  return new Date(ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Settings → Premium: what you have, and how to change or cancel it. */
+export default function Subscription() {
+  const { c, t } = useTheme();
+  const entitlement = usePremium((s) => s.entitlement);
+  const entitled = usePremium((s) => s.entitled);
+  const apply = usePremium((s) => s.apply);
+  const [note, setNote] = useState('');
+
+  const until = formatDay(entitlement.expiresAt ?? 0);
+  const status = !BILLING_ENABLED
+    ? { title: tr('Everything is included'), text: tr('This version has no paid parts.') }
+    : PREMIUM_PREVIEW && entitled
+      ? { title: tr('Test version'), text: tr('Premium is unlocked for testing. Nothing is charged.') }
+      : !entitlement.active || !entitled
+        ? {
+            title: tr('Free'),
+            text: FEATURES.ai
+              ? tr('Everything Turtle Mode does, for one app, and Think first. Free for good.')
+              : tr('Everything Turtle Mode does, for one app. Free for good.'),
+          }
+        : entitlement.kind === 'lifetime'
+          ? { title: tr('Premium for life'), text: tr('Paid once. Nothing renews.') }
+          : entitlement.kind === 'trial'
+            ? {
+                title: tr('Free trial'),
+                text: entitlement.willRenew
+                  ? tr('Free until {date}. After that Premium continues and Google Play charges you.', { date: until })
+                  : tr('Canceled. Premium stays until {date} and you won’t be charged.', { date: until }),
+              }
+            : {
+                title: 'Premium',
+                text: entitlement.willRenew
+                  ? tr('Renews on {date}.', { date: until })
+                  : tr('Canceled. Premium stays until {date}; after that you keep the free version.', { date: until }),
+              };
+
+  async function onRestore() {
+    setNote('');
+    const outcome = await restore();
+    if (outcome.kind === 'restored') await apply(outcome.entitlement);
+    setNote(restoreMessage(outcome.kind));
+  }
+
+  const subscribed = entitlement.active && entitlement.kind !== 'lifetime' && !PREMIUM_PREVIEW;
+
+  return (
+    <SettingsScreen backLabel={tr('More')} title={tr('Premium')} subtitle={tr('Payments go through Google Play. Your usage data never leaves your phone.')}>
+      <GlassCard style={[styles.card, entitled ? { backgroundColor: c.goldTint, borderColor: c.goldBorder } : null]}>
+        <Text style={[t.bodyMedium, { fontSize: 15, color: entitled ? c.goldText : c.textSecondary }]}>{tr('Your plan')}</Text>
+        <Text style={[t.title, { color: c.textPrimary }]}>{status.title}</Text>
+        <Text style={[t.body, { fontSize: 15, color: c.textSecondary }]}>{status.text}</Text>
+      </GlassCard>
+      {entitled && entitlement.kind === 'trial' && entitlement.willRenew ? (
+        <NotificationsNotice text={tr('Allow them, and we remind you two days before the first payment.')} />
+      ) : null}
+
+      {!entitled ? (
+        <PrimaryButton label={tr('See Premium')} onPress={() => router.push({ pathname: '/paywall', params: { source: 'settings' } })} />
+      ) : null}
+      {subscribed ? (
+        <GlassButton label={tr('Manage or cancel in Google Play')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} />
+      ) : null}
+      <GlassButton label={tr('What Turtle Mode brings you')} onPress={() => router.push('/value')} />
+      <TextButton label={tr('Restore purchases')} onPress={() => void onRestore()} />
+      {note ? <Text accessibilityRole="alert" style={[t.caption, { textAlign: 'center', color: c.textSecondary }]}>{note}</Text> : null}
+
+      <Text style={[t.caption, { color: c.textMuted }]}>
+        {tr('When Premium ends, one app of your choice keeps everything. The others open without a shield. Your agreement and your shells stay, so Premium picks up where you left off.')}
+      </Text>
+    </SettingsScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: space.xs },
+});

@@ -1,0 +1,32 @@
+node_modules/
+.expo/
+web-build/
+
+# Expo prebuild output at the REPO ROOT only. These must stay anchored with a
+# leading slash: an unanchored `android/` also matches
+# modules/turtle-native/android/, which is hand-written source, not output.
+/android/
+/ios/
+
+# Build output from "npm run check:bundle" and "expo export"
+.bundle-check/
+dist/
+
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.keystore
+*.mobileprovision
+google-services.json
+.env
+.env.local
+npm-debug.*
+yarn-error.*
+.DS_Store
+coverage/
+
+# Python bytecode
+__pycache__/
+*.pyc

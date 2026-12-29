@@ -1,0 +1,337 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
+
+import { FEATURES } from '@/config/features';
+import { formatDuration, numberSize, weekdayLetter } from '@/lib/format';
+import type { Period, WeekBar, WhereItWent } from '@/lib/todayDashboard';
+import { MIN_TOUCH, space, useTheme } from '@/theme';
+import { tr, trCount } from '@/i18n';
+
+import AppIcon from './AppIcon';
+import GlassCard from './GlassCard';
+import Icon from './Icon';
+import { ProgressRing } from './Primitives';
+
+/** One color per app, in the order of the list. */
+const APP_COLORS = ['#13A894', '#3FA7E8', '#F2A81D', '#9B8AE6'];
+
+export type TodayDashboardProps = {
+  period: Period;
+  /** Left out on the free version: the week and the month per app are Premium, like the analysis in Insights. */
+  onPeriod?: (p: Period) => void;
+  where: WhereItWent;
+  label: (pkg: string) => string;
+  /** Today's shields per app, and how many times they walked away. */
+  pauses: Record<string, { pauses: number; letGo: number }>;
+  insight: string | null;
+  onSeeAll: () => void;
+  minutesToday: number;
+  /** Those minutes are the whole phone's: the chosen apps have nothing yet. */
+  wholePhone?: boolean;
+  wonBackWeek: number | null;
+  wonBackSeries: number[];
+  /** The time back a week the agreements come to, when they do. */
+  wonBackGoal?: number | null;
+  opens: number;
+  opensYesterday: number | null;
+  letGo: number;
+  pausesTotal: number;
+  thoughtFirst: number;
+  week: WeekBar[];
+  /** Shown full width right under Time back: the Focus card on Today. */
+  afterTimeBack?: React.ReactNode;
+};
+
+/**
+ * Today as tiles (Geoff, 2026-09-29: design K1a). Time won back this week,
+ * where the time went — per app, against the user's own usual, for today, the
+ * week or the month — and small tiles for opened, let go, thought first, the
+ * week. Figures come
+ * from src/lib/todayDashboard.ts; this only draws them.
+ */
+export default function TodayDashboard(p: TodayDashboardProps) {
+  const { c, t } = useTheme();
+
+  return (
+    <View style={styles.grid}>
+      {/* Time back this week, or today's time while there is no "before" yet. */}
+      <Tile wide>
+        {p.wonBackWeek !== null ? (
+          <>
+            <Label text={tr('Time back this week')} />
+            <View style={styles.heroRow}>
+              <Text numberOfLines={1} style={[t.numeric, styles.heroNumber, { fontSize: numberSize(formatDuration(p.wonBackWeek), 38), color: c.textPrimary }]}>
+                {formatDuration(p.wonBackWeek)}
+              </Text>
+              {p.wonBackSeries.length > 1 ? <Sparkline values={p.wonBackSeries} color={c.bar} width={120} height={44} fill /> : null}
+            </View>
+            {p.wonBackGoal ? (
+              <Text style={[t.caption, { fontSize: 13, color: c.link }]}>
+                {tr('Goal: {goal} a week', { goal: formatDuration(p.wonBackGoal) })}
+              </Text>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Label text={p.wholePhone ? tr('Today on your phone') : tr('Today in your apps')} />
+            <Text numberOfLines={1} style={[t.numeric, styles.heroNumber, { color: c.textPrimary }]}>
+              {formatDuration(p.minutesToday)}
+            </Text>
+            <Text style={[t.caption, { fontSize: 13, color: c.textSecondary }]}>
+              {tr('Time back shows up here after your first full day.')}
+            </Text>
+          </>
+        )}
+      </Tile>
+
+      {p.afterTimeBack ? <View style={styles.wide}>{p.afterTimeBack}</View> : null}
+
+      {/* Where the time went. */}
+      <Tile wide>
+        <View style={styles.between}>
+          <Label text={tr('Where your time went')} />
+          {p.onPeriod ? (
+            <PeriodToggle value={p.period} onChange={p.onPeriod} />
+          ) : (
+            <Text style={[t.caption, { fontSize: 12, fontFamily: t.label?.fontFamily, color: c.textSecondary }]}>{tr('Today')}</Text>
+          )}
+        </View>
+        <View style={styles.totalRow}>
+          <Text style={[t.numeric, { fontSize: 30, lineHeight: 34, color: c.textPrimary }]}>{formatDuration(p.where.total)}</Text>
+          {p.where.deltaPct !== null ? (
+            <Text style={[t.caption, { fontSize: 13, color: p.where.deltaPct <= 0 ? c.link : c.amber }]}>
+              {asUsual(p.where.deltaPct, p.period === 'day')}
+            </Text>
+          ) : null}
+        </View>
+
+        {p.where.rows.length === 0 ? (
+          <Text style={[t.body, { fontSize: 15, color: c.textSecondary }]}>{tr('Hardly any time in your apps yet.')}</Text>
+        ) : (
+          <>
+            <View style={styles.stack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {p.where.rows.map((r, i) => (
+                <View key={r.packageName} style={{ flex: Math.max(0.02, r.share), height: 12, backgroundColor: APP_COLORS[i % APP_COLORS.length] }} />
+              ))}
+              {p.where.appCount > p.where.rows.length ? <View style={{ flex: 0.04, height: 12, backgroundColor: c.track }} /> : null}
+            </View>
+            {p.where.rows.map((r, i) => {
+              const color = APP_COLORS[i % APP_COLORS.length]!;
+              const name = p.label(r.packageName);
+              const counts = p.pauses[r.packageName];
+              return (
+                <View
+                  key={r.packageName}
+                  accessible
+                  accessibilityLabel={tr('{app}: {time}', { app: name, time: formatDuration(r.minutes) })}
+                  style={[styles.appRow, { borderTopColor: c.hairline }]}
+                >
+                  <AppIcon packageName={r.packageName} label={name} size={36} />
+                  <View style={styles.appMid}>
+                    <Text numberOfLines={1} style={[t.heading, { fontSize: 16, lineHeight: 21, color: c.textPrimary }]}>{name}</Text>
+                    {r.deltaPct !== null ? (
+                      <Text style={[t.caption, { fontSize: 13, lineHeight: 17, color: r.deltaPct <= 0 ? c.link : c.amber }]}>
+                        {asUsual(r.deltaPct)}
+                      </Text>
+                    ) : null}
+                    {p.period === 'day' && counts && counts.pauses > 0 ? (
+                      <Text style={[t.caption, { fontSize: 13, lineHeight: 17, color: c.textMuted }]}>
+                        {trCount(counts.pauses, 'walked away {m} of 1 time', 'walked away {m} of {n} times', { m: counts.letGo })}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <View style={styles.appRight}>
+                    <Text style={[t.numeric, { fontSize: 18, lineHeight: 22, color: c.textPrimary }]}>{formatDuration(r.minutes)}</Text>
+                    {r.trend.some((v) => v > 0) ? <Sparkline values={r.trend} color={color} width={60} height={20} /> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </>
+        )}
+
+        {p.insight ? (
+          <View style={[styles.insight, { backgroundColor: c.violetTint }]}>
+            <Icon name="bulb" size={18} color={c.violetText} />
+            <Text style={[t.caption, { flex: 1, fontSize: 13, lineHeight: 18, color: c.textSecondary }]}>{p.insight}</Text>
+          </View>
+        ) : null}
+        {p.where.appCount > p.where.rows.length ? (
+          <Pressable accessibilityRole="link" onPress={p.onSeeAll} style={styles.seeAll}>
+            <Text style={[t.button, { fontSize: 14, color: c.link }]}>{tr('See all {n} apps', { n: p.where.appCount })}</Text>
+          </Pressable>
+        ) : null}
+      </Tile>
+
+      <Tile>
+        <Label text={tr('Opened')} />
+        <Text style={[t.numeric, styles.small, { color: c.textPrimary }]}>{trCount(p.opens, 'once', '{n} times')}</Text>
+        {p.opensYesterday !== null ? (
+          <Text style={[t.caption, { fontSize: 12, color: p.opens <= p.opensYesterday ? c.link : c.textSecondary }]}>
+            {p.opens <= p.opensYesterday
+              ? p.opens === p.opensYesterday ? tr('The same as yesterday by now') : tr('{n} fewer than yesterday by now', { n: p.opensYesterday - p.opens })
+              : tr('{n} more than yesterday by now', { n: p.opens - p.opensYesterday })}
+          </Text>
+        ) : null}
+      </Tile>
+
+      <Tile>
+        <Label text={tr('Walked away')} />
+        <View style={styles.ringRow}>
+          <ProgressRing size={46} stroke={6} progress={p.pausesTotal > 0 ? p.letGo / p.pausesTotal : 0} color={c.bar} id="letgo">
+            <View />
+          </ProgressRing>
+          <Text style={[t.numeric, { fontSize: 22, lineHeight: 26, color: c.textPrimary }]}>{tr('{n} of {total}', { n: p.letGo, total: p.pausesTotal })}</Text>
+        </View>
+        <Text style={[t.caption, { fontSize: 12, color: c.textSecondary }]}>{tr('times at your shield')}</Text>
+      </Tile>
+
+      {FEATURES.ai ? (
+        <Tile>
+          <Label text={tr('Thought first')} />
+          <Text style={[t.numeric, styles.small, { color: c.textPrimary }]}>{`${p.thoughtFirst}×`}</Text>
+          <Text style={[t.caption, { fontSize: 12, color: c.textSecondary }]}>{tr('before AI')}</Text>
+        </Tile>
+      ) : null}
+
+      {p.week.length > 0 ? (
+        <Tile wide>
+          <View style={styles.between}>
+            <Label text={tr('Your week')} />
+            {p.week.some((d) => d.before > 0) ? (
+              <Text style={[t.caption, { fontSize: 11, color: c.textMuted }]}>{tr('light = before your turtle')}</Text>
+            ) : null}
+          </View>
+          <WeekChart days={p.week} />
+        </Tile>
+      ) : null}
+
+    </View>
+  );
+
+  function Label({ text }: { text: string }) {
+    return (
+      <Text accessibilityRole="header" style={[t.heading, { fontSize: 16, lineHeight: 21, color: c.textPrimary }]}>
+        {text}
+      </Text>
+    );
+  }
+}
+
+function Tile({ wide = false, children }: { wide?: boolean; children: React.ReactNode }) {
+  return <GlassCard style={[styles.tile, wide ? styles.wide : styles.half]}>{children}</GlassCard>;
+}
+
+/** In words, not with an arrow. `byNow`: a day that is not over is compared with the same part of a usual one. */
+function asUsual(pct: number, byNow = false): string {
+  if (pct === 0) return tr('The same as usual');
+  if (byNow) return pct < 0 ? tr('{pct}% less than usual by now', { pct: -pct }) : tr('{pct}% more than usual by now', { pct });
+  return pct < 0 ? tr('{pct}% less than usual', { pct: -pct }) : tr('{pct}% more than usual', { pct });
+}
+
+function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+  const { c, t } = useTheme();
+  const options: { id: Period; label: string }[] = [
+    { id: 'day', label: tr('Today') },
+    { id: 'week', label: tr('Week') },
+    { id: 'month', label: tr('Month') },
+  ];
+  return (
+    <View accessibilityRole="radiogroup" style={[styles.toggle, { backgroundColor: c.track }]}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(o.id)}
+            // 30 dp tall; above and below it reaches 48 dp without overlapping its neighbours.
+            hitSlop={{ top: 9, bottom: 9, left: 2, right: 2 }}
+            style={[styles.toggleItem, { backgroundColor: on ? c.glass : 'transparent' }]}
+          >
+            <Text style={[t.caption, { fontSize: 13, color: on ? c.textPrimary : c.textSecondary }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Sparkline({ values, color, width, height, fill = false }: { values: number[]; color: string; width: number; height: number; fill?: boolean }) {
+  const max = Math.max(...values, 1);
+  const step = width / Math.max(1, values.length - 1);
+  const pts = values.map((v, i) => [i * step, height - (v / max) * (height - 4) - 2] as const);
+  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const area = `M0,${height} ` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ') + ` L${width},${height} Z`;
+  const gid = `spark${color.slice(1)}${width}`;
+  return (
+    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {fill ? (
+        <>
+          <Defs>
+            <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color} stopOpacity={0.45} />
+              <Stop offset="1" stopColor={color} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Path d={area} fill={`url(#${gid})`} />
+        </>
+      ) : null}
+      <Polyline points={line} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function WeekChart({ days }: { days: WeekBar[] }) {
+  const { c, t } = useTheme();
+  const max = Math.max(1, ...days.map((d) => Math.max(d.minutes, d.before)));
+  return (
+    <View style={styles.week}>
+      {days.map((d) => {
+        const [y, m, dd] = d.key.split('-').map(Number);
+        const weekday = new Date(y!, m! - 1, dd!).getDay();
+        return (
+          <View
+            key={d.key}
+            accessible
+            accessibilityLabel={tr('{day}: {time}', { day: weekdayLetter(weekday), time: formatDuration(d.minutes) })}
+            style={styles.weekCol}
+          >
+            <View style={styles.weekBars}>
+              {d.before > 0 ? <View style={[styles.bar, { height: `${(d.before / max) * 100}%`, backgroundColor: c.track }]} /> : null}
+              <View style={[styles.bar, { height: `${Math.max(2, (d.minutes / max) * 100)}%`, backgroundColor: d.under ? c.bar : c.gold }]} />
+            </View>
+            <Text style={[t.caption, { fontSize: 11, color: c.textMuted }]}>{weekdayLetter(weekday)}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { gap: 8, padding: space.base },
+  wide: { width: '100%' },
+  half: { flexGrow: 1, flexBasis: '45%' },
+  heroRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm },
+  heroNumber: { fontSize: 38, lineHeight: 42 },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap' },
+  stack: { flexDirection: 'row', gap: 2, borderRadius: 6, overflow: 'hidden' },
+  appRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: 2, minHeight: MIN_TOUCH },
+  appMid: { flex: 1, gap: 5 },
+  appRight: { alignItems: 'flex-end', gap: 2 },
+  insight: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14 },
+  seeAll: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  toggle: { flexDirection: 'row', padding: 3, borderRadius: 12, gap: 2 },
+  toggleItem: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
+  small: { fontSize: 26, lineHeight: 30 },
+  ringRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  week: { flexDirection: 'row', gap: 4 },
+  weekCol: { flex: 1, alignItems: 'center', gap: 4 },
+  weekBars: { height: 70, width: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
+  bar: { width: 9, borderRadius: 4.5 },
+});
