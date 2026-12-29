@@ -39,7 +39,7 @@ De map staat nog op **openbaar**: iedereen kan de code en deze plannen lezen.
 
 ## 3. De testapp proberen
 
-De app heet **Protecturtle Test**. Alles van Premium staat erin open, en hij verbruikt niets: je kunt er niet per ongeluk mee kopen.
+De app heet **Protecturtle Test**. Alles van Premium staat erin open. Je kunt er niets mee kopen, dus ook niet per ongeluk.
 
 **Erop zetten**
 

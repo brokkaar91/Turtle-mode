@@ -262,6 +262,7 @@ class TurtleNativeModule : Module() {
      * appear broken.
      */
     OnActivityEntersForeground {
+      ForegroundBus.ownScreenInFront = true
       // A lifecycle hook that throws takes the app down; nothing here is worth that.
       try {
         emitPermissions()
@@ -274,6 +275,8 @@ class TurtleNativeModule : Module() {
         android.util.Log.w(ForegroundBus.TAG, "Health check on resume failed: ${t.message}")
       }
     }
+
+    OnActivityEntersBackground { ForegroundBus.ownScreenInFront = false }
   }
 
   private fun emitPermissions() {

@@ -428,12 +428,23 @@ object ForegroundBus {
     if (!sent && watched) showWithoutListener(packageName, now)
   }
 
+  /** One of our own screens is in front (the shield, or the app itself). Kept by TurtleNativeModule. */
+  @Volatile
+  var ownScreenInFront: Boolean = false
+
   /**
    * The service just connected and `current` was open already, so it never
    * reports itself: right after a phone has started, or when Android restarted
    * the service while someone was scrolling. Not when an app reported meanwhile.
    */
   fun publishAlreadyOpen(current: String?) {
+    // With our own screen in front no other app is open. On a phone that is very
+    // busy the usage log runs behind: it still said "home screen", and the shield
+    // that was up was taken away for it (the Android test of 2026-12-29).
+    if (ownScreenInFront) {
+      Log.i(TAG, "our own screen is in front; the usage log says $current")
+      return
+    }
     if ((lastPackage != null && lastPackage != SCREEN_OFF) || current == null) return
     publishForeground(current, "usage-stats")
   }
