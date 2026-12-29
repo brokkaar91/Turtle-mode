@@ -10,8 +10,8 @@ const { pose, thing, fonts, slab, cloud, COLORS: C, INK } = require('./kit.js');
 const [, , OUT = 'clips', only = 'nitro,night,race', langs = 'nl,en'] = process.argv, W = 1080, H = 1920, FPS = 30;
 
 const WORDS = {
-  nl: { soon: 'Binnenkort voor Android', wins: 'Traag<br>wint.', nitro: ['Dit is Nitro.', 'Nitro is niet snel.', 'Hij was er toch eerder dan jij.'], night: ['POV: het is 02:14', 'nog één filmpje', 'Nee.', '02:14'], days: ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'], versus: 'Haas tegen schildpad' },
-  en: { soon: 'Coming soon to Android', wins: 'Slow<br>wins.', nitro: ['This is Nitro.', 'Nitro is not fast.', 'He still got here first.'], night: ['POV: it’s 2:14 AM', 'just one more video', 'No.', '2:14'], days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], versus: 'Hare vs. turtle' },
+  nl: { soon: 'Binnenkort voor Android', wins: 'Traag<br>wint.', nitro: ['Dit is Nitro.', 'Nitro is niet snel.', 'Hij was er toch eerder dan jij.'], night: ['POV:<br>het is 02:14', 'nog één filmpje', 'Nee.'], days: ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'], versus: 'Haas tegen schildpad' },
+  en: { soon: 'Coming soon to Android', wins: 'Slow<br>wins.', nitro: ['This is Nitro.', 'Nitro is not fast.', 'He still got here first.'], night: ['POV:<br>it’s 2:14 AM', 'just one more video', 'No.'], days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], versus: 'Hare vs. turtle' },
 };
 const box = (id, inner, style = '') => `<div id="${id}" class="b" style="${style}">${inner}</div>`;
 const say = (id, text, size, color, top = 230) => box(id, text, `left:70px;width:940px;top:${top}px;text-align:center;font:800 ${size}px/1.02 'Baloo 2';letter-spacing:-.015em;color:${color};text-wrap:balance`);
@@ -19,6 +19,8 @@ const wave = (y, color, len = 480, a = 26) => { let d = `M-600 ${y}`; for (let x
 const beach = `<svg class="b" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible"><g id="sea2">${wave(1130, '#A5E3EA')}</g><g id="sea1">${wave(1180, '#7ED7E8')}</g>
   <path d="M-200 1390C200 1330 700 1400 1300 1350V1920H-200Z" fill="${C.sand}"/><path d="M-200 1700C300 1640 800 1730 1300 1670V1920H-200Z" fill="#F5D79A"/></svg>`;
 const NIGHT = '#061425';
+/** The finish: a checkered strip over both lanes. */
+const finish = Array.from({ length: 24 }, (_, i) => `<rect x="${802 + (i % 2) * 24}" y="${1246 + Math.floor(i / 2) * 28}" width="24" height="28" fill="${Math.floor(i / 2) % 2 === i % 2 ? INK : '#fff'}"/>`).join('');
 /** The last two seconds, the same for every clip: he, the slogan, the name. */
 const end = (w, dark) => box('end', `
   ${box('endWave', `<svg width="${W}" height="${H + 160}" viewBox="0 0 ${W} ${H + 160}" style="display:block"><path d="M0 80Q135 0 270 80T540 80T810 80T1080 80V${H + 160}H0Z" fill="${dark ? '#0E4260' : '#BFF3E6'}"/></svg>`, 'top:0;left:0')}
@@ -45,15 +47,15 @@ const CLIPS = {
       $('cam').set(`scale(${1 + 0.1 * k.ease(k.part(t, 7.7, 9))})`);
     } },
   // A dark room. The screen goes on, and he is already sitting on it.
-  night: { seconds: 10.5, dark: true, html: (w) => `<div class="b" style="inset:0;background:${NIGHT}"></div>${box('window', `<svg width="420" height="520" viewBox="0 0 420 520"><rect x="10" y="10" width="400" height="500" rx="26" fill="#10314C" stroke="#1C4562" stroke-width="16"/><circle cx="290" cy="150" r="54" fill="#FFE9A6"/><g fill="#fff"><circle cx="90" cy="110" r="5"/><circle cx="150" cy="210" r="4"/><circle cx="330" cy="330" r="5"/><circle cx="80" cy="380" r="4"/><circle cx="260" cy="430" r="4"/></g><path d="M210 10V510M10 260H410" stroke="#1C4562" stroke-width="14"/></svg>`, 'left:600px;top:520px;opacity:.75')}
+  night: { seconds: 10.5, dark: true, html: (w) => `<div class="b" style="inset:0;background:${NIGHT}"></div>${box('window', `<svg width="420" height="520" viewBox="0 0 420 520"><rect x="10" y="10" width="400" height="500" rx="26" fill="#10314C" stroke="#1C4562" stroke-width="16"/><circle cx="290" cy="150" r="54" fill="#FFE9A6"/><g fill="#fff"><circle cx="90" cy="110" r="5"/><circle cx="150" cy="210" r="4"/><circle cx="330" cy="330" r="5"/><circle cx="80" cy="380" r="4"/><circle cx="260" cy="430" r="4"/></g><path d="M210 10V510M10 260H410" stroke="#1C4562" stroke-width="14"/></svg>`, 'left:610px;top:670px;opacity:.75')}
     <div class="b" style="left:0;top:1560px;width:1080px;height:360px;background:#0E2740;border-top:14px solid #1C4562"></div>
     <div id="cam" class="b" style="inset:0;width:1080px;height:1920px;transform-origin:540px 1180px">${box('glow', '', `left:-160px;top:560px;width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(127,214,255,.62),rgba(164,123,239,.26) 45%,transparent)`)}
-    ${box('off', `<div style="filter:brightness(.32)">${slab(840)}</div>`, 'left:120px;top:1470px')}${box('on', slab(840), 'left:120px;top:1470px')}${box('time', w.night[3], `left:120px;width:840px;top:1484px;text-align:center;font:800 84px/1 'Baloo 2';color:#fff`)}
+    ${box('off', `<div style="filter:saturate(.35) brightness(.2)">${slab(840)}</div>`, 'left:120px;top:1470px')}${box('on', slab(840), 'left:120px;top:1470px')}
     ${box('dim', pose('mehNight', 790), 'left:120px;width:840px;top:755px;display:flex;justify-content:center;filter:brightness(.2)')}${box('him', pose('mehNight', 790), 'left:120px;width:840px;top:755px;display:flex;justify-content:center')}</div>
     ${say('s0', w.night[0], 146, '#fff')}${box('s1', `<div style="display:inline-block;background:#fff;color:${INK};border:9px solid ${INK};border-radius:60px 60px 60px 14px;padding:30px 54px 20px;font:800 84px/1.1 'Baloo 2'"><span id="typed"></span><span id="caret" style="color:#30BEA4">|</span></div>`, 'left:70px;top:300px;white-space:nowrap')}${say('s2', w.night[2], 420, '#fff', 210)}`,
     draw: (t, $, k, w) => {
       const on = t > 1.5 && t < 8.25 ? (t < 1.58 || (t > 1.66 && t < 1.72) ? 0.5 : 1) : 0;
-      $('glow').see(on * (0.9 + 0.1 * Math.sin(t * 5))); $('on').see(on); $('time').see(t < 1.5 ? 0 : 0); $('him').see(on); $('dim').see(t < 1.5 ? 0 : 1);
+      $('glow').see(on * (0.9 + 0.1 * Math.sin(t * 5))); $('on').see(on); $('him').see(on); $('dim').see(t < 1.5 ? 0 : 1);
       $('s0').word(t, 0, 3, true); $('s1').word(t, 3.15, 6.05);
       const n = Math.floor(k.part(t, 3.4, 4.7) * w.night[1].length); $('typed').text(w.night[1].slice(0, n)); $('caret').see(Math.floor(t * 2.4) % 2 ? 1 : 0);
       const hit = k.part(t, 6.35, 6.5); $('s2').show(t > 6.35 && t < 8.6); $('s2').set(`scale(${1.9 - 0.9 * hit})`); $('s2').see(hit);
@@ -61,29 +63,29 @@ const CLIPS = {
       $('cam').set(`translate(${(Math.sin(t * 90) * shake).toFixed(1)}px,${(Math.cos(t * 77) * shake).toFixed(1)}px) scale(${near.toFixed(4)})`);
     } },
   // A week in nine seconds.
-  race: { seconds: 13, dark: false, html: (w) => `<div id="sky" class="b" style="inset:0"></div>${box('sun', `<svg width="220" height="220"><circle cx="110" cy="110" r="100" fill="#FFE07A"/></svg>`, 'left:0;top:0')}${beach}<div id="dusk" class="b" style="inset:0;background:#16395C"></div>
-    <svg class="b" width="${W}" height="${H}"><path d="M70 1440H1010M70 1690H1010" stroke="#fff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-dasharray="46 40"/></svg>
-    ${box('flag', thing('flag', 420), 'left:800px;top:1090px')}
-    ${box('hareRun', pose('hareRun', 300), 'left:0;top:1130px')}${box('hareSit', `<div style="position:relative">${pose('hareOops', 300)}<div class="b" style="left:176px;top:150px;transform:rotate(-12deg)">${thing('phone', 130)}</div></div>`, 'left:0;top:1130px')}${box('hareSleep', pose('hareSleep', 210), 'left:0;top:1226px')}${box('hareOops', pose('hareOops', 300), 'left:0;top:1130px')}
-    ${box('nitro', pose('run', 370), 'left:0;top:1330px')}${box('joy', pose('joy', 430), 'left:0;top:1275px')}
-    ${box('likes', [0, 1, 2, 3].map((i) => `<div id="like${i}" class="b">${thing('heart', 90)}</div>`).join(''), 'left:0;top:1080px')}
-    ${say('versus', w.versus, 84, INK, 470)}${w.days.map((d, i) => say(`day${i}`, d, 190, INK, 250)).join('')}`,
+  race: { seconds: 13, dark: false, html: (w) => `<div id="sky" class="b" style="inset:0"></div>${box('sun', `<svg width="220" height="220"><circle cx="110" cy="110" r="100" fill="#FFE07A"/></svg>`, 'left:0;top:0')}<div class="b" style="left:0;right:0;top:1500px;bottom:0;background:#F5D79A"></div>${box('shore', beach, 'left:0;top:-210px')}<div id="dusk" class="b" style="inset:0;background:#16395C"></div>
+    <svg class="b" width="${W}" height="${H}"><path d="M50 1246H820M50 1580H820" stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linecap="round" stroke-dasharray="46 40"/>${finish}</svg>
+    ${box('flag', thing('flag', 330), 'left:742px;top:912px')}
+    ${box('hareRun', pose('hareRun', 300), 'left:0;top:940px')}${box('hareSit', `<div style="position:relative">${pose('hareRun', 300)}<div class="b" style="left:150px;top:118px;transform:rotate(-14deg)">${thing('phone', 120)}</div></div>`, 'left:0;top:940px')}${box('hareSleep', pose('hareSleep', 210), 'left:0;top:1036px')}${box('hareOops', pose('hareOops', 300), 'left:0;top:940px')}
+    ${box('nitro', pose('run', 340), 'left:0;top:1244px')}${box('joy', pose('joy', 400), 'left:0;top:1190px')}
+    ${box('likes', [0, 1, 2, 3].map((i) => `<div id="like${i}" class="b">${thing('heart', 90)}</div>`).join(''), 'left:0;top:880px')}
+    ${say('versus', w.versus, 84, INK, 470)}${w.days.map((d, i) => say(`day${i}`, d, 178, INK, 256)).join('')}`,
     draw: (t, $, k, w) => {
       const D = 1.25, day = Math.min(6, Math.floor(t / D)), inDay = Math.min(1, (t - day * D) / D), week = Math.min(7, t / D);
       w.days.forEach((_, i) => { $(`day${i}`).show(i === day && t < 10.8); if (i === day) $(`day${i}`).set(`scale(${i || inDay > 0.2 ? 1 + 0.12 * (1 - k.ease(k.part(inDay, 0, 0.16))) * (i ? 1 : 0) : 1})`); });
       $('versus').word(t, 0, 2.3, true);
       // Every day the sun comes up and goes down.
-      const up = Math.sin(inDay * Math.PI), late = t > 7 * D; $('sun').set(`translate(${late ? 700 : -60 + inDay * 960}px,${1080 - (late ? 0.55 : up) * 420}px)`); $('dusk').see(late ? 0 : 0.4 * (1 - k.part(up, 0, 0.55)));
+      const up = Math.sin(inDay * Math.PI), late = t > 7 * D; $('sun').set(`translate(${late ? 700 : -60 + inDay * 960}px,${920 - (late ? 0.55 : up) * 330}px)`); $('dusk').see(late ? 0 : 0.4 * (1 - k.part(up, 0, 0.55)));
       $('sky').color('background', 'linear-gradient(#BFF3E6,#DDF7EE 45%,#FFF1CF 62%)'); $('sea1').x(Math.sin(t * 1.3) * 34); $('sea2').x(Math.cos(t) * 40);
       // The hare: gone on Monday, on his phone on Tuesday, asleep from Wednesday, awake when it is over.
-      const hx = 20 + 470 * k.ease(k.part(t, 0.25, 1.15)), wake = 7 * D - 0.35, state = t < 1.2 ? 'hareRun' : t < 2 * D + 0.35 ? 'hareSit' : t < wake ? 'hareSleep' : 'hareOops';
+      const hx = 20 + 420 * k.ease(k.part(t, 0.25, 1.15)), wake = 7 * D - 0.35, state = t < 1.2 ? 'hareRun' : t < 2 * D + 0.35 ? 'hareSit' : t < wake ? 'hareSleep' : 'hareOops';
       for (const s of ['hareRun', 'hareSit', 'hareSleep', 'hareOops']) $(s).show(s === state);
       $(state).set(`translate(${hx}px,${state === 'hareRun' ? -Math.abs(Math.sin(t * 16)) * 42 : state === 'hareOops' ? -90 * Math.sin(k.part(t, wake, wake + 0.35) * Math.PI) : 0}px)${state === 'hareSleep' ? ` scale(1,${(1 + 0.03 * Math.sin(t * 3)).toFixed(3)})` : ''}`);
       for (let i = 0; i < 4; i++) { const p = k.part(t, 1.35 + i * 0.32, 2.35 + i * 0.32); $(`like${i}`).see(p > 0 && p < 1 ? 1 - p : 0); $(`like${i}`).set(`translate(${hx + 200 + (i % 2 ? 50 : -20)}px,${40 - p * 260}px) scale(${0.7 + p * 0.5})`); }
       // Nitro: as fast on Sunday as on Monday.
-      const nx = -10 + 730 * Math.min(1, week / 6.75), won = week >= 6.75;
+      const nx = 0 + 640 * Math.min(1, week / 6.75), won = week >= 6.75;
       $('nitro').show(!won); $('joy').show(won); $('nitro').set(`translate(${nx}px,${(-Math.abs(Math.sin(t * 4.6)) * 12).toFixed(1)}px) rotate(${(Math.sin(t * 4.6) * 3.4).toFixed(2)}deg)`);
-      $('joy').set(`translate(${nx - 40}px,${(-Math.abs(Math.sin((t - 8.4) * 5)) * 60 * (1 - k.part(t, 8.4, 10.4))).toFixed(1)}px)`);
+      $('joy').set(`translate(${nx - 30}px,${(-Math.abs(Math.sin((t - 8.4) * 5)) * 60 * (1 - k.part(t, 8.4, 10.4))).toFixed(1)}px)`);
     } },
 };
 

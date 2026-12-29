@@ -54,7 +54,7 @@ function phone(src, w, { style = '', dark = false } = {}) {
 
 /** A phone lying flat, for Nitro to sit on. The light of its screen still comes out from under him. */
 function slab(w, { glow = '#7FD6FF', style = '' } = {}) {
-  const id = `s${n++}`;
+  const id = `slab${n++}`; // never a short one: a clip has boxes called s0, s1 …
   return `<svg width="${w}" height="${w * 0.27}" viewBox="0 0 1000 270" style="display:block;overflow:visible;${style}">
     <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#A47BEF"/><stop offset=".5" stop-color="${glow}"/><stop offset="1" stop-color="#F2736A"/></linearGradient></defs>
     <path d="M118 30Q134 8 164 8L836 8Q866 8 882 30L982 190Q996 214 980 236Q966 256 936 256L64 256Q34 256 20 236Q4 214 18 190Z" fill="#0B1A2E" stroke="${INK}" stroke-width="16" stroke-linejoin="round"/>
