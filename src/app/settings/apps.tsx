@@ -99,7 +99,7 @@ export default function AppsSettings() {
       tr('Now that is {current}. Make an agreement for {app} instead, or for all of them with Premium?', { current: appName(current.package, current.label), app: name }),
       [
         { text: tr('Cancel'), style: 'cancel' },
-        { text: tr('All of them'), onPress: () => requirePremium('apps') },
+        { text: tr('All of them'), onPress: () => requirePremium() },
         { text: tr('{app} instead', { app: name }), onPress: pick },
       ],
       { cancelable: true },

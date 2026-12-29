@@ -19,7 +19,8 @@ import { useUsage } from '@/store/usage';
 /**
  * "Delete everything": the data, and everything that still acts on it — the
  * scheduled reminders, the timers of running blocks and the apps detection
- * watches or reads. A purchase is kept: it belongs to the Google account.
+ * watches or reads. A purchase is kept, as it belongs to the Google account, and
+ * so is the date the free month began.
  */
 export async function deleteEverything(): Promise<void> {
   const sessions = await activeDeepPauseSessions().catch(() => []);
@@ -33,9 +34,8 @@ export async function deleteEverything(): Promise<void> {
     // Notifications not allowed: nothing was scheduled.
   });
 
-  const premium = usePremium.getState();
   useOnboarding.setState({ measured: null, measuring: false });
-  await premium.apply(premium.entitlement);
+  await usePremium.getState().keep();
 
   useDeal.getState().forget();
   useCheckIn.getState().forget();

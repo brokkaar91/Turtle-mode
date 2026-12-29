@@ -11,7 +11,7 @@ import {
   UsageAccessNotice,
   useNeedsUsageAccess,
 } from '@/components';
-import { PLAN_AMOUNTS, PREMIUM_PREVIEW, euro } from '@/config/billing';
+import { PLAN_AMOUNTS, euro } from '@/config/billing';
 import { getSetting, setSetting } from '@/db/repositories';
 import { tr, trCount } from '@/i18n';
 import { phoneRegion } from '@/i18n/detect';
@@ -34,15 +34,14 @@ import { space, useTheme } from '@/theme';
 
 type Way = 'life' | 'money';
 
-/** Dollars on a phone from the US, where the plans have the same numbers in dollars; euros elsewhere. */
+/** Dollars on a phone from the US, where the listed prices have the same numbers in dollars; euros elsewhere. */
 function currency(): '$' | '€' {
   return phoneRegion() === 'US' ? '$' : '€';
 }
 
-/** A whole amount: "€468", "$468", and "468 €" in German and French, like the prices from Google. */
+/** A whole amount: "€468", "$468", and "€ 468" in Dutch. */
 function whole(n: number): string {
-  if (currency() === '$') return `$${n}`;
-  return `€${n}`;
+  return currency() === '$' ? `$${n}` : euro(n, 0);
 }
 
 /** "€0.11", "€3.33", and whole amounts from 100 ("€468"), the way people say them. */
@@ -60,10 +59,10 @@ function hourValueLabel(v: number): string {
 function planName(cost: Cost): string {
   switch (cost.plan) {
     case 'free': return tr('Free version');
-    case 'trial': return tr('Free trial');
+    case 'month': return tr('Your free month');
     case 'monthly': return tr('Monthly plan');
-    case 'lifetime': return tr('Premium for life');
-    default: return tr('Yearly plan');
+    case 'lifetime': return tr('Paid once');
+    default: return 'Premium';
   }
 }
 
@@ -78,7 +77,7 @@ export default function ValueScreen() {
   const { c, t } = useTheme();
   const needsUsage = useNeedsUsageAccess();
   const settings = useSettings();
-  const entitlement = usePremium((s) => s.entitlement);
+  const { plan, freeUntil, entitlement } = usePremium();
   const [perDay, setPerDay] = useState<number[] | null>(null);
   const [hourValue, setHourValue] = useState(DEFAULT_HOUR_VALUE);
   const [way, setWay] = useState<Way>('life');
@@ -98,12 +97,7 @@ export default function ValueScreen() {
       .catch(() => setPerDay([]));
   }, [settings.startedAt, before, chosen]);
 
-  const now = Date.now();
-  // A test build unlocks Premium without a purchase; price it as the yearly plan, and say so.
-  const testPrice = PREMIUM_PREVIEW && !entitlement.active;
-  const cost = testPrice
-    ? { perMonth: PLAN_AMOUNTS.yearly / 12, plan: 'yearly' as const }
-    : monthlyCost(entitlement, PLAN_AMOUNTS, now, settings.startedAt);
+  const cost = monthlyCost({ plan, freeUntil, purchasedAt: entitlement.purchasedAt ?? null }, PLAN_AMOUNTS, Date.now(), settings.startedAt);
 
   function changeHourValue(v: number) {
     setHourValue(v);
@@ -235,9 +229,7 @@ export default function ValueScreen() {
 
       <PrimaryButton label={tr('Share my month')} onPress={share} />
       <Text style={[t.caption, { textAlign: 'center', color: c.textMuted }]}>
-        {testPrice
-          ? tr('Test version: priced as the yearly plan. Hours are measured on this phone and compared with your week before Protecturtle.')
-          : tr('Hours are measured on this phone and compared with your week before Protecturtle. The price is your plan’s; the value of an hour is the one you chose.')}
+        {tr('Hours are measured on this phone and compared with your week before Protecturtle. The price is your plan’s; the value of an hour is the one you chose.')}
       </Text>
     </SettingsScreen>
   );

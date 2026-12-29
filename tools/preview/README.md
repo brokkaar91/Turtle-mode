@@ -16,7 +16,7 @@ route: `ok`, or errors, `CUT` (cut-off text), `OUT` (text outside the screen), `
 Routes start with a slash; `/today@@Focus@@Nacht` taps those buttons after opening. `DPR=2` gives sharp pictures for Geoff, `HEIGHT=640` a small phone (780 otherwise), `NOGROW=1` only what is on screen, `MOTION=1` with animations, `REAL=1` without the word "preview" on a pause, `SMALL=1` also lists buttons under
 48 dp. Run a few of these next to each other in one command; four at a time is fine.
 
-Query: `lang=nl|en` · `premium=0|1` · `trial=1` (with premium=1: in the free month) · `onboarded=0` (first start) · `detect=0` (accessibility off) ·
+Query: `lang=nl|en` · `premium=0|1` (paid once; `plan=monthly|canceled`: per month) · `month=3` (nothing bought, day three of the free month) · `free=1` (that month is over: one app) · `seen=1` (its card was read) · `onboarded=0` (first start) · `detect=0` (accessibility off) ·
 `usage=0` (no usage access) · `notif=0` (no notifications) · `grant=1` (a switch goes on when the app sends you to it) · `days=N` (days since install) · `apps=N` (chosen apps) · `game=0` (no game yet) · `news=1` (the morning) · `skin=coral` · `name=Sushi` · `look=dark|light` · `friend=Sam` (gambling and 18+ sites locked, Sam has the key) · `overlay=0|1` (show on top) · `empty=1` (no use at
 all) · `locale=en-US` (AM/PM and $) · `at=2026-12-21T22:45` (fixed time, UTC).
 

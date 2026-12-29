@@ -44,11 +44,10 @@ describe('entitlementValid', () => {
     expect(entitlementValid(sub, 1_000 + RENEWING_GRACE_MS)).toBe(false);
   });
 
-  it('ends a cancelled subscription or trial exactly at its expiry', () => {
+  it('ends a cancelled subscription exactly at its expiry', () => {
     const cancelled = { ...sub, willRenew: false };
     expect(entitlementValid(cancelled, 999)).toBe(true);
     expect(entitlementValid(cancelled, 1_000)).toBe(false);
-    expect(entitlementValid({ ...cancelled, kind: 'trial' }, 1_000)).toBe(false);
   });
 
   it('never expires lifetime, and free is never valid', () => {

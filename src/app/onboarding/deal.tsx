@@ -14,8 +14,10 @@ import { DAY_STEPS, stepDay, stretchFor, suggestDeal, weeklyGain, type Deal } fr
 import { formatMinutes } from '@/lib/format';
 import { insteadInSentence, withTyped } from '@/lib/instead';
 import { AFTER_DEAL, STEP } from '@/lib/onboardingSteps';
+import { activeApps } from '@/lib/premium';
 import { useDeal } from '@/store/deal';
 import { useInstead } from '@/store/instead';
+import { usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
 import { useUsage } from '@/store/usage';
 import { space, useTheme } from '@/theme';
@@ -35,14 +37,15 @@ export default function DealStep() {
   const rows = useUsage((s) => s.apps);
   const baseline = useSettings((s) => s.baseline);
   const usual = useMemo(() => baseline?.perAppDailyMinutes ?? {}, [baseline]);
-  const apps: Named[] = useMemo(
-    () =>
-      rows
-        .filter((a) => a.selected && a.category !== 'ai')
-        .map((a) => ({ pkg: a.package, label: appName(a.package, a.label) }))
-        .sort((a, b) => (usual[b.pkg] ?? 0) - (usual[a.pkg] ?? 0)),
-    [rows, usual],
-  );
+  // All of them in the free month; the one that is free when that was over already ("Delete everything").
+  const entitled = usePremium((s) => s.entitled);
+  const apps: Named[] = useMemo(() => {
+    const guarded = activeApps(rows, entitled, usual);
+    return rows
+      .filter((a) => guarded.has(a.package) && a.category !== 'ai')
+      .map((a) => ({ pkg: a.package, label: appName(a.package, a.label) }))
+      .sort((a, b) => (usual[b.pkg] ?? 0) - (usual[a.pkg] ?? 0));
+  }, [rows, usual, entitled]);
   const before = (baseline?.daysMeasured ?? 0) > 0 ? apps.reduce((sum, a) => sum + (usual[a.pkg] ?? 0), 0) : 0;
   // Back on this step: the sentence they made, not our suggestion again.
   const made = useDeal((s) => s.saved?.deal);

@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
 });
 
 /**
- * Nudges, the weekly report and the trial's reminder all come
+ * Nudges, the weekly report and the message before the free month ends all come
  * as notifications. With notifications off they would silently never arrive.
  * `text` names the one that matters on this screen.
  */

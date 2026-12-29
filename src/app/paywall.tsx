@@ -1,65 +1,55 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  GlassButton,
-  Icon,
-  PrimaryButton,
-  ScreenBackground,
-  TextButton,
-  OneOrAll,
-} from '@/components';
-import { LIFETIME_OFFER_ENDS, PLAY_SUBSCRIPTIONS_URL, PREMIUM_PREVIEW } from '@/config/billing';
-import { hasPlaySubscription, ownedPlan, type OwnedPlan } from '@/lib/billingPlans';
+import { AppIcon, GlassButton, Icon, PrimaryButton, ScreenBackground, TextButton } from '@/components';
+import { PLAN_ORDER, PLAY_SUBSCRIPTIONS_URL, PREMIUM_PREVIEW, type PlanKind } from '@/config/billing';
+import { monthsCheaper, type OwnedPlan } from '@/lib/billingPlans';
 import { appName } from '@/lib/appName';
 import { setSetting } from '@/db/repositories';
 import { formatDay, formatMinutes } from '@/lib/format';
-import { PREMIUM_FEATURE_COPY, activeApps, type PremiumFeature } from '@/lib/premium';
-import { trialButton, trialLabel, welcomeToPremium } from '@/lib/trial';
+import { activeApps } from '@/lib/premium';
 import { fallbackPlans, fetchPlans, purchase, restore, type Plan } from '@/services/billing';
 import { restoreMessage } from '@/lib/billingErrors';
-import { allowTrialReminder, notificationsAllowed } from '@/services/notifications';
-import { usePremium, setTryFree } from '@/store/premium';
+import { pretend, usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
 import { useUsage } from '@/store/usage';
 import { MIN_TOUCH, space, useTheme } from '@/theme';
-import { tr } from '@/i18n';
+import { tr, trCount } from '@/i18n';
 import { Turtle } from '@/turtle';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** What the button does, with the price in it. */
+function payLabel({ kind, price }: Pick<Plan, 'kind' | 'price'>): string {
+  return kind === 'lifetime' ? tr('Pay {price} once', { price }) : tr('Pay {price} a month', { price });
+}
 
 /**
- * The paywall (2026-09-24). After onboarding it offers the
- * first month of the yearly plan for free; from a locked feature it names
- * that feature. It never hides the way out: "Continue with the free version"
- * is always on screen, and what is paid, and when, sits right above the button
- * that starts it.
+ * The prices (Geoff, 2026-12-29): paying once, chosen already, or per month, and
+ * after the free month also one app for nothing, in the same list. It opens
+ * only when someone asks for it; in the free month it says that waiting costs
+ * nothing. It never hides the way out, never counts down, and what is paid, and
+ * when, sits right above the button that starts it.
  */
 export default function Paywall() {
   const { c, t } = useTheme();
   const insets = useSafeAreaInsets();
-  const narrow = useWindowDimensions().width < 350;
-  const params = useLocalSearchParams<{ source?: string; feature?: string }>();
-  const onboarding = params.source === 'onboarding';
-  const feature = (params.feature ?? '') as PremiumFeature;
-  const featureLine = PREMIUM_FEATURE_COPY[feature] as string | undefined;
-
-  const available = usePremium((s) => s.available);
-  const apply = usePremium((s) => s.apply);
+  const { width, height } = useWindowDimensions();
+  const narrow = width < 350;
+  // On a low screen both prices come before the turtle.
+  const low = height < 700;
+  // Whoever has Premium sees no list of plans to buy again (Geoff, 2026-12-19).
+  const { available, apply, plan: owned, freeUntil } = usePremium();
   const baseline = useSettings((s) => s.baseline);
+  const freeApp = useSettings((s) => s.freeApp);
+  // Someone under 18 needs their parents for a purchase (src/data/legal.json).
+  const minor = useSettings((s) => s.age) < 18;
   const apps = useUsage((s) => s.apps);
-  // Already on Premium: no list of plans to buy again (Geoff, 2026-12-19).
-  const entitlement = usePremium((s) => s.entitlement);
-  const owned = PREMIUM_PREVIEW ? null : ownedPlan(entitlement);
 
   const [plans, setPlans] = useState<Plan[]>(fallbackPlans);
   const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(available);
-  /** The Free card is chosen: no plans, no prices, just on. */
-  const [asFree, setAsFree] = useState(false);
-  const [kind, setKind] = useState<Plan['kind']>('yearly');
+  const [choice, setChoice] = useState<PlanKind | 'free'>(PLAN_ORDER[0]!);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [offerRestore, setOfferRestore] = useState(false);
@@ -68,7 +58,6 @@ export default function Paywall() {
     let cancelled = false;
     setLoading(available);
     setError('');
-    setKind('yearly');
     void (async () => {
       if (available) usePremium.getState().connect();
       const fetched = available ? await fetchPlans() : null;
@@ -82,16 +71,12 @@ export default function Paywall() {
     };
   }, [available]);
 
-  const plan = plans.find((p) => p.kind === kind) ?? plans[0];
-  const trial = plan?.trialDays ?? null;
-  const firstCharge = trial ? Date.now() + trial * DAY_MS : null;
-  // What the page is about, also while someone looks at a plan without a trial.
-  const offer = plans.find((p) => p.trialDays)?.trialDays ?? null;
+  const plan = plans.find((p) => p.kind === choice) ?? plans[0]!;
+  const once = plans.find((p) => p.kind === 'lifetime');
+  const monthly = plans.find((p) => p.kind === 'monthly');
+  const months = once && monthly ? monthsCheaper(once.amount, monthly.amount) : null;
 
-  // Free against Premium with the person's own apps, as soon as one of them rests.
-  const freeApp = useSettings((s) => s.freeApp);
-  // Someone under 18 needs their parents for a purchase (src/data/legal.json).
-  const minor = useSettings((s) => s.age) < 18;
+  // The person's own apps: which one stays free, and what the others took of a day.
   const own = useMemo(() => {
     const before = baseline?.perAppDailyMinutes ?? {};
     const free = activeApps(apps, false, before, freeApp);
@@ -100,28 +85,28 @@ export default function Paywall() {
       .map((a) => ({ pkg: a.package, label: appName(a.package, a.label), usual: Math.round(before[a.package] ?? 0), free: free.has(a.package) }))
       .sort((a, b) => Number(b.free) - Number(a.free) || b.usual - a.usual);
   }, [apps, baseline, freeApp]);
+  const free = own.find((a) => a.free);
   const resting = own.filter((a) => !a.free);
   const openDaily = resting.reduce((sum, a) => sum + a.usual, 0);
 
   function close() {
-    if (onboarding || !router.canGoBack()) router.replace('/(tabs)/today');
-    else router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/today');
   }
 
-  /** Goes on without paying. A test build has Premium on by itself, so there it really goes off. */
+  /** "The free version" is an answer, so the card on Today that asks the same is gone with it. */
   async function stayFree() {
-    await setTryFree(true);
+    if (free && freeApp === null) await useSettings.getState().setFreeApp(free.pkg);
     close();
   }
 
-  async function start() {
-    if (!plan) return;
+  async function buy(p: Plan) {
     setError('');
     setOfferRestore(false);
     if (PREMIUM_PREVIEW) {
-      // Test builds: nothing is bought, Premium just goes on.
-      await setTryFree(false);
+      await pretend(p.kind);
       close();
+      Alert.alert(tr('Premium is on'), tr('Test version: nothing is ever charged.'));
       return;
     }
     if (!live) {
@@ -129,12 +114,9 @@ export default function Paywall() {
       return;
     }
     setBusy(true);
-    // For the reminder before the first payment. Kept first: the store may
-    // report the new trial before this call returns.
-    if (trial) await setSetting('trialPrice', plan.price);
     // The answer can come after the app was closed: then the next start asks for it (src/store/premium.ts).
     await setSetting('purchaseStarted', true);
-    const outcome = await purchase(plan);
+    const outcome = await purchase(p);
     setBusy(false);
     if (!outcome.ok) {
       if (outcome.cancelled) await setSetting('purchaseStarted', false);
@@ -143,20 +125,9 @@ export default function Paywall() {
       return;
     }
     await apply(outcome.entitlement);
-    // Back to where Premium was wanted, with one plain confirmation. We promise a
-    // reminder before the first payment, so without notifications we ask for them here.
-    const m = welcomeToPremium(outcome.entitlement, Date.now(), await notificationsAllowed());
+    // Back to where Premium was wanted, with one plain confirmation.
     close();
-    Alert.alert(
-      m.title,
-      m.body,
-      m.ask
-        ? [
-            { text: tr('Not now'), style: 'cancel' },
-            { text: tr('Allow notifications'), onPress: () => void allowTrialReminder(outcome.entitlement).catch(() => undefined) },
-          ]
-        : undefined,
-    );
+    Alert.alert(tr('Premium is on'), p.kind === 'lifetime' ? tr('He guards all your apps, and nothing renews.') : tr('He guards all your apps. Cancel anytime in Google Play.'));
   }
 
   async function onRestore() {
@@ -173,72 +144,7 @@ export default function Paywall() {
     }
   }
 
-  const ctaLabel = trial
-    ? trialButton(trial)
-    : plan?.kind === 'lifetime'
-      ? tr('Get Premium for life')
-      : tr('Continue with Premium');
-  const fine = !plan
-    ? ''
-    : plan.kind === 'lifetime'
-      ? tr('No subscription, nothing renews.')
-      : trial
-        ? tr('We remind you 2 days before. Cancel in Google Play before then and you pay nothing.')
-        : tr('Renews automatically. Cancel anytime in Google Play.');
-  // What is paid, and when, for the plan that is chosen.
-  const again = plan ? (plan.kind === 'monthly' ? tr('{price}, every month', { price: plan.price }) : tr('{price}, once a year', { price: plan.price })) : '';
-  const payments: { when: string; what: string }[] = !plan
-    ? []
-    : plan.kind === 'lifetime'
-      ? [
-          { when: tr('Today'), what: plan.price },
-          { when: tr('After that'), what: tr('Nothing') },
-        ]
-      : trial && firstCharge
-        ? [
-            { when: tr('Today'), what: tr('Nothing') },
-            { when: tr('From {date}', { date: formatDay(firstCharge) }), what: again },
-          ]
-        : [
-            { when: tr('Today'), what: plan.price },
-            { when: tr('After that'), what: again },
-          ];
-  // How much less a year costs than twelve single months.
-  const month = plans.find((p) => p.kind === 'monthly')?.amount ?? 0;
-  const year = plans.find((p) => p.kind === 'yearly')?.amount ?? 0;
-  const saved = month > 0 && year > 0 ? Math.floor((1 - year / (month * 12)) * 100) : 0;
-
-  /** Monthly to yearly: Google Play replaces the subscription, so there is never a second one. */
-  async function switchToYearly() {
-    setError('');
-    const target = plans.find((p) => p.kind === 'yearly' && p.pkg);
-    if (!live || !target) {
-      setError(tr('Purchases are not available in this version yet.'));
-      return;
-    }
-    setBusy(true);
-    const outcome = await purchase(target, owned);
-    setBusy(false);
-    if (!outcome.ok) {
-      if (!outcome.cancelled) setError(outcome.message);
-      return;
-    }
-    await apply(outcome.entitlement);
-    close();
-  }
-
-  if (owned) {
-    return (
-      <OnPremium
-        owned={owned}
-        yearlyPrice={owned === 'monthly' && live ? (plans.find((p) => p.kind === 'yearly')?.price ?? null) : null}
-        busy={busy}
-        error={error}
-        onSwitch={() => void switchToYearly()}
-        onClose={close}
-      />
-    );
-  }
+  if (owned) return <OnPremium owned={owned} once={once ?? null} busy={busy} error={error} onBuy={(p) => void buy(p)} onClose={close} />;
 
   return (
     <ScreenBackground high>
@@ -249,55 +155,46 @@ export default function Paywall() {
         {/* The label next to the cross, not under it: that is what brings the button into view on a normal phone. */}
         <View style={styles.topBar}>
           <View style={{ flex: 1, flexDirection: 'row' }}>
-            <View style={[styles.offer, { backgroundColor: c.goldTint, borderColor: c.goldBorder }]}>
-              <Text style={[t.button, { fontSize: 15, lineHeight: 20, color: c.goldText }]}>{featureLine || !offer ? tr('Premium') : trialLabel(offer)}</Text>
+            <View style={[styles.label, { backgroundColor: c.goldTint, borderColor: c.goldBorder }]}>
+              <Text style={[t.button, { fontSize: 15, lineHeight: 20, color: c.goldText }]}>Premium</Text>
             </View>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Close')}
-            onPress={() => void (onboarding ? stayFree() : close())}
-            hitSlop={8}
-            style={[styles.close, { borderColor: c.glassBorder, backgroundColor: c.glass }]}
-          >
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Close')} onPress={close} hitSlop={8} style={[styles.close, { borderColor: c.glassBorder, backgroundColor: c.glass }]}>
             <Icon name="close" size={18} color={c.textPrimary} strokeWidth={2.6} />
           </Pressable>
         </View>
 
         <View style={styles.hero}>
           <View style={[styles.head, { flex: 1 }]}>
-          <Text accessibilityRole="header" style={[t.display, narrow && { fontSize: 27, lineHeight: 33 }, { color: c.textPrimary }]}>
-            {tr('A guard for all your apps?')}
-          </Text>
-          <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>
-            {openDaily >= 5
-              ? resting.length === 1
-                ? tr('{app} still opens without a shield. That was {time} a day.', { app: resting[0]!.label, time: formatMinutes(openDaily) })
-                : tr('Your other apps still open without a shield. Together that was {time} a day.', { time: formatMinutes(openDaily) })
-              : tr('One app is free, for good. With Premium he guards them all.')}
-          </Text>
-          </View>
-          <Turtle pose="guard" height={narrow ? 104 : 136} skin="gold" move="idle" />
-        </View>
-
-        <View style={styles.steps}>
-          <OneOrAll apps={own} free={asFree} onChoose={setAsFree} />
-        </View>
-
-        {asFree ? (
-          <>
-            <Text style={[t.body, { color: c.textSecondary }]}>
-              {tr('You pay nothing, now or later. Want all your apps after all? You can switch to Premium anytime.')}
+            <Text accessibilityRole="header" style={[t.display, narrow && { fontSize: 27, lineHeight: 33 }, { color: c.textPrimary }]}>
+              {freeUntil !== null ? tr('Free until {date}', { date: formatDay(freeUntil) }) : tr('A guard for all your apps?')}
             </Text>
-          </>
-        ) : (
-          <View accessibilityRole="radiogroup" style={styles.plans}>
-            {loading ? <ActivityIndicator color={c.accent} /> : null}
-            {plans.map((p) => (
-              <PlanRow key={p.kind} plan={p} selected={p.kind === kind} onPress={() => setKind(p.kind)} />
-            ))}
+            <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>
+              {freeUntil !== null
+                ? tr('He already guards all your apps, for nothing. After that, one app of your choice stays free. Buying sooner gives you nothing extra.')
+                : openDaily >= 5
+                  ? resting.length === 1
+                    ? tr('{app} still opens without a shield. That was {time} a day.', { app: resting[0]!.label, time: formatMinutes(openDaily) })
+                    : tr('Your other apps still open without a shield. Together that was {time} a day.', { time: formatMinutes(openDaily) })
+                  : tr('One app is free, for good. With Premium he guards them all.')}
+            </Text>
           </View>
-        )}
+          {low ? null : <Turtle pose="guard" height={narrow ? 104 : 136} skin="gold" move="idle" />}
+        </View>
+
+        {freeUntil !== null ? <Text accessibilityRole="header" style={[t.heading, { color: c.textPrimary }]}>{tr('And all your apps after that?')}</Text> : null}
+        <View accessibilityRole="radiogroup" style={styles.plans}>
+          {loading ? <ActivityIndicator color={c.accent} /> : null}
+          {plans.map((p) => (
+            <Choice key={p.kind} name={p.kind === 'lifetime' ? tr('Pay once') : tr('Per month')} sub={underPlan(p.kind, months)} price={p.price} chosen={p.kind === choice} onPress={() => setChoice(p.kind)} />
+          ))}
+          {freeUntil === null ? (
+            <Choice name={tr('Free')} sub={free ? tr('Only {app}', { app: free.label }) : tr('1 app')} chosen={choice === 'free'} onPress={() => setChoice('free')}>
+              {free ? <AppIcon packageName={free.pkg} label={free.label} size={40} /> : null}
+            </Choice>
+          ) : null}
+        </View>
+        {freeUntil === null ? <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>{tr('You always get the rest: every rule, the race and all prizes.')}</Text> : null}
 
         <View style={styles.links}>
           <Text accessibilityRole="button" onPress={() => void onRestore()} style={[t.caption, styles.link, { color: c.link }]}>
@@ -313,121 +210,107 @@ export default function Paywall() {
       <View style={[styles.footer, { backgroundColor: c.bg, borderTopColor: c.hairline, paddingBottom: insets.bottom + space.sm }]}>
         {error ? <Text accessibilityRole="alert" style={[t.caption, styles.center, { color: c.amber }]}>{error}</Text> : null}
         {error && offerRestore ? <GlassButton label={tr('Restore purchases')} onPress={() => void onRestore()} /> : null}
-        {asFree ? (
-          <PrimaryButton label={tr('Continue with the free version')} onPress={() => void stayFree()} />
+        {choice === 'free' ? (
+          <>
+            <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>{tr('You pay nothing, now or later. Want all your apps after all? You can switch to Premium anytime.')}</Text>
+            <PrimaryButton label={tr('Continue with the free version')} onPress={() => void stayFree()} />
+          </>
         ) : (
           <>
             <View>
-              {payments.map((x) => (
-                <View key={x.when} accessible style={styles.payRow}>
-                  <Text style={[t.body, { fontSize: 15, lineHeight: 22, color: c.textSecondary }]}>{x.when}</Text>
-                  <Text style={[t.heading, { fontSize: 16, lineHeight: 22, color: c.textPrimary }]}>{x.what}</Text>
-                </View>
-              ))}
+              <Pay when={tr('Today')} what={plan.price} />
+              <Pay when={tr('After that')} what={plan.kind === 'lifetime' ? tr('Nothing') : tr('{price}, every month', { price: plan.price })} />
             </View>
             {minor ? <Text style={[t.bodyMedium, styles.center, { fontSize: 15, lineHeight: 20, color: c.textPrimary }]}>{tr('Under 18? Ask your parents first.')}</Text> : null}
-            <PrimaryButton label={busy ? tr('One moment…') : ctaLabel} disabled={busy} onPress={() => void start()} />
-            {fine ? <Text style={[t.caption, styles.center, { color: c.textSecondary }]}>{fine}</Text> : null}
-            <TextButton label={tr('Continue with the free version')} onPress={() => void stayFree()} style={styles.free} />
+            <PrimaryButton label={busy ? tr('One moment…') : payLabel(plan)} disabled={busy} onPress={() => void buy(plan)} />
+            <Text style={[t.caption, styles.center, { color: c.textSecondary }]}>{plan.kind === 'lifetime' ? tr('You pay through Google Play.') : tr('Renews automatically. Cancel anytime in Google Play.')}</Text>
+            {freeUntil !== null ? <TextButton label={tr('Not now')} onPress={close} style={styles.free} /> : <TextButton label={tr('Continue with the free version')} onPress={() => void stayFree()} style={styles.free} />}
           </>
         )}
       </View>
     </ScreenBackground>
   );
-
-  function PlanRow({ plan: p, selected, onPress }: { plan: Plan; selected: boolean; onPress: () => void }) {
-    const name = {
-      yearly: tr('Yearly'),
-      monthly: tr('Monthly'),
-      lifetime: tr('Lifetime'),
-    }[p.kind];
-    const unit = p.kind === 'lifetime' ? tr('one time') : p.kind === 'monthly' ? tr('a month') : tr('a year');
-    const sub =
-      p.kind === 'lifetime'
-        ? p.laterPrice && Date.now() < LIFETIME_OFFER_ENDS
-          ? tr('Until {date}, then {price}', { date: formatDay(LIFETIME_OFFER_ENDS), price: p.laterPrice })
-          : tr('Yours for good')
-        : p.trialDays
-          ? tr('First {days} days free', { days: p.trialDays })
-          : tr('Cancel anytime');
-    const badge = p.kind === 'yearly' && saved >= 10 ? tr('Save {n}%', { n: saved }) : null;
-    return (
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityState={{ selected }}
-        accessibilityLabel={`${name}, ${p.price} ${unit}, ${sub}`}
-        onPress={onPress}
-        style={[
-          styles.plan,
-          { borderColor: selected ? c.ink : c.glassBorder, backgroundColor: selected ? c.accentTint : c.glass },
-        ]}
-      >
-        <View style={[styles.radio, { borderColor: selected ? c.ink : c.glassBorder, backgroundColor: selected ? c.lime : 'transparent' }]}>
-          {selected ? <Icon name="check" size={14} color={c.textOnAccent} strokeWidth={3.4} /> : null}
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={styles.planName}>
-            <Text style={[t.heading, { color: c.textPrimary }]}>{name}</Text>
-            {badge ? (
-              <View style={[styles.badge, { backgroundColor: c.gold }]}>
-                <Text style={[t.button, { fontSize: 13, lineHeight: 17, color: c.textOnAccent }]}>{badge}</Text>
-              </View>
-            ) : null}
-          </View>
-          <Text style={[t.caption, { color: p.trialDays ? c.link : c.textSecondary }]}>{sub}</Text>
-        </View>
-        <View style={styles.amount}>
-          <Text style={[t.title, styles.price, { color: c.textPrimary }]}>{p.price}</Text>
-          <Text style={[t.caption, { color: c.textSecondary }]}>{unit}</Text>
-        </View>
-      </Pressable>
-    );
-  }
 }
 
-/** The paywall for someone who already has Premium: their plan, and a way to manage it. */
-function OnPremium(props: {
-  owned: OwnedPlan;
-  yearlyPrice: string | null;
-  busy: boolean;
-  error: string;
-  onSwitch: () => void;
-  onClose: () => void;
-}) {
+/** What is paid, and when. */
+function Pay({ when, what }: { when: string; what: string }) {
+  const { c, t } = useTheme();
+  return (
+    <View accessible style={styles.payRow}>
+      <Text style={[t.body, { fontSize: 15, lineHeight: 22, color: c.textSecondary }]}>{when}</Text>
+      <Text style={[t.heading, { fontSize: 16, lineHeight: 22, color: c.textPrimary }]}>{what}</Text>
+    </View>
+  );
+}
+
+/** Under the name of a plan. `months`: for so many months, paying per month costs less than paying once. */
+function underPlan(kind: PlanKind, months: number | null): string {
+  if (kind === 'lifetime') return tr('No subscription');
+  return months === null ? tr('Cancel anytime') : trCount(months, 'Longer than a month? Then pay once.', 'Longer than {n} months? Then pay once.');
+}
+
+/** One line of the list: a way to pay, or one app for nothing. */
+function Choice({ name, sub, price, chosen, onPress, children }: { name: string; sub: string; price?: string; chosen: boolean; onPress: () => void; children?: React.ReactNode }) {
+  const { c, t } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: chosen }}
+      accessibilityLabel={price ? `${name}, ${price}. ${sub}` : `${name}. ${sub}`}
+      onPress={onPress}
+      style={[styles.plan, { borderColor: chosen ? c.ink : c.glassBorder, backgroundColor: chosen ? c.accentTint : c.glass }]}
+    >
+      <View style={[styles.radio, { borderColor: chosen ? c.ink : c.glassBorder, backgroundColor: chosen ? c.lime : 'transparent' }]}>
+        {chosen ? <Icon name="check" size={14} color={c.textOnAccent} strokeWidth={3.4} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[t.heading, { color: c.textPrimary }]}>{name}</Text>
+        <Text style={[t.caption, { color: c.textSecondary }]}>{sub}</Text>
+      </View>
+      {price ? <Text style={[t.title, styles.price, { color: c.textPrimary }]}>{price}</Text> : children}
+    </Pressable>
+  );
+}
+
+/**
+ * For whoever has Premium: their plan, and a way to manage it. Paying once
+ * instead of per month is offered only when the monthly plan no longer renews:
+ * Google Play does not stop it by itself, and nobody should pay twice.
+ */
+function OnPremium({ owned, once, busy, error, onBuy, onClose }: { owned: OwnedPlan; once: Plan | null; busy: boolean; error: string; onBuy: (p: Plan) => void; onClose: () => void }) {
   const { c, t } = useTheme();
   const insets = useSafeAreaInsets();
-  const { owned } = props;
-  const name = {
-    monthly: tr('Monthly'),
-    yearly: tr('Yearly'),
-    lifetime: tr('Premium for life'),
-    other: tr('Premium'),
-  }[owned];
+  const { willRenew: renews, expiresAt } = usePremium((s) => s.entitlement);
+  const what =
+    owned === 'lifetime'
+      ? tr('He guards all your apps, and nothing renews.')
+      : owned !== 'monthly'
+        ? tr('Everything included')
+        : renews
+          ? tr('He guards all your apps. You pay per month.')
+          : tr('He guards all your apps until {date}.', { date: formatDay(expiresAt ?? 0) });
   return (
     <ScreenBackground>
       <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.xl, paddingBottom: insets.bottom + space.xl }]}>
         <View style={styles.head}>
           <Turtle pose="trophy" height={150} skin="gold" move="hop" style={{ alignSelf: 'center' }} />
           <Text accessibilityRole="header" style={[t.display, { color: c.textPrimary }]}>{tr('You’re on Premium')}</Text>
-          <Text style={[t.body, { color: c.textSecondary }]}>{tr('Your plan: {plan}', { plan: name })}</Text>
-          {owned === 'lifetime' ? <Text style={[t.body, { color: c.textSecondary }]}>{tr('Paid once. Nothing renews.')}</Text> : null}
+          <Text style={[t.body, { color: c.textSecondary }]}>{what}</Text>
         </View>
-        {owned === 'monthly' && props.yearlyPrice ? (
-          <View style={styles.steps}>
-            <Text style={[t.heading, { color: c.textPrimary }]}>{tr('Switch to yearly')}</Text>
+        {owned === 'monthly' && once ? (
+          <View style={styles.rather}>
+            <Text style={[t.heading, { color: c.textPrimary }]}>{tr('Rather pay once?')}</Text>
             <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>
-              {tr('{price} a year instead of paying every month. Your monthly plan is replaced, never doubled, and Google Play credits what’s left of this month.', { price: props.yearlyPrice })}
+              {renews
+                ? tr('Then it is {price}, and never again. Cancel your monthly plan in Google Play first, or you would pay twice. After that, come back here.', { price: once.price })
+                : tr('Then it is {price}, and never again. Your monthly plan is canceled, so you don’t pay twice.', { price: once.price })}
             </Text>
-            <PrimaryButton label={props.busy ? tr('One moment…') : tr('Switch to yearly')} disabled={props.busy} onPress={props.onSwitch} />
+            {renews ? null : <PrimaryButton label={busy ? tr('One moment…') : payLabel(once)} disabled={busy} onPress={() => onBuy(once)} />}
           </View>
         ) : null}
-        {props.error ? (
-          <Text accessibilityRole="alert" style={[t.caption, styles.center, { color: c.amber }]}>{props.error}</Text>
-        ) : null}
-        {hasPlaySubscription(owned) ? (
-          <GlassButton label={tr('Manage subscription')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} />
-        ) : null}
-        <TextButton label={tr('Close')} onPress={props.onClose} />
+        {error ? <Text accessibilityRole="alert" style={[t.caption, styles.center, { color: c.amber }]}>{error}</Text> : null}
+        {owned === 'monthly' ? <GlassButton label={tr('Manage or cancel in Google Play')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} /> : null}
+        <TextButton label={tr('Close')} onPress={onClose} />
       </ScrollView>
     </ScreenBackground>
   );
@@ -436,21 +319,18 @@ function OnPremium(props: {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: space.lg, gap: space.base },
   footer: { borderTopWidth: 2, paddingHorizontal: space.lg, paddingTop: space.md, gap: 6 },
-  free: { minHeight: 44 },
+  free: { minHeight: MIN_TOUCH },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.md },
-  offer: { borderRadius: 16, borderWidth: 2, paddingHorizontal: 12, paddingVertical: 5 },
+  label: { borderRadius: 16, borderWidth: 2, paddingHorizontal: 12, paddingVertical: 5 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: -space.sm },
   close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, borderWidth: 2, borderBottomWidth: 4, alignItems: 'center', justifyContent: 'center' },
   head: { gap: space.sm },
-  steps: { gap: space.md },
+  rather: { gap: space.md },
   plans: { gap: space.sm },
   plan: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.base, paddingVertical: space.sm, borderRadius: 22, borderWidth: 2, borderBottomWidth: 4 },
-  amount: { alignItems: 'flex-end' },
   price: { fontSize: 22, lineHeight: 28 },
   payRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: space.md },
-  planName: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   radio: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 9 },
   center: { textAlign: 'center' },
   links: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: space.lg },
   link: { minHeight: MIN_TOUCH, textAlignVertical: 'center', paddingTop: 14 },

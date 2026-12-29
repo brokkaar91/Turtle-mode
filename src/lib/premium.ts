@@ -1,6 +1,5 @@
 import { PREMIUM_MODULES, type ModuleKey } from '@/config/features';
 import { SCROLL_PACKAGES } from '@/data/apps';
-import { tr } from '@/i18n';
 import { ALL_APPS, type Plan } from './plan';
 
 /**
@@ -11,8 +10,9 @@ import { ALL_APPS, type Plan } from './plan';
  * Free is one app of your choice, for good, with everything Protecturtle does
  * for an app: its agreement, set times, "Shield up", the lock and its full
  * week (Geoff, 2026-12-25). Websites are free too. Premium is all of that for
- * every app, nothing else. When Premium ends, that one app keeps its
- * agreement, and the others open without a shield.
+ * every app, nothing else; the first month it is free (src/lib/freeMonth.ts).
+ * When either ends, that one app keeps its agreement, and the others open
+ * without a shield.
  */
 
 /** Apps with a pause on the free version. AI apps with Think first do not count. Texts say "one app": change them with it. */
@@ -26,7 +26,7 @@ export const FREE_APPS = 1;
  */
 export const RENEWING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 
-export type EntitlementKind = 'free' | 'trial' | 'subscription' | 'lifetime';
+export type EntitlementKind = 'free' | 'subscription' | 'lifetime';
 
 export type Entitlement = {
   active: boolean;
@@ -35,8 +35,6 @@ export type Entitlement = {
   expiresAt: number | null;
   willRenew: boolean;
   productId: string | null;
-  /** The Google Play base plan (monthly, yearly), when RevenueCat reports it apart. */
-  planId?: string | null;
   /** When this was last confirmed by the store. */
   checkedAt: number;
   /** When it was bought (lifetime: the one purchase). Missing in entitlements saved before 2026-10-04. */
@@ -52,30 +50,6 @@ export const FREE_ENTITLEMENT: Entitlement = {
   checkedAt: 0,
 };
 
-/** Features that sit behind the paywall, each with its own paywall headline. */
-export type PremiumFeature =
-  | 'apps'
-  | 'browserAi'
-  | 'lab';
-
-export const PREMIUM_FEATURE_COPY: Record<PremiumFeature, string> = {
-  get apps() {
-    return tr('An agreement for every app that pulls you in');
-  },
-  get browserAi() {
-    return tr('Think first on AI sites as well');
-  },
-  get lab() {
-    return tr('Let the lab learn what works for you');
-  },
-};
-
-/** The module a paywalled feature belongs to, if any. */
-export const FEATURE_MODULE: Partial<Record<PremiumFeature, ModuleKey>> = {
-  browserAi: 'browserAi',
-  lab: 'lab',
-};
-
 /** True when this module is available at all without Premium. */
 export function moduleAllowed(key: ModuleKey, entitled: boolean): boolean {
   return entitled || !PREMIUM_MODULES.includes(key);
@@ -84,7 +58,7 @@ export function moduleAllowed(key: ModuleKey, entitled: boolean): boolean {
 /**
  * Whether a cached entitlement can still be trusted. One that renews may have
  * renewed on Google's side without the app knowing yet, so it gets a grace
- * period; one that was cancelled (or a trial that was) ends at its expiry.
+ * period; one that was cancelled ends at its expiry.
  */
 export function entitlementValid(e: Entitlement, now: number): boolean {
   if (!e.active) return false;

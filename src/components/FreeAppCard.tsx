@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import type { AppRow } from '@/db/repositories';
 import { tr, trCount } from '@/i18n';
 import { appName } from '@/lib/appName';
-import { requirePremium } from '@/store/premium';
+import { requirePremium, usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
 import { space, useTheme } from '@/theme';
 
@@ -14,20 +14,23 @@ import { GlassButton, PrimaryButton, TextButton } from './Buttons';
 import GlassCard from './GlassCard';
 
 /**
- * On the free version one app is paused (Geoff, 2026-12-22). Whoever chose
- * more, in the first minutes or during the free month, sees once which one it
- * is now and that the others rest: silence would look like a broken app.
- * "Fine by me" keeps it as it is, and the card never comes back.
+ * On the free version one app is paused (Geoff, 2026-12-22). When the free month
+ * or Premium is over, whoever chose more sees once which one it is now and that
+ * the others rest: silence would look like a broken app. "Fine by me" keeps it
+ * as it is, and the card never comes back.
  */
 export default function FreeAppCard({ active, resting }: { active: AppRow; resting: AppRow[] }) {
   const { c, t } = useTheme();
   const setFreeApp = useSettings((s) => s.setFreeApp);
+  // Whoever bought Premium before knows what ended.
+  const paid = usePremium((s) => s.hadPremium);
   const first = resting[0]!;
   return (
     <GlassCard style={styles.card}>
       <View style={styles.head}>
         <AppIcon packageName={active.package} label={appName(active.package, active.label)} size={44} />
         <View style={{ flex: 1, gap: 2 }}>
+          {paid ? null : <Text style={[t.bodyMedium, { fontSize: 15, lineHeight: 20, color: c.textSecondary }]}>{tr('Your free month is over.')}</Text>}
           <Text style={[t.heading, { color: c.textPrimary }]}>{tr('{app} is your free app', { app: appName(active.package, active.label) })}</Text>
           <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>
             {resting.length === 1
@@ -38,7 +41,7 @@ export default function FreeAppCard({ active, resting }: { active: AppRow; resti
           </Text>
         </View>
       </View>
-      <PrimaryButton label={tr('Guard all my apps')} onPress={() => requirePremium('apps')} />
+      <PrimaryButton label={tr('Guard all my apps')} onPress={() => requirePremium()} />
       <GlassButton label={tr('Choose another app')} onPress={() => router.push('/settings/apps')} />
       <TextButton label={tr('Fine by me')} onPress={() => void setFreeApp(active.package)} />
     </GlassCard>

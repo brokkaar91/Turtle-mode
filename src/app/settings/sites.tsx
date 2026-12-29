@@ -158,7 +158,7 @@ export default function Sites() {
           value={settings.isModuleOn('browserAi')}
           label={tr('Think first on AI sites')}
           onChange={(v) => {
-            if (v && !requirePremium('browserAi')) return;
+            if (v && !requirePremium()) return;
             void settings.setModule('browserAi', v).then(() => syncNativeWatchLists());
           }}
         />

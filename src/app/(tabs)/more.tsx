@@ -10,7 +10,6 @@ import { deleteEverything } from '@/services/reset';
 import { APP_NAME } from '@/config/brand';
 import { CONTACT_EMAIL } from '@/config/contact';
 import { PREMIUM_PREVIEW } from '@/config/billing';
-import { planKindOf } from '@/lib/value';
 import { AGE_RANGES } from '@/lib/years';
 import { formatDay } from '@/lib/format';
 import { usePermissions } from '@/store/permissions';
@@ -39,16 +38,15 @@ export default function More() {
     if (on && !allowed) void allowNotifications().catch(() => undefined);
   }
 
-  const premium = usePremium((s) => s.entitlement);
-  const entitled = usePremium((s) => s.entitled);
+  const { entitled, plan, freeUntil } = usePremium();
   const planValue = !entitled
     ? tr('Free · see what Premium adds')
-    : premium.kind === 'trial'
-      ? tr('Free until {date}', { date: formatDay(premium.expiresAt ?? Date.now()) })
-      : premium.kind === 'lifetime'
-        ? tr('Premium for life')
-        : premium.active
-          ? { yearly: tr('Yearly plan'), monthly: tr('Monthly plan'), lifetime: tr('Premium for life') }[planKindOf(premium.productId) ?? 'yearly']
+    : freeUntil !== null
+      ? tr('Free until {date}', { date: formatDay(freeUntil) })
+      : plan === 'lifetime'
+        ? tr('Paid once')
+        : plan === 'monthly'
+          ? tr('Monthly plan')
           : tr('Everything included');
 
   const sections: {
@@ -105,7 +103,7 @@ export default function More() {
   function onDelete() {
     Alert.alert(
       tr('Delete everything?'),
-      tr('Your agreement, your turtle with all his shells, every total and every setting. This cannot be undone.'),
+      tr('Your agreement, your turtle with all his shells, every total and every setting. This cannot be undone. What you bought stays yours.'),
       [
         { text: tr('Keep it'), style: 'cancel' },
         {

@@ -22,7 +22,7 @@ export default function MoreInYourWeek({ text }: { text: string }) {
       <PrimaryButton
         style={{ alignSelf: 'stretch' }}
         label={tr('See Premium')}
-        onPress={() => router.push({ pathname: '/paywall', params: { source: 'feature', feature: 'apps' } })}
+        onPress={() => router.push('/paywall')}
       />
     </View>
   );

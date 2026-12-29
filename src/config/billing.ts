@@ -1,85 +1,59 @@
 import { PROEF } from '@/config/trial';
+import PRICES from '@/data/prices.json';
 import { language } from '@/i18n';
 
 /**
- * Premium (2026-09-24).
+ * Premium (Geoff, 2026-12-29).
+ *
+ * One app is free, for good. The first month all of them are, inside the app
+ * and without payment details (src/lib/freeMonth.ts). After that they are paid
+ * once, or per month. No yearly plan, and no offer that ends.
  *
  * Purchases go through RevenueCat on top of Google Play Billing. The products
- * live in Play Console; the ids below must match what is set up there and in
- * the RevenueCat dashboard. Nothing here is a secret: the RevenueCat Android
- * key is a public SDK key (goog_…), made to ship inside the app. It is set on
- * purpose in eas.json (EXPO_PUBLIC_REVENUECAT_ANDROID_KEY, every build profile),
- * so it is in git, and that is safe. The secret key (sk_…) never goes in the
- * app or the repo.
+ * live in Play Console (store/GOOGLE-PLAY.md); the ids below must match what is
+ * set up there and in the RevenueCat dashboard. Nothing here is a secret: the
+ * RevenueCat Android key is a public SDK key (goog_…), made to ship inside the
+ * app. The secret key (sk_…) never goes in the app or the repo.
  */
 
-/** Build-time switch (CLAUDE.md rule 9). Off = no paywall and everything unlocked. */
+/** Build-time switch. Off = no price screen and everything unlocked. */
 export const BILLING_ENABLED = true;
 
-/** Public RevenueCat SDK key for Android, from eas.json (see above). The trial app never talks to it. */
+/** Public RevenueCat SDK key for Android, from eas.json (see above). The test app never talks to it. */
 export const REVENUECAT_ANDROID_KEY = PROEF ? '' : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '';
 
 /**
- * Test builds only: unlock Premium without a purchase, so every screen can be
- * tried before the Play products exist. Never set this for a store build.
+ * Test builds only: buying costs nothing and goes through at once, and More has
+ * buttons to look at the free month, the day after it and Premium
+ * (src/deal/TestCard.tsx). Never set this for a store build.
  */
 export const PREMIUM_PREVIEW = process.env.EXPO_PUBLIC_PREMIUM_PREVIEW === '1';
 
 /** The one entitlement in RevenueCat that every paid product unlocks. */
 export const ENTITLEMENT_ID = 'premium';
 
-/** The RevenueCat offering behind the paywall. */
+/** The RevenueCat offering behind the price screen. */
 export const OFFERING_DEFAULT = 'default';
 
-/**
- * Lifetime is always for sale. Around launch it is a temporary offer: €59.99
- * instead of the regular €119.99 (Geoff, 2026-12-13). When the offer ends, set
- * this to false AND raise the turtle_lifetime price in Play Console.
- */
-export const LIFETIME_OFFER = true;
-export const LIFETIME_REGULAR = 119.99;
-export const LIFETIME_OFFER_PRICE = 59.99;
+/** How long every app is free to begin with. The texts say "a month". */
+export const FREE_MONTH_DAYS = 30;
+
+export type PlanKind = 'lifetime' | 'monthly';
+
+/** What is on sale, as the screen shows it. The first one is chosen already. */
+export const PLAN_ORDER: PlanKind[] = ['lifetime', 'monthly'];
 
 /**
- * The last day of the launch offer, shown on the Premium screen. AN EXAMPLE, to
- * be chosen by Geoff before launch. On that day the price in Play Console really
- * has to go up, and it is never moved: a date that keeps shifting is misleading.
+ * The listed prices in euro. The website reads the same file. The price screen
+ * always prefers what Google Play returns, in the buyer's own currency; these
+ * are for when the store cannot be reached.
  */
-export const LIFETIME_OFFER_ENDS = new Date(2027, 2, 31, 23, 59).getTime();
+export const PLAN_AMOUNTS: Record<PlanKind, number> = PRICES;
 
-/**
- * The first month of a yearly plan is free (Geoff, 2026-12-22; it was a week).
- * Used where Google Play has not answered yet, and on Today's diamond. It must
- * match the free trial of the yearly offers in Play Console (store/GOOGLE-PLAY.md).
- */
-export const TRIAL_DAYS = 30;
-
-export type PlanKind = 'yearly' | 'monthly' | 'lifetime';
-
-/**
- * Shown when the store cannot be reached (no key, offline, a web preview). The
- * paywall always prefers the localized prices Google Play returns.
- */
-/** The listed prices in euro, as numbers ("What Protecturtle brings you" divides by them). */
-export const PLAN_AMOUNTS: Record<PlanKind, number> = { yearly: 39.99, monthly: 6.99, lifetime: LIFETIME_OFFER ? LIFETIME_OFFER_PRICE : LIFETIME_REGULAR };
-
-export const FALLBACK_PRICES: Record<PlanKind, { price: string; perMonth?: string }> = {
-  yearly: {
-    get price() { return euro(PLAN_AMOUNTS.yearly); },
-    get perMonth() { return euro(3.33); },
-  },
-  monthly: {
-    get price() { return euro(PLAN_AMOUNTS.monthly); },
-  },
-  lifetime: {
-    get price() { return euro(PLAN_AMOUNTS.lifetime); },
-  },
-};
-
-/** "€39.99", and "€39,99" in Dutch, the way Google Play writes it. */
-export function euro(amount: number): string {
-  const text = amount.toFixed(2);
-  return `€${language() === 'nl' ? text.replace('.', ',') : text}`;
+/** "€24.99", and "€ 24,99" in Dutch, the way Google Play writes it: with a space that never breaks. */
+export function euro(amount: number, digits = 2): string {
+  const text = amount.toFixed(digits);
+  return language() === 'nl' ? `€\u00a0${text.replace('.', ',')}` : `€${text}`;
 }
 
 /** Where Google Play lets people manage or cancel a subscription. */

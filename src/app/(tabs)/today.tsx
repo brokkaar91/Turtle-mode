@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIcon, Bar, FreeAppCard, GlassCard, Hero, Icon, Part, PrimaryButton, ScreenBackground, StatusLight, TAB_BAR_HEIGHT } from '@/components';
+import { AppIcon, Bar, FreeAppCard, FreeMonthCard, GlassCard, Hero, Icon, Part, PrimaryButton, ScreenBackground, StatusLight, TAB_BAR_HEIGHT } from '@/components';
 import AppSheet from '@/deal/AppSheet';
 import ShieldUpSheet from '@/deal/ShieldUpSheet';
 import WeekQuestionCard from '@/deal/WeekQuestionCard';
@@ -15,12 +15,12 @@ import { usePlay } from '@/game/usePlay';
 import { tr, trCount } from '@/i18n';
 import { isNight, isUsedUp, opensAt, ownMax } from '@/lib/deal';
 import { formatClock, sizeToFit } from '@/lib/format';
-import { restingApps } from '@/lib/premium';
+import { FREE_APPS, restingApps } from '@/lib/premium';
 import { protectionStatus, type Protection } from '@/lib/protection';
 import { openAgain } from '@/services/plans';
 import { maybeRequestReviewAfterWeek } from '@/services/review';
 import { usePermissions } from '@/store/permissions';
-import { requirePremium } from '@/store/premium';
+import { requirePremium, usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
 import { useStart } from '@/store/start';
 import { useUsage } from '@/store/usage';
@@ -51,6 +51,7 @@ function TodayScreen() {
   const all = useUsage((s) => s.apps);
   const freeApp = useSettings((s) => s.freeApp);
   const startedAt = useSettings((s) => s.startedAt);
+  const { freeUntil, monthSeen } = usePremium();
   const [sheet, setSheet] = useState(false);
   const [app, setApp] = useState<string | null>(null);
   const [more, setMore] = useState(false);
@@ -115,6 +116,7 @@ function TodayScreen() {
               </>
             ) : null}
             {resting.length > 0 && !(freeApp === null && free) ? <Resting rows={resting.map((r) => r.label)} /> : null}
+            {freeUntil !== null && !monthSeen && pact.mine.length > FREE_APPS ? <FreeMonthCard apps={pact.mine.length} until={freeUntil} /> : null}
             {!pact.entitled && freeApp === null && free && resting.length > 0 ? <FreeAppCard active={free} resting={restingApps(all, active, pact.usual)} /> : null}
             <WeekQuestionCard />
             {play ? <QuestCard quests={play.quests} /> : null}
@@ -226,7 +228,7 @@ function Row({ row, pact, onPress }: { row: DealRow; pact: PactNow; onPress: () 
 function Resting({ rows }: { rows: string[] }) {
   const { c, t } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={() => requirePremium('apps')} style={({ pressed }) => [styles.resting, { backgroundColor: c.goldTint, borderColor: c.goldBorder, opacity: pressed ? 0.75 : 1 }]}>
+    <Pressable accessibilityRole="button" onPress={() => requirePremium()} style={({ pressed }) => [styles.resting, { backgroundColor: c.goldTint, borderColor: c.goldBorder, opacity: pressed ? 0.75 : 1 }]}>
       <Icon name="lock" size={19} color={c.goldText} strokeWidth={2.4} />
       <Text style={[t.bodyMedium, { flex: 1, fontSize: 15, lineHeight: 20, color: c.textPrimary }]}>
         {rows.length === 1

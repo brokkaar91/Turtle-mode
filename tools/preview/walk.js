@@ -198,21 +198,43 @@ let bad = 0, n = 0, turn = 0;
       await m.see('Vandaag blijft kloppen', /Nog over vandaag/); await m.open(IG); await m.see('en het schild ook', /Haal even adem/); await m.leave(/Iets anders doen/); await m.go('/week'); await m.see('en Week', /Tijd terug/);
     }),
     walk('Gratis', `${day}14:30:00+01:00`, '&free=1', async (m) => {
-      await m.see('één app telt', [/van je 90 minuten/, /Instagram is je gratis app/, /Bewaak al mijn apps/]);
+      await m.see('één app telt', [/van je 90 minuten/, /Je gratis maand is voorbij/, /Instagram is je gratis app/, /Bewaak al mijn apps/]);
       await m.open(TT); await m.see('TikTok rust: geen schild', /Nog over vandaag/, /Haal even adem/); await m.open(IG); await m.see('Instagram wel', /Haal even adem/); await m.leave(/Iets anders doen/);
       await m.go('/today'); await m.tap(/Prima zo/); await m.see('het kaartje is weg', /Nog over vandaag/, /is je gratis app/);
       await m.go('/plans'); await m.see('een vaste tijd noemt je ene app', /Instagram/, /Al mijn apps/);
     }),
-    walk('Een nieuwe klant', `${day}14:30:00+01:00`, '&onboarded=0&used=0&free=1', async (m) => {
+    // The month began on 22 November at half past two, so it ends on 23 December at six.
+    walk('De gratis maand stopt', `${day}14:30:00+01:00`, '&month=29&seen=1', async (m) => {
+      await m.see('de laatste dagen telt alles nog', /van je 90 minuten/, [/gratis maand/, /is je gratis app/]); await m.open(TT); await m.see('TikTok heeft een schild', /Haal even adem/); await m.leave(/Iets anders doen/);
+      m.ok('nog geen bericht', !/gratis maand/.test(await m.messages()), await m.messages()); await m.wait(155); m.ok('twee dagen ervoor, om vijf uur, één bericht', /Je gratis maand stopt op 23 december/.test(await m.messages()), await m.messages());
+      await m.go('/more'); await m.see('en Meer zegt tot wanneer', /Gratis tot 23 december/);
+      await m.wait(60 * 37 + 40); await m.open(TT); await m.see('om zes uur is hij voorbij: TikTok opent gewoon', /./, /Haal even adem/); await m.open(IG); await m.see('Instagram houdt zijn schild, ook dat van de nacht', /Dicht tot 07:00/); await m.leave(/Iets anders doen/);
+      await m.go('/deal'); await m.go('/today'); const t = await m.text(); if (/Op naar vandaag/.test(t)) await m.tap(/^Op naar vandaag/);
+      await m.see('en Vandaag legt het één keer uit', [/Je gratis maand is voorbij/, /Instagram is je gratis app/]); await m.tap(/Kies een andere app/); await m.see('een andere app kiezen kan', [/Eén app is gratis, zo lang je wilt/, /TikTok \| \d+ min \| Rust/]);
+    }),
+    walk('Kopen in de gratis maand', `${day}14:30:00+01:00`, '&month=3', async (m) => {
+      await m.see('de maand staat op Vandaag, zonder prijs', [/Al je 3 apps, gratis tot 18 januari/, /Geen betaalgegevens/], /€/); await m.tap(/^Begrepen$/); await m.see('en gaat weg', /Nog over vandaag/, /gratis tot/);
+      await m.go('/settings/subscription'); await m.see('wat je nu hebt', [/Gratis tot 18 januari/, /Doe je niets, dan betaal je niets/]); await m.tap(/Bekijk de prijzen/);
+      await m.see('de prijzen, en dat wachten niets kost', [/Eerder kopen levert je niets extra op/, /Eén keer betalen \| Geen abonnement \| € 24,99/, /Per maand \| Langer dan 8 maanden\? Betaal dan één keer\. \| € 2,99/, /Vandaag \| € 24,99 \| Daarna \| Niets/, /Niet nu/]);
+      await m.tap(/^Per maand/, 'radio'); await m.see('per maand staat er wat er daarna komt', [/Vandaag \| € 2,99 \| Daarna \| € 2,99, elke maand/, /Betaal € 2,99 per maand/]); await m.tap(/^Eén keer betalen/, 'radio'); await m.tap(/^Betaal één keer € 24,99/);
+      await m.see('en dan is het betaald', /Eén keer betaald/, /gratis tot/i); await m.go('/paywall'); await m.see('wie betaalde, ziet geen prijzen meer', /Je zit op Premium|Je hebt Premium/, /€/);
+    }),
+    walk('Van per maand naar één keer', `${day}14:30:00+01:00`, '&plan=monthly', async (m) => {
+      await m.go('/paywall'); await m.see('eerst opzeggen, anders betaal je dubbel', [/Liever één keer betalen/, /anders betaal je dubbel/, /Beheren of opzeggen in Google Play/], /Betaal één keer €/);
+    }),
+    walk('Per maand, en opgezegd', `${day}14:30:00+01:00`, '&plan=canceled', async (m) => {
+      await m.go('/settings/subscription'); await m.see('tot wanneer het loopt', /Opgezegd\. Premium blijft tot 10 januari/); await m.tap(/Liever één keer betalen/); await m.see('nu kan het', [/je betaalt niet dubbel/, /Betaal één keer € 24,99/]);
+    }),
+    walk('Een nieuwe klant', `${day}14:30:00+01:00`, '&onboarded=0&used=0', async (m) => {
       const steps = [
         ['welcome', /Traag wint\./, /Kom maar op/], ['reveal', /per dag op je telefoon/, /Wat is dat bij elkaar/], ['years', /Dat is \d+,\d jaar/, /Laat zien hoe/],
-        ['moves', /Zo speel je het/, /Mijn apps kiezen/], ['apps', /3 aan/, /Doorgaan/], ['deal', /Maak een afspraak met je schildpad/, /Afgesproken!/],
+        ['moves', /Zo speel je het/, /Mijn apps kiezen/], ['apps', /3 aan.*De eerste maand bewaakt hij ze gratis, zonder betaalgegevens/, /Doorgaan/], ['deal', /Maak een afspraak met je schildpad/, /Afgesproken!/],
         ['shield', /Maak zijn schild vol|Zijn schild is vol/, /Doorgaan|Kom op|Verder/], ['widget', /Hij kan op je beginscherm wonen/, /Niet nu/], ['done', /Dit is Nitro\. Hij is niet snel\./, /We gaan beginnen/],
       ];
       for (const [step, says, button] of steps) { m.ok(`stap ${step}`, m.where() === `/onboarding/${step}`, m.where()); await m.see(`  ${says.source}`, says); if (step === 'done') await m.tap(/^Sushi$/, 'radio'); await m.tap(button); }
-      await m.see('daarna gratis of Premium, met de prijs bij de knop', [/Een bewaker voor al je apps/, /Vandaag \| Niets/, /€39,99, één keer per jaar/]); await m.tap(/Doorgaan met de gratis versie/);
-      await m.see('en dan Vandaag, met één app', [/van je \d+ minuten/, /Instagram is je gratis app/]); await m.open(IG); await m.see('het eerste schild', /Haal even adem/); await m.leave(/Ga |Iets anders doen/);
+      await m.see('meteen Vandaag, met al je apps en zonder prijs', [/van je \d+ minuten/, /Al je 3 apps, gratis tot 21 januari/], [/€/, /Premium/, /is je gratis app/]); await m.open(IG); await m.see('het eerste schild', /Haal even adem/); await m.leave(/Ga |Iets anders doen/);
       await m.go('/race'); await m.see('en Sushi doet mee met de race', /Sushi \| Dat ben jij \| 5/);
+      await m.open(TT); await m.see('en ook voor TikTok', /Haal even adem/);
     }, '/onboarding/welcome'),
     walk('Eigen ideeën', `${day}14:30:00+01:00`, '&plans=0', async (m) => {
       await m.go('/deal'); await m.tap(/\+ Regel toevoegen/); await m.tap(/En dan\?/); await m.wait(0.02); await m.tap(/^lezen$/, 'checkbox'); await m.p.getByPlaceholder(/Iets van jezelf/).fill('Gitaar spelen.'); await m.settle(); await m.tap(/Afgesproken!|Deze regel toevoegen/);

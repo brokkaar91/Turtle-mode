@@ -1,6 +1,6 @@
 import type { PlanKind } from '@/config/billing';
 
-import type { Entitlement } from './premium';
+import type { Standing } from './freeMonth';
 
 /**
  * "What Protecturtle brings you" (Geoff, 2026-10-04: VV1). What the plan costs
@@ -11,47 +11,32 @@ import type { Entitlement } from './premium';
  * person chose themselves.
  */
 
-/** The plan behind a store product id ("turtle_premium:yearly", "turtle_lifetime"…). */
-export function planKindOf(productId: string | null | undefined): PlanKind | null {
-  if (!productId) return null;
-  const id = productId.toLowerCase();
-  if (id.includes('lifetime')) return 'lifetime';
-  if (id.includes('month')) return 'monthly';
-  return 'yearly';
-}
-
 export type Cost = {
-  /** What the plan costs per 30 days, in euro. 0 for free and during the free trial. */
+  /** What the plan costs per 30 days, in euro. 0 for whoever did not pay. */
   perMonth: number;
-  plan: PlanKind | 'free' | 'trial';
+  /** "month" is the free month, "other" Premium that was given. */
+  plan: PlanKind | 'free' | 'month' | 'other';
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTH_DAYS = 30;
 
 /**
- * What this person pays per month. A yearly plan is its price spread over 12
- * months. A lifetime purchase is spread over the months since it was bought
- * (at least one), so the cost a month goes down the longer it is used, which
- * is simply true.
+ * What this person pays per month. One payment is spread over the months since
+ * it was made (at least one), so the cost a month goes down the longer it is
+ * used, which is simply true.
  */
 export function monthlyCost(
-  entitlement: Pick<Entitlement, 'active' | 'kind' | 'productId' | 'purchasedAt'>,
+  { plan, freeUntil, purchasedAt }: Pick<Standing, 'plan' | 'freeUntil'> & { purchasedAt?: number | null },
   amounts: Record<PlanKind, number>,
   now: number,
   startedAt: number,
 ): Cost {
-  if (!entitlement.active || entitlement.kind === 'free') return { perMonth: 0, plan: 'free' };
-  if (entitlement.kind === 'trial') return { perMonth: 0, plan: 'trial' };
-  const plan = entitlement.kind === 'lifetime' ? 'lifetime' : (planKindOf(entitlement.productId) ?? 'yearly');
-  const amount = amounts[plan];
-  if (plan === 'monthly') return { perMonth: amount, plan };
-  if (plan === 'lifetime') {
-    const since = entitlement.purchasedAt ?? startedAt;
-    const months = Math.max(1, Math.floor((now - since) / (MONTH_DAYS * DAY_MS)) + 1);
-    return { perMonth: amount / months, plan };
-  }
-  return { perMonth: amount / 12, plan };
+  if (plan === null) return { perMonth: 0, plan: freeUntil === null ? 'free' : 'month' };
+  if (plan === 'other') return { perMonth: 0, plan };
+  if (plan === 'monthly') return { perMonth: amounts.monthly, plan };
+  const months = Math.max(1, Math.floor((now - (purchasedAt ?? startedAt)) / (MONTH_DAYS * DAY_MS)) + 1);
+  return { perMonth: amounts.lifetime / months, plan };
 }
 
 export type ValueSummary = {

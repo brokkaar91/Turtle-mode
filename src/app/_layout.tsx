@@ -15,7 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { openDb } from '@/db';
 import { ownAppOpened, startForegroundWatcher, stopForegroundWatcher, syncNativeWatchLists } from '@/services/foregroundWatcher';
 import { ensureBaseline } from '@/services/baseline';
-import { dropChallenge, openNotificationTargets, prepareNotifications, syncTrialReminder } from '@/services/notifications';
+import { dropChallenge, openNotificationTargets, prepareNotifications, syncFreeMonthReminder } from '@/services/notifications';
 import { useAppIcons } from '@/store/icons';
 import { useDeal } from '@/store/deal';
 import { usePermissions } from '@/store/permissions';
@@ -125,16 +125,13 @@ export default function RootLayout() {
     // What is left, on the home-screen widget.
     const stopWidgets = watchWidgets();
     const stopNotifications = openNotificationTargets((url) => router.push(url as never));
-    void prepareNotifications().catch(() => undefined);
+    const remind = () => syncFreeMonthReminder().catch(() => undefined);
+    void prepareNotifications().then(remind, () => undefined);
 
-    // When Premium starts or ends, what is paused changes with it: refresh the
-    // screens that read modules, and tell the native side.
+    // When the free month or Premium starts or ends, what is paused changes with
+    // it: refresh the screens that read modules, and tell the native side.
     const stopPremium = usePremium.subscribe((next, prev) => {
-      // A free trial began, was canceled, or became a paid year: its reminder follows.
-      const [a, b] = [next.entitlement, prev.entitlement];
-      if (a.kind !== b.kind || a.willRenew !== b.willRenew || a.expiresAt !== b.expiresAt) {
-        void syncTrialReminder(a).catch(() => undefined);
-      }
+      if (next.freeUntil !== prev.freeUntil) void remind();
       if (next.entitled === prev.entitled) return;
       useSettings.setState({ modules: { ...useSettings.getState().modules } });
       void syncNativeWatchLists();
@@ -146,6 +143,8 @@ export default function RootLayout() {
       // visit to another app.
       void ownAppOpened();
       void usePremium.getState().refresh();
+      // More apps chosen, or fewer: whether the end of the free month is news to them.
+      void remind();
       // Back from Android's settings, usage access may have just been given.
       void usePermissions.getState().refresh().then(ensureBaseline).catch(() => undefined);
       void useGame.getState().refresh();

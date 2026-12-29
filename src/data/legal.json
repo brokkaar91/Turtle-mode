@@ -40,8 +40,8 @@
    {
     "h": { "en": "What does go over the internet", "nl": "Wat er wel over internet gaat" },
     "p": {
-     "en": "Only what Premium needs. When the screen with the prices opens, the app asks Google Play and RevenueCat, our payment service, for them. You see that screen once at the start, and after that only when you open it. They then see an anonymous number and which country you are in, and when you buy something, what it is. If you have Premium, the app also checks now and then whether it is still running. Never how you use your phone. Share your week or your race? Then you send that picture yourself, with an app you choose.",
-     "nl": "Alleen wat voor Premium nodig is. Gaat het scherm met de prijzen open, dan vraagt de app die op bij Google Play en RevenueCat, onze betaaldienst. Dat scherm zie je één keer aan het begin, en daarna alleen als je het zelf opent. Ze zien dan een anoniem nummer en in welk land je bent, en als je iets koopt, wat dat is. Heb je Premium, dan kijkt de app ook af en toe of het nog loopt. Nooit hoe je je telefoon gebruikt. Deel je je week of je race? Dan stuur je dat plaatje zelf, met een app die jij kiest."
+     "en": "Only what Premium needs. When the screen with the prices opens, the app asks Google Play and RevenueCat, our payment service, for them. You only see that screen when you open it yourself. They then see an anonymous number and which country you are in, and when you buy something, what it is. If you have Premium, the app also checks now and then whether it is still running. Your free month is counted on your phone, so nothing is sent for that. Never how you use your phone. Share your week or your race? Then you send that picture yourself, with an app you choose.",
+     "nl": "Alleen wat voor Premium nodig is. Gaat het scherm met de prijzen open, dan vraagt de app die op bij Google Play en RevenueCat, onze betaaldienst. Dat scherm zie je alleen als je het zelf opent. Ze zien dan een anoniem nummer en in welk land je bent, en als je iets koopt, wat dat is. Heb je Premium, dan kijkt de app ook af en toe of het nog loopt. Je gratis maand telt hij op je telefoon zelf, dus daar gaat niets voor weg. Nooit hoe je je telefoon gebruikt. Deel je je week of je race? Dan stuur je dat plaatje zelf, met een app die jij kiest."
     }
    },
    {
@@ -61,8 +61,8 @@
    {
     "h": { "en": "Throwing it all away", "nl": "Alles weggooien" },
     "p": {
-     "en": "Go to More and tap “Delete everything”, and it is gone. Removing the app does the same. With “Export my data” you get everything in one file.",
-     "nl": "Ga naar Meer en tik op “Alles verwijderen”, en het is weg. De app verwijderen doet hetzelfde. Met “Mijn gegevens exporteren” krijg je alles in één bestand."
+     "en": "Go to More and tap “Delete everything”, and it is gone. Two things stay: what you bought, and the day your free month began. Removing the app takes those along too, and Google Play remembers what you bought. With “Export my data” you get everything in one file.",
+     "nl": "Ga naar Meer en tik op “Alles verwijderen”, en het is weg. Twee dingen blijven: wat je kocht, en de dag waarop je gratis maand begon. Verwijder je de app, dan zijn die ook weg, en Google Play onthoudt wat je kocht. Met “Mijn gegevens exporteren” krijg je alles in één bestand."
     }
    },
    {
@@ -112,8 +112,8 @@
    {
     "h": { "en": "Free and Premium", "nl": "Gratis en Premium" },
     "p": {
-     "en": "One app is free, with everything in it, for as long as you like. Premium is for all your apps: per month, per year, or once and for good. The price Google Play shows before you buy is the one that counts. A plan goes on until you cancel it in Google Play. Is a period free first? Then we remind you 2 days before it ends. Nothing in the game is for sale: you can’t buy shells, ranks or prizes.",
-     "nl": "Eén app is gratis, met alles erop en eraan, zo lang je wilt. Premium is voor al je apps: per maand, per jaar, of één keer voor altijd. De prijs die Google Play laat zien voordat je koopt, is de prijs die telt. Een abonnement loopt door tot je het opzegt in Google Play. Is een periode eerst gratis? Dan krijg je 2 dagen voor het einde een seintje. Niets in het spel is te koop: schelpen, rangen en prijzen kun je alleen verdienen."
+     "en": "One app is free, with everything in it, for as long as you like. The first 30 days, Protecturtle guards all your apps for free. You give no payment details for that, and nothing is charged when it ends: one app of your choice simply stays free. After that, Premium is for all your apps. You pay once, or per month. Paying once counts for as long as Protecturtle exists. Per month goes on until you cancel it in Google Play. The price Google Play shows before you buy is the one that counts. Nothing in the game is for sale: you can’t buy shells, ranks or prizes.",
+     "nl": "Eén app is gratis, met alles erop en eraan, zo lang je wilt. De eerste 30 dagen bewaakt Protecturtle al je apps gratis. Daar geef je geen betaalgegevens voor, en als het stopt, wordt er niets afgeschreven: één app naar keuze blijft gewoon gratis. Daarna is Premium er voor al je apps. Je betaalt één keer, of per maand. Eén keer betalen geldt zolang Protecturtle bestaat. Per maand loopt door tot je het opzegt in Google Play. De prijs die Google Play laat zien voordat je koopt, is de prijs die telt. Niets in het spel is te koop: schelpen, rangen en prijzen kun je alleen verdienen."
     }
    },
    {

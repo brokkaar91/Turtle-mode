@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Text } from 'react-native';
 import { router } from 'expo-router';
 
 import { OnboardingStep, RankedAppList } from '@/components';
@@ -12,9 +11,10 @@ import { TurtleNative, type InstalledApp } from '@/native/TurtleNative';
 import * as systemUsage from '@/services/usage';
 import { useSettings, type Baseline } from '@/store/settings';
 import { useUsage } from '@/store/usage';
+import { BILLING_ENABLED } from '@/config/billing';
+import { formatDay } from '@/lib/format';
 import { FREE_APPS } from '@/lib/premium';
 import { usePremium } from '@/store/premium';
-import { useTheme } from '@/theme';
 import { STEP } from '@/lib/onboardingSteps';
 import { tr, trCount } from '@/i18n';
 
@@ -29,8 +29,7 @@ type Candidate = InstalledApp & RankedApp;
  * all of them.
  */
 export default function Apps() {
-  const { c, t } = useTheme();
-  const entitled = usePremium((st) => st.entitled);
+  const { entitled, plan, freeUntil } = usePremium();
   const existingBaseline = useSettings((s) => s.baseline);
   const setBaseline = useSettings((s) => s.setBaseline);
   const refresh = useUsage((s) => s.refresh);
@@ -122,6 +121,15 @@ export default function Apps() {
     router.push('/onboarding/deal');
   }
 
+  // What it costs, always in view while they choose. After "Delete everything" the month that began earlier still counts.
+  const costs =
+    loading || !BILLING_ENABLED || plan !== null || selected.size <= FREE_APPS
+      ? undefined
+      : !entitled
+        ? tr('One app is free, for good. With Premium he guards them all.')
+        : freeUntil !== null
+          ? tr('Until {date} he guards them for free. After that, one app stays free.', { date: formatDay(freeUntil) })
+          : tr('The first month he guards them for free, without payment details. After that, one app stays free.');
 
   return (
     <OnboardingStep
@@ -140,14 +148,9 @@ export default function Apps() {
       }
       onContinue={() => void save()}
       ctaDisabled={loading}
+      footnote={costs}
     >
       {loading ? null : <RankedAppList apps={candidates} selected={selected} onToggle={toggle} />}
-
-      {!entitled && selected.size > FREE_APPS ? (
-        <Text style={[t.caption, { color: c.textSecondary }]}>
-          {tr('One app is free, for as long as you like. Premium is for all your apps, with 30 days free on the yearly plan.')}
-        </Text>
-      ) : null}
     </OnboardingStep>
   );
 }

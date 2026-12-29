@@ -1,30 +1,9 @@
 import { Platform } from 'react-native';
-import Purchases, {
-  PACKAGE_TYPE,
-  PERIOD_UNIT,
-  STORE_REPLACEMENT_MODE,
-  type StoreProductChangeInfo,
-  type CustomerInfo,
-  type PurchasesPackage,
-} from 'react-native-purchases';
+import Purchases, { PACKAGE_TYPE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
-import {
-  BILLING_ENABLED,
-  ENTITLEMENT_ID,
-  FALLBACK_PRICES,
-  LIFETIME_OFFER,
-  LIFETIME_OFFER_PRICE,
-  LIFETIME_REGULAR,
-  euro,
-  OFFERING_DEFAULT,
-  PLAN_AMOUNTS,
-  REVENUECAT_ANDROID_KEY,
-  type PlanKind,
-  TRIAL_DAYS,
-} from '@/config/billing';
+import { BILLING_ENABLED, ENTITLEMENT_ID, OFFERING_DEFAULT, PLAN_AMOUNTS, PLAN_ORDER, REVENUECAT_ANDROID_KEY, euro, type PlanKind } from '@/config/billing';
 import { tr } from '@/i18n';
 import { purchaseFailure, type PurchaseFailure, type RestoreOutcome } from '@/lib/billingErrors';
-import { upgradeFrom, type OwnedPlan } from '@/lib/billingPlans';
 import { FREE_ENTITLEMENT, type Entitlement } from '@/lib/premium';
 
 /**
@@ -39,11 +18,6 @@ export type Plan = {
   price: string;
   /** The same price as a number, in the buyer's currency. */
   amount: number;
-  perMonth: string | null;
-  /** Lifetime during the launch offer: the regular price it goes back to. */
-  laterPrice: string | null;
-  /** Days free before the first payment, when this person is eligible. */
-  trialDays: number | null;
   /** Null when the store is not reachable; the paywall then shows fallback prices. */
   pkg: PurchasesPackage | null;
 };
@@ -75,11 +49,10 @@ export function toEntitlement(info: CustomerInfo, now = Date.now()): Entitlement
   const expiresAt = e.expirationDateMillis ?? null;
   return {
     active: true,
-    kind: expiresAt === null ? 'lifetime' : e.periodType === 'TRIAL' ? 'trial' : 'subscription',
+    kind: expiresAt === null ? 'lifetime' : 'subscription',
     expiresAt,
     willRenew: e.willRenew,
     productId: e.productIdentifier,
-    planId: e.productPlanIdentifier ?? null,
     checkedAt: now,
     purchasedAt: e.originalPurchaseDateMillis ?? null,
   };
@@ -95,50 +68,16 @@ export async function fetchEntitlement(): Promise<Entitlement | null> {
   }
 }
 
-function trialDays(pkg: PurchasesPackage): number | null {
-  const free = pkg.product.defaultOption?.freePhase;
-  if (!free) return null;
-  const { unit, value } = free.billingPeriod;
-  const days =
-    unit === PERIOD_UNIT.DAY ? value : unit === PERIOD_UNIT.WEEK ? value * 7 : unit === PERIOD_UNIT.MONTH ? value * 30 : null;
-  return days && days > 0 ? days : null;
-}
-
+/** Anything else in the offering is not for sale here. */
 function kindOf(pkg: PurchasesPackage): PlanKind | null {
-  if (pkg.packageType === PACKAGE_TYPE.ANNUAL) return 'yearly';
-  if (pkg.packageType === PACKAGE_TYPE.MONTHLY) return 'monthly';
   if (pkg.packageType === PACKAGE_TYPE.LIFETIME) return 'lifetime';
+  if (pkg.packageType === PACKAGE_TYPE.MONTHLY) return 'monthly';
   return null;
 }
 
-/**
- * The regular lifetime price in the buyer's own currency, shown next to the
- * launch offer: the store price scaled up the same way, ending in .99.
- */
-export function laterPrice(price: number, currency: string): string | null {
-  if (!(price > 0)) return null;
-  const amount = Math.max(1, Math.round((price * LIFETIME_REGULAR) / LIFETIME_OFFER_PRICE)) - 0.01;
-  if (currency === 'EUR') return euro(amount);
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
-  } catch {
-    return null;
-  }
-}
-
-/** What is on sale, in paywall order. */
-const ORDER: PlanKind[] = ['monthly', 'yearly', 'lifetime'];
-
+/** The listed prices, for when Google Play cannot be asked. */
 export function fallbackPlans(): Plan[] {
-  return ORDER.map((kind) => ({
-    kind,
-    price: FALLBACK_PRICES[kind].price,
-    amount: PLAN_AMOUNTS[kind],
-    perMonth: FALLBACK_PRICES[kind].perMonth ?? null,
-    laterPrice: kind === 'lifetime' && LIFETIME_OFFER ? euro(LIFETIME_REGULAR) : null,
-    trialDays: kind === 'yearly' ? TRIAL_DAYS : null,
-    pkg: null,
-  }));
+  return PLAN_ORDER.map((kind) => ({ kind, price: euro(PLAN_AMOUNTS[kind]), amount: PLAN_AMOUNTS[kind], pkg: null }));
 }
 
 export async function fetchPlans(): Promise<Plan[] | null> {
@@ -150,37 +89,24 @@ export async function fetchPlans(): Promise<Plan[] | null> {
     return offering.availablePackages
       .map((pkg): Plan | null => {
         const kind = kindOf(pkg);
-        if (!kind) return null;
-        return {
-          kind,
-          price: pkg.product.priceString,
-          amount: pkg.product.price,
-          perMonth: kind === 'yearly' ? pkg.product.pricePerMonthString : null,
-          laterPrice: kind === 'lifetime' && LIFETIME_OFFER ? laterPrice(pkg.product.price, pkg.product.currencyCode) : null,
-          trialDays: trialDays(pkg),
-          pkg,
-        };
+        return kind && { kind, price: pkg.product.priceString, amount: pkg.product.price, pkg };
       })
       .filter((p): p is Plan => p !== null)
-      .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+      .sort((a, b) => PLAN_ORDER.indexOf(a.kind) - PLAN_ORDER.indexOf(b.kind));
   } catch {
     return null;
   }
 }
 
 /**
- * Buy a plan. `owned` is the plan the person already has: monthly to yearly
- * replaces that subscription (Google Play product change with time proration),
- * so there is never a second subscription next to the first.
+ * Buy a plan. Google Play cannot turn a subscription into one payment, so the
+ * price screen offers that only once the monthly plan is canceled: nobody pays
+ * twice (src/app/paywall.tsx).
  */
-export async function purchase(plan: Plan, owned: OwnedPlan | null = null): Promise<PurchaseOutcome> {
+export async function purchase(plan: Plan): Promise<PurchaseOutcome> {
   if (!plan.pkg) return { ok: false, cancelled: false, pending: false, restore: false, message: tr('Purchases are not available in this version.') };
   try {
-    const from = upgradeFrom(owned, plan.kind);
-    const change: StoreProductChangeInfo | null = from
-      ? { oldProductIdentifier: from.oldProductIdentifier, replacementMode: STORE_REPLACEMENT_MODE.WITH_TIME_PRORATION }
-      : null;
-    const { customerInfo } = await Purchases.purchasePackage(plan.pkg, null, change);
+    const { customerInfo } = await Purchases.purchasePackage(plan.pkg);
     const entitlement = toEntitlement(customerInfo);
     if (!entitlement.active) {
       return { ok: false, cancelled: false, pending: false, restore: true, message: tr('The purchase went through, but Premium is not active yet. Try Restore.') };

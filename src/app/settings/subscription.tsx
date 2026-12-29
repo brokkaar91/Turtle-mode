@@ -4,51 +4,44 @@ import { router } from 'expo-router';
 
 import { GlassCard, GlassButton, NotificationsNotice, PrimaryButton, SettingsScreen, TextButton } from '@/components';
 import { BILLING_ENABLED, PLAY_SUBSCRIPTIONS_URL, PREMIUM_PREVIEW } from '@/config/billing';
-import { restore } from '@/services/billing';
-import { restoreMessage } from '@/lib/billingErrors';
-import { usePremium } from '@/store/premium';
-import { space, useTheme } from '@/theme';
 import { FEATURES } from '@/config/features';
-import { dateLocale, tr } from '@/i18n';
+import { tr } from '@/i18n';
+import { restoreMessage } from '@/lib/billingErrors';
+import { formatDay } from '@/lib/format';
+import { FREE_APPS } from '@/lib/premium';
+import { restore } from '@/services/billing';
+import { usePremium } from '@/store/premium';
+import { useUsage } from '@/store/usage';
+import { space, useTheme } from '@/theme';
 
-function formatDay(ms: number): string {
-  return new Date(ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-/** Settings → Premium: what you have, and how to change or cancel it. */
+/** Settings → Premium: what you have, what comes after it, and how to change or cancel it. */
 export default function Subscription() {
   const { c, t } = useTheme();
-  const entitlement = usePremium((s) => s.entitlement);
-  const entitled = usePremium((s) => s.entitled);
-  const apply = usePremium((s) => s.apply);
+  const { entitlement, entitled, plan, freeUntil, apply } = usePremium();
+  const chosen = useUsage((s) => s.apps.filter((a) => a.selected && a.category !== 'ai').length);
   const [note, setNote] = useState('');
 
-  const until = formatDay(entitlement.expiresAt ?? 0);
+  const paidUntil = formatDay(entitlement.expiresAt ?? 0);
   const status = !BILLING_ENABLED
     ? { title: tr('Everything is included'), text: tr('This version has no paid parts.') }
-    : PREMIUM_PREVIEW && entitled
-      ? { title: tr('Test version'), text: tr('Premium is unlocked for testing. Nothing is charged.') }
-      : !entitlement.active || !entitled
-        ? {
-            title: tr('Free'),
-            text: FEATURES.ai
-              ? tr('Everything Protecturtle does, for one app, and Think first. Free for good.')
-              : tr('Everything Protecturtle does, for one app. Free for good.'),
-          }
-        : entitlement.kind === 'lifetime'
-          ? { title: tr('Premium for life'), text: tr('Paid once. Nothing renews.') }
-          : entitlement.kind === 'trial'
-            ? {
-                title: tr('Free trial'),
-                text: entitlement.willRenew
-                  ? tr('Free until {date}. After that Premium continues and Google Play charges you.', { date: until })
-                  : tr('Canceled. Premium stays until {date} and you won’t be charged.', { date: until }),
-              }
+    : freeUntil !== null
+      ? { title: tr('Free until {date}', { date: formatDay(freeUntil) }), text: tr('He guards all your apps. After that, one app of your choice stays free. Do nothing, and you pay nothing.') }
+      : plan === 'lifetime'
+        ? { title: tr('Paid once'), text: tr('He guards all your apps, and nothing renews.') }
+        : plan === 'monthly'
+          ? {
+              title: tr('Monthly plan'),
+              text: entitlement.willRenew
+                ? tr('Renews on {date}.', { date: paidUntil })
+                : tr('Canceled. Premium stays until {date}; after that you keep the free version.', { date: paidUntil }),
+            }
+          : plan === 'other'
+            ? { title: 'Premium', text: tr('Everything included') }
             : {
-                title: 'Premium',
-                text: entitlement.willRenew
-                  ? tr('Renews on {date}.', { date: until })
-                  : tr('Canceled. Premium stays until {date}; after that you keep the free version.', { date: until }),
+                title: tr('Free'),
+                text: FEATURES.ai
+                  ? tr('Everything Protecturtle does, for one app, and Think first. Free for good.')
+                  : tr('Everything Protecturtle does, for one app. Free for good.'),
               };
 
   async function onRestore() {
@@ -59,32 +52,33 @@ export default function Subscription() {
     setNote(restoreMessage(outcome.kind));
   }
 
-  const subscribed = entitlement.active && entitlement.kind !== 'lifetime' && !PREMIUM_PREVIEW;
-
   return (
     <SettingsScreen backLabel={tr('More')} title={tr('Premium')} subtitle={tr('Payments go through Google Play. Your usage data never leaves your phone.')}>
       <GlassCard style={[styles.card, entitled ? { backgroundColor: c.goldTint, borderColor: c.goldBorder } : null]}>
-        <Text style={[t.bodyMedium, { fontSize: 15, color: entitled ? c.goldText : c.textSecondary }]}>{tr('Your plan')}</Text>
+        <Text style={[t.bodyMedium, { fontSize: 15, color: entitled ? c.goldText : c.textSecondary }]}>{tr('What you have now')}</Text>
         <Text style={[t.title, { color: c.textPrimary }]}>{status.title}</Text>
-        <Text style={[t.body, { fontSize: 15, color: c.textSecondary }]}>{status.text}</Text>
+        <Text style={[t.body, { fontSize: 15, lineHeight: 21, color: c.textSecondary }]}>{status.text}</Text>
+        {PREMIUM_PREVIEW ? <Text style={[t.caption, { color: c.textSecondary }]}>{tr('Test version: nothing is ever charged.')}</Text> : null}
       </GlassCard>
-      {entitled && entitlement.kind === 'trial' && entitlement.willRenew ? (
-        <NotificationsNotice text={tr('Allow them, and we remind you two days before the first payment.')} />
-      ) : null}
+      {freeUntil !== null && chosen > FREE_APPS ? <NotificationsNotice text={tr('Allow them, and you hear it two days before your free month ends.')} /> : null}
 
-      {!entitled ? (
-        <PrimaryButton label={tr('See Premium')} onPress={() => router.push({ pathname: '/paywall', params: { source: 'settings' } })} />
-      ) : null}
-      {subscribed ? (
-        <GlassButton label={tr('Manage or cancel in Google Play')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} />
+      {/* In the free month the prices are there for who asks, not in the way. */}
+      {!entitled ? <PrimaryButton label={tr('See Premium')} onPress={() => router.push('/paywall')} /> : freeUntil !== null ? <GlassButton label={tr('See the prices')} onPress={() => router.push('/paywall')} /> : null}
+      {plan === 'monthly' ? (
+        <>
+          <GlassButton label={tr('Manage or cancel in Google Play')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} />
+          <GlassButton label={tr('Rather pay once?')} onPress={() => router.push('/paywall')} />
+        </>
       ) : null}
       <GlassButton label={tr('What Protecturtle brings you')} onPress={() => router.push('/value')} />
       <TextButton label={tr('Restore purchases')} onPress={() => void onRestore()} />
       {note ? <Text accessibilityRole="alert" style={[t.caption, { textAlign: 'center', color: c.textSecondary }]}>{note}</Text> : null}
 
-      <Text style={[t.caption, { color: c.textMuted }]}>
-        {tr('When Premium ends, one app of your choice keeps everything. The others open without a shield. Your agreement and your shells stay, so Premium picks up where you left off.')}
-      </Text>
+      {plan === 'lifetime' ? null : (
+        <Text style={[t.caption, { color: c.textMuted }]}>
+          {tr('Without Premium, one app of your choice keeps everything and the others open without a shield. Your agreement, your turtle and your shells always stay.')}
+        </Text>
+      )}
     </SettingsScreen>
   );
 }

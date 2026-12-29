@@ -1,18 +1,24 @@
-import { hasPlaySubscription, ownedPlan, upgradeFrom } from '../billingPlans';
+import { PLAN_AMOUNTS, PLAN_ORDER } from '../../config/billing';
+import { monthsCheaper, ownedPlan } from '../billingPlans';
 
-const sub = (productId: string, planId: string | null = null) => ({ active: true, kind: 'subscription', productId, planId });
+const sub = (productId: string) => ({ active: true, kind: 'subscription', productId });
+
+describe('what is on sale', () => {
+  it('is one payment first, and per month for who wants to start small', () => {
+    expect(PLAN_ORDER).toEqual(['lifetime', 'monthly']);
+    expect(PLAN_AMOUNTS).toEqual({ lifetime: 24.99, monthly: 2.99 });
+  });
+});
 
 describe('ownedPlan', () => {
   it('is null without Premium', () => {
     expect(ownedPlan({ active: false, kind: 'free', productId: null })).toBeNull();
   });
   it('reads both ways RevenueCat names a base plan', () => {
-    expect(ownedPlan(sub('turtle_premium', 'monthly'))).toBe('monthly');
+    expect(ownedPlan(sub('turtle_premium'))).toBe('monthly');
     expect(ownedPlan(sub('turtle_premium:monthly'))).toBe('monthly');
-    expect(ownedPlan(sub('turtle_premium:yearly'))).toBe('yearly');
-    expect(ownedPlan({ active: true, kind: 'trial', productId: 'turtle_premium', planId: 'yearly' })).toBe('yearly');
   });
-  it('knows lifetime', () => {
+  it('knows the one payment', () => {
     expect(ownedPlan({ active: true, kind: 'lifetime', productId: 'turtle_lifetime' })).toBe('lifetime');
   });
   it('calls anything else other', () => {
@@ -20,18 +26,19 @@ describe('ownedPlan', () => {
   });
 });
 
-describe('switching plans', () => {
-  it('replaces monthly with yearly in the same subscription', () => {
-    expect(upgradeFrom('monthly', 'yearly')).toEqual({ oldProductIdentifier: 'turtle_premium' });
+describe('until when paying per month is cheaper', () => {
+  it('is eight months at our prices: the ninth costs more than paying once', () => {
+    const n = monthsCheaper(PLAN_AMOUNTS.lifetime, PLAN_AMOUNTS.monthly)!;
+    expect(n).toBe(8);
+    expect(n * PLAN_AMOUNTS.monthly).toBeLessThanOrEqual(PLAN_AMOUNTS.lifetime);
+    expect((n + 1) * PLAN_AMOUNTS.monthly).toBeGreaterThan(PLAN_AMOUNTS.lifetime);
   });
-  it('does nothing else', () => {
-    expect(upgradeFrom('yearly', 'monthly')).toBeNull();
-    expect(upgradeFrom(null, 'yearly')).toBeNull();
-    expect(upgradeFrom('lifetime', 'yearly')).toBeNull();
+  it('counts in cents, and with the prices Google Play gives in another country', () => {
+    expect(monthsCheaper(29.9, 2.99)).toBe(10);
+    expect(monthsCheaper(119, 14.9)).toBe(7);
   });
-  it('offers Manage subscription only for Play subscriptions', () => {
-    expect(hasPlaySubscription('monthly')).toBe(true);
-    expect(hasPlaySubscription('lifetime')).toBe(false);
-    expect(hasPlaySubscription('other')).toBe(false);
+  it('says nothing when there is nothing to compare', () => {
+    expect(monthsCheaper(24.99, 0)).toBeNull();
+    expect(monthsCheaper(2, 2.99)).toBeNull();
   });
 });

@@ -5,17 +5,18 @@ import { router } from 'expo-router';
 import { GlassCard, ListRow } from '@/components';
 import { useExample } from '@/game/example';
 import { tr } from '@/i18n';
+import { formatDay } from '@/lib/format';
 import { startDayOver } from '@/services/deal';
-import { setTryFree, usePremium } from '@/store/premium';
+import { pretend, usePremium } from '@/store/premium';
 import { space } from '@/theme';
 
 /**
  * Only in the test app, never in a store file (scripts/check-premium-flag.py):
- * the free version, and what would otherwise mean waiting for tomorrow, for
- * half past ten or for weeks.
+ * what would otherwise mean waiting for tomorrow, for half past ten, for weeks,
+ * or for the end of the free month.
  */
 export default function TestCard() {
-  const entitled = usePremium((s) => s.entitled);
+  const { entitled, freeUntil } = usePremium();
   const [fresh, setFresh] = useState(false);
   const example = useExample();
   return (
@@ -35,9 +36,9 @@ export default function TestCard() {
       />
       <ListRow
         icon="gear"
-        title={tr('Test: free version')}
-        detail={entitled ? tr('Off: you see Premium') : tr('On: you see the app as a free customer')}
-        toggle={{ value: !entitled, onChange: (v) => void setTryFree(v) }}
+        title={tr('Test: the free month is over')}
+        detail={!entitled ? tr('On: one app is guarded, the others rest') : freeUntil === null ? tr('Off: you have Premium, and paid nothing') : tr('Off: everything is free until {date}', { date: formatDay(freeUntil) })}
+        toggle={{ value: !entitled, onChange: (over) => void pretend(over ? 'after' : 'month') }}
       />
     </GlassCard>
   );

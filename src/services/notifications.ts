@@ -1,21 +1,20 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { FALLBACK_PRICES } from '@/config/billing';
 import { WEEKLY_REPORT_HOUR, WEEKLY_REPORT_WEEKDAY } from '@/config/constants';
-import type { Entitlement } from '@/lib/premium';
 import { NEVER_ASKED, timeToAskNotifications, type NotificationsAsked } from '@/lib/askNotifications';
-import { trialReminder } from '@/lib/trial';
+import { freeMonthReminder } from '@/lib/freeMonth';
 import { getSetting, setSetting } from '@/db/repositories';
 import { tr } from '@/i18n';
 import { TurtleNative } from '@/native/TurtleNative';
 import { usePermissions } from '@/store/permissions';
 import { usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
+import { useUsage } from '@/store/usage';
 
 /**
  * Notifications: "1 minute left" while you are in an app, the Sunday weekly
- * report (A7) and the reminder before a free month ends. All local: nothing is
+ * report (A7) and one message before the free month ends. All local: nothing is
  * scheduled from a server.
  *
  * On Android the channel decides how one looks and sounds. It goes with the
@@ -72,7 +71,7 @@ export async function allowNotifications(): Promise<boolean> {
   if (!on && now.canAskAgain) on = (await Notifications.requestPermissionsAsync()).granted;
   else if (!on) await TurtleNative.openNotificationSettings();
   // Planned in the setup, but Android drops what it may not show.
-  if (on) await scheduleWeeklyReport().catch(() => undefined);
+  if (on) await Promise.all([scheduleWeeklyReport(), syncFreeMonthReminder()]).catch(() => undefined);
   await usePermissions.getState().refresh();
   return on;
 }
@@ -150,40 +149,20 @@ export async function cancelWeeklyReport(): Promise<void> {
   });
 }
 
-/** Whether a notification from us would be shown at all. */
-export async function notificationsAllowed(): Promise<boolean> {
-  try {
-    return (await Notifications.getPermissionsAsync()).granted;
-  } catch {
-    return false;
-  }
-}
-
-/** Notifications on, and then the reminder before the first payment is set. */
-export async function allowTrialReminder(e: Entitlement): Promise<void> {
-  await allowNotifications();
-  await syncTrialReminder(e);
-}
-
-const TRIAL_ID = 'trial-reminder';
+const FREE_MONTH_ID = 'free-month';
 
 /**
- * The reminder two days before a free trial turns into a payment. It follows
- * what the store says and nothing else: canceled in Google Play and it is
- * gone, taken up again and it is back, on a new phone it is set there too.
+ * Two days before the free month ends (src/lib/freeMonth.ts). It follows what
+ * is true now: Premium bought or one app left, and it is gone.
  */
-export async function syncTrialReminder(e: Entitlement): Promise<void> {
-  await Notifications.cancelScheduledNotificationAsync(TRIAL_ID).catch(() => undefined);
-  // The price in the buyer's own currency, kept when they started the trial.
-  const r = trialReminder(e, (await getSetting('trialPrice', '')) || FALLBACK_PRICES.yearly.price, Date.now());
+export async function syncFreeMonthReminder(): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(FREE_MONTH_ID).catch(() => undefined);
+  const apps = useUsage.getState().apps.filter((a) => a.selected && a.category !== 'ai').length;
+  const r = freeMonthReminder(usePremium.getState().freeUntil, apps, Date.now());
   if (!r) return;
   await Notifications.scheduleNotificationAsync({
-    identifier: TRIAL_ID,
-    content: {
-      title: r.title,
-      body: r.body,
-      data: { url: '/settings/subscription' },
-    },
+    identifier: FREE_MONTH_ID,
+    content: { title: r.title, body: r.body, data: { url: '/settings/subscription' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(r.at), channelId: CHANNEL_NEWS },
   });
 }
@@ -210,7 +189,7 @@ export async function rescheduleForLanguage(): Promise<void> {
     const ids = new Set(scheduled.map((n) => n.identifier));
     await ensureChannels();
     if (ids.has('weekly-report')) await scheduleWeeklyReport();
-    if (ids.has(TRIAL_ID)) await syncTrialReminder(usePremium.getState().entitlement);
+    if (ids.has(FREE_MONTH_ID)) await syncFreeMonthReminder();
   } catch {
     // Without notifications there is nothing to rewrite.
   }

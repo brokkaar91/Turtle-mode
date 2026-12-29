@@ -11,8 +11,9 @@ export async function seed(h) {
   const set = (k, v) => h.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [k, JSON.stringify(v)]);
   await set('language', cfg.lang);
   if (cfg.look !== 'auto') await set('look', cfg.look);
-  if (cfg.seen) await set('trial.seenNew', 999);
-  if (cfg.free) await set('trial.asFree', true);
+  if (cfg.seen) await set('freeMonthSeen', true);
+  // With onboarded=0 this is someone who deleted everything: that month is not given twice.
+  if (cfg.month !== null) await set('freeMonthStart', Date.now() - cfg.month * DAY);
   // Someone who had an earlier version still has to be moved in (src/services/settleIn.ts).
   if (!cfg.onboarded) {
     for (const a of cfg.chosen ? APPS.slice(0, cfg.apps) : []) await h.runAsync('INSERT INTO apps (package, label, category, selected) VALUES (?, ?, ?, ?)', [a[0], a[1], 'scroll', 1]);
@@ -57,10 +58,11 @@ export async function seed(h) {
     await set('game', { game: { ...game, quests: null }, news: cfg.news ? news : null });
   }
   await set('turtle', { skin: cfg.skin, name: cfg.name });
-  if (cfg.premium) {
-    await set('entitlement', { active: true, kind: cfg.trial ? 'trial' : 'subscription', productId: 'turtle_premium:yearly', expiresAt: now + (cfg.trial ? 29 : 200) * DAY, willRenew: true, purchasedAt: started, managementUrl: null });
-    await set('blockedSites', ['reddit.com', '9gag.com']);
+  if (cfg.premium && cfg.month === null) {
+    const once = cfg.plan === 'lifetime';
+    await set('entitlement', { active: true, kind: once ? 'lifetime' : 'subscription', productId: once ? 'turtle_lifetime' : 'turtle_premium:monthly', expiresAt: once ? null : now + 20 * DAY, willRenew: cfg.plan === 'monthly', purchasedAt: started, checkedAt: now });
   }
+  if (cfg.premium) await set('blockedSites', ['reddit.com', '9gag.com']);
   // Gambling and adult sites locked, with the key at a friend's: `&friend=Sam`.
   if (cfg.friend) {
     await set('siteGuard', { gambling: true, adult: true, lock: { since: started, until: null }, offRequestedAt: null, key: { salt: 's', code: 'c', friend: cfg.friend, since: started }, pendingKey: null, misses: [] });

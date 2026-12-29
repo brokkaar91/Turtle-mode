@@ -5,9 +5,11 @@ for (const [k, v] of q) window.sessionStorage.setItem('p_' + k, v);
 
 export const cfg = {
   lang: get('lang', 'nl'),
+  // Paid once, unless something below says otherwise. plan=monthly, or plan=canceled: per month.
   premium: get('premium', '1') === '1',
-  // In the free month (with premium=1).
-  trial: get('trial', '0') === '1',
+  plan: get('plan', 'lifetime'),
+  // month=3: nothing was bought, and the free month began three days ago. free=1: that was long ago, so one app is left.
+  month: get('free', '0') === '1' ? 45 : get('month', '') === '' ? null : Number(get('month', '')),
   onboarded: get('onboarded', '1') === '1',
   // With onboarded=0: the apps are already chosen, for the steps after that one.
   chosen: get('chosen', '0') === '1',
@@ -18,8 +20,6 @@ export const cfg = {
   empty: get('empty', '0') === '1',
   done: get('done', '0') === '1',
   friend: get('friend', ''),
-  // The test app as a free customer.
-  free: get('free', '0') === '1',
   // used=0 for a fresh day. plans: 0 for none, now for one that runs (nowlocked: locked). quiet: minutes of "Quiet time" that runs.
   used: get('used', '1') !== '0',
   // used=all: every time of today is used up.
@@ -42,7 +42,7 @@ export const cfg = {
   news: get('news', '0') === '1',
   skin: get('skin', 'classic'),
   name: get('name', 'Nitro'),
-  // seen=1: the card about what is new was read already.
+  // seen=1: the card about the free month was read already.
   seen: get('seen', '0') === '1',
   // look=night or look=day; as the phone (and so by day here) by default.
   look: get('look', 'auto'),

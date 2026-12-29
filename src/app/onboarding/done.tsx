@@ -11,6 +11,7 @@ import { protectionStatus } from '@/lib/protection';
 import { syncNativeWatchLists } from '@/services/foregroundWatcher';
 import { scheduleWeeklyReport } from '@/services/notifications';
 import { usePermissions } from '@/store/permissions';
+import { usePremium } from '@/store/premium';
 import { useSettings } from '@/store/settings';
 import { useUsage } from '@/store/usage';
 import { space, useTheme } from '@/theme';
@@ -34,12 +35,13 @@ export default function Done() {
   async function finish() {
     await useGame.getState().rename(name).catch(() => undefined);
     await settings.completeOnboarding();
+    // From now on he guards every app for a month, for free. Asking for money can wait until after it.
+    await usePremium.getState().startMonth();
     // Notifications are asked when their time is up for the first time (src/lib/askNotifications.ts); until then this may fail.
     await scheduleWeeklyReport().catch(() => undefined);
     await syncNativeWatchLists().catch(() => undefined);
     await useGame.getState().refresh().catch(() => undefined);
-    // The free version is always a choice on that screen.
-    router.replace({ pathname: '/paywall', params: { source: 'onboarding' } });
+    router.replace('/(tabs)/today');
   }
 
   const text = ready
