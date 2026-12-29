@@ -28,7 +28,7 @@ describe('the turtle on the widget', () => {
     expect(leftView(state({ up: true }), at(14))).toMatchObject({ pose: 'hidden', share: 0 });
   });
 
-  it('gives every minute back on a new day, also when Turtle Mode did not run', () => {
+  it('gives every minute back on a new day, also when Protecturtle did not run', () => {
     // In minutes, as it was agreed: not "1h".
     expect(plain(leftView(state({ left: 0, up: true }), at(8, 0, 15))!.total)).toBe('60 min');
     // Not at midnight: the day starts at 06:00.

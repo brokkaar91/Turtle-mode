@@ -1,7 +1,7 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
-group = 'app.turtlemode.nativemodule'
+group = 'app.protecturtle.nativemodule'
 version = '0.1.0'
 
 def expoModulesCorePlugin = new File(
@@ -14,7 +14,7 @@ useCoreDependencies()
 useExpoPublishing()
 
 android {
-  namespace 'app.turtlemode.nativemodule'
+  namespace 'app.protecturtle.nativemodule'
   // targetSdk 36, minSdk 28 per CLAUDE.md "Tech stack".
   compileSdk 36
 

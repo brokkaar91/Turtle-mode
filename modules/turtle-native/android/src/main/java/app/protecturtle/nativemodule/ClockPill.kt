@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
@@ -290,7 +290,7 @@ internal class ClockPill(
       layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
       fitInsetsTypes = 0
     }
-    title = "Turtle Mode"
+    title = "Protecturtle"
   }
 
   private fun dp(n: Float) = n * service.resources.displayMetrics.density
@@ -311,7 +311,7 @@ internal class ClockPill(
   }
 }
 
-/** The turtle and the time, dark on lime; gold in the last minute, as everywhere in Turtle Mode. */
+/** The turtle and the time, dark on lime; gold in the last minute, as everywhere in Protecturtle. */
 private class PillView(context: Context) : View(context) {
 
   /** Its height, which everything in it follows. */

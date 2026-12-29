@@ -9,7 +9,7 @@ Slow: a step takes from half a minute to four. Reading the screen pushes our ser
 import html, json, os, re, sqlite3, subprocess, sys, time
 
 A = os.environ.get('TURTLE_ANDROID', os.path.expanduser('~/.cache/turtle-android')); W = A + '/phone'
-P = os.environ.get('PACKAGE', 'app.turtlemode.test'); SERVICE = f'{P}/app.turtlemode.nativemodule.TurtleAccessibilityService'
+P = os.environ.get('PACKAGE', 'app.protecturtle.test'); SERVICE = f'{P}/app.protecturtle.nativemodule.TurtleAccessibilityService'
 IG, TT, YT = 'com.instagram.android', 'com.zhiliaoapp.musically', 'com.google.android.youtube'
 ADB = [A + '/sdk/platform-tools/adb', '-s', 'emulator-' + os.environ.get('PORT', '5580')]; DB = f'/data/data/{P}/files/SQLite'; T0 = time.time()
 

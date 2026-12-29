@@ -20,7 +20,8 @@ Query: `lang=nl|en` · `premium=0|1` · `trial=1` (with premium=1: in the free m
 `usage=0` (no usage access) · `notif=0` (no notifications) · `grant=1` (a switch goes on when the app sends you to it) · `days=N` (days since install) · `apps=N` (chosen apps) · `game=0` (no game yet) · `news=1` (the morning) · `skin=coral` · `name=Sushi` · `look=dark|light` · `friend=Sam` (gambling and 18+ sites locked, Sam has the key) · `overlay=0|1` (show on top) · `empty=1` (no use at
 all) · `locale=en-US` (AM/PM and $) · `at=2026-12-21T22:45` (fixed time, UTC).
 
-Two scripts use the whole app at once. Run both after a change on a screen:
+Two scripts use the whole app at once. Run both after a change on a screen. Two of the walks press the test buttons, so walk through a build of the
+test app: put `EXPO_PUBLIC_PROEF=1 EXPO_PUBLIC_PREMIUM_PREVIEW=1` and an empty `TMPDIR` in front of `build.py`, or the bundler reuses the other one.
 
 ```bash
 node tools/preview/walk.js "$PREVIEW_DIR/dist" 1/8        # someone using the app: 1/8 to 8/8, two at a time

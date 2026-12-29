@@ -63,7 +63,7 @@ export default function SiteKeyScreen() {
   }
 
   function askFriend() {
-    void Share.share({ message: tr('{name}, can I have my Turtle Mode key? Ask me why first.', { name: friend ?? '' }) }).catch(() => undefined);
+    void Share.share({ message: tr('{name}, can I have my Protecturtle key? Ask me why first.', { name: friend ?? '' }) }).catch(() => undefined);
   }
 
   function switchOffLater() {

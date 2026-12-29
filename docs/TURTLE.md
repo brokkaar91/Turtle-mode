@@ -1,11 +1,12 @@
-# Turtle Mode: een eigen app, voor jongeren
+# Protecturtle: een eigen app, voor jongeren
 
-Voor Geoff. Turtle Mode staat sinds 2026-12-29 in zijn eigen GitHub-map. ScreenLimit staat ergens anders en verandert hier niet door.
+Voor Geoff. Protecturtle (tot 2026-12-29 Turtle Mode) staat sinds 2026-12-29 in zijn eigen GitHub-map. ScreenLimit staat ergens anders en verandert hier niet door.
 
 - 2026-12-28: "We gaan de app herbouwen met een andere naam en logo. Neem de foto als leidraad voor de nieuwe app. Het moet helemaal gamified
   zijn met ranking en speels zijn. Met een eigen turtle als 'schild' [...] de app moet de afspraken als basis nemen."
 - 2026-12-29: "Ja doe alles, het mag gewoon een nieuwe app worden, ik denk dat deze versie meer op de jongeren gericht zal zijn. Dus ook de
   marketing, anders dan ScreenLimit."
+- 2026-12-29, over de naam: "Protecturtle is echt goed", en: "Ja zet alles om naar prtecturtle en logo a."
 
 Wat jij zelf moet doen (naam nakijken, domein, Play Console) staat in **`docs/TURTLE-STAPPEN.md`**. Hoe we hem laten zien staat in
 **`docs/MARKETING.md`**, de winkelpagina in `store/` en de website in `site/`.
@@ -47,13 +48,19 @@ Een schildpad bewaakt je apps. Zijn schild is het schild, en jij speelt het enig
 
 ## De naam
 
-**Turtle Mode.** De naam zegt wat je doet: je telefoon in schildpadstand.
-Nagekeken op 2026-12-28: geen app met die naam in Google Play, en turtlemode.app, getturtlemode.com en turtlemodeapp.com zijn vrij
-(turtlemode.com is bezet). Een zoekopdracht op internet vond op 2026-12-29 ook geen app of merk met die naam, maar dat is geen bewijs.
-**Nog niet nagekeken:** het merkenregister en de App Store. Het register laat geen automatische zoekopdrachten toe; Geoff kijkt zelf op
-https://www.tmdn.org/tmview (naam intypen, klassen 9 en 42). Op de iPhone bestaan al een
-[schildpad](https://apps.apple.com/us/app/id6740893646) en een [slak met "Shell Mode"](https://apps.apple.com/app/id6757734582).
-Reservenamen: Turtlock en Turti.
+**Protecturtle:** protector (beschermer) + turtle. De naam zegt wat hij doet: een schildpad die de wacht houdt bij je apps. Eén woord, met alleen de P
+als hoofdletter. In het logo is "Protec" donker en "turtle" zeegroen, zodat je de schildpad erin ziet.
+
+- **Nagekeken op 2026-12-29:** geen app met die naam in Google Play (VS en Nederland) of de Amerikaanse App Store, niets op internet, en
+  protecturtle.app, .com, .net en .nl zijn vrij.
+- **Nog niet nagekeken:** het merkenregister. Dat laat geen automatische zoekopdrachten toe; Geoff kijkt zelf op https://www.tmdn.org/tmview (naam
+  intypen, klassen 9 en 42), vóór hij iets betaalt.
+- **Let op:** je kunt even denken dat het om schildpadden redden gaat, en er is een organisatie voor zeeschildpadden die ProTECTOR heet. In Google Play
+  staat er daarom "App Blocker" achter.
+- **Het logo** is A: Nitro kijkt over zijn schild, op zonnig geel. Dat was het al.
+- **De schildpad blijft Nitro.** Shelly kan niet: zo heet al een [slak die apps blokkeert](https://apps.apple.com/app/id6757734582), met "Shell Mode". Op de
+  iPhone is er ook een [schildpad](https://apps.apple.com/us/app/id6740893646).
+- Reservenaam: Capturtle.
 
 De naam staat op één plek (`src/config/brand.ts`). Anders noemen: daar veranderen, en `tools/rename.py` voor de vertaalde teksten. De naam in
 Google Play staat in `store/LISTING.md`.
@@ -157,7 +164,7 @@ Gratis is alles, voor één app. Premium is al je apps samen (prijzen zoals op 2
 
 ## Los van ScreenLimit
 
-- **Eigen app-id:** `app.turtlemode` (testapp: `app.turtlemode.test`). Ze kunnen naast elkaar op één telefoon staan.
+- **Eigen app-id:** `app.protecturtle` (testapp: `app.protecturtle.test`). Ze kunnen naast elkaar op één telefoon staan.
 - **Weggehaald**, omdat deze app het niet nodig heeft: accounts, vrienden uitnodigen, studentenprijs, de handleiding, overstappen van een oude
   versie, Duits en Frans, en alles van de website en winkelpagina van ScreenLimit.
 - **Eigen teksten, beelden en slogan.** Google staat niet toe dat één maker apps uitbrengt die te veel op elkaar lijken

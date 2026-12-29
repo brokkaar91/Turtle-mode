@@ -27,7 +27,7 @@ for (const [, skin] of RANKS) if (!SKINS[skin]) throw new Error(`no skin ${skin}
 const wave = (color, d = 'M0 40Q90 4 180 40T360 40T540 40T720 40T900 40T1080 40T1260 40T1440 40V80H0Z') => `<svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="${color}"/></svg>`;
 const dune = (color) => wave(color, 'M0 46C260 4 520 60 820 34S1260 6 1440 40V80H0Z');
 const stars = Array.from({ length: 46 }, (_, i) => `<i style="left:${((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 100 | 0}%;top:${((Math.sin(i * 78.233) * 24634.6345) % 1 + 1) % 1 * 92 | 0}%;opacity:${(0.25 + ((i * 7) % 6) / 10).toFixed(2)}"></i>`).join('');
-const brand = (lang) => `<a class="brand" href="${to(lang, 'home')}">${pose('peek', 40)}<span>Turtle <b>Mode</b></span></a>`;
+const brand = (lang) => `<a class="brand" href="${to(lang, 'home')}">${pose('peek', 40)}<span>Protec<b>turtle</b></span></a>`;
 const head = (t, page) => `<header>${brand(t.lang)}<a class="lang" lang="${flipped(t.lang)}" hreflang="${flipped(t.lang)}" href="${to(flipped(t.lang), page)}">${t.other}</a></header>`;
 const foot = (t, page) => `<footer>${brand(t.lang)}<nav>${page === 'home' ? '' : `<a href="${to(t.lang, 'home')}">${t.foot.home}</a>`}<a href="${to(t.lang, 'privacy')}">${t.foot.privacy}</a><a href="${to(t.lang, 'terms')}">${t.foot.terms}</a>${CONTACT_EMAIL ? `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>` : ''}${PREVIEW ? `<a href="${to(t.lang, 'key')}">/key</a>` : ''}</nav><p>${t.foot.made}</p></footer>`;
 const screen = (lang, name, alt, dark = false) => `<div class="phone${dark ? ' dark' : ''}"><img src="${picture(lang, name)}" width="760" height="1600" loading="lazy" alt="${esc(alt)}"></div>`;
@@ -101,7 +101,7 @@ function key(t) {
 }
 const lost = (t) => `<div class="paper"><div class="holds">${pose('meh', 220)}</div><h1>${t.lost.h}</h1><p class="lead">${t.lost.p}</p></div>`;
 const body = (t, page) => `${head(t, page)}<main id="${t.lang}-text">${page === 'home' ? home(t) : page === 'key' ? key(t) : page === 'lost' ? lost(t) : legal(t, page)}</main>${foot(t, page)}${page === 'home' ? track : ''}`;
-const titleOf = (t, page) => page === 'home' ? t.title : `${page === 'key' ? t.key.title : page === 'lost' ? t.lost.title : LEGAL[page].title[t.lang]} · Turtle Mode`;
+const titleOf = (t, page) => page === 'home' ? t.title : `${page === 'key' ? t.key.title : page === 'lost' ? t.lost.title : LEGAL[page].title[t.lang]} · Protecturtle`;
 
 const FONTS = [['Baloo 2', 800, 'Baloo2_800ExtraBold'], ['Nunito', 600, 'Nunito_600SemiBold'], ['Nunito', 800, 'Nunito_800ExtraBold']];
 const css = FONTS.map(([f, w, file]) => `@font-face{font-family:'${f}';font-weight:${w};font-display:swap;src:url(${PREVIEW ? uri(`fonts/${file}.woff2`, 'font/woff2') : `/fonts/${file}.woff2`}) format('woff2')}`).join('\n')
@@ -113,7 +113,7 @@ const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recur
 if (PREVIEW) {
   const pages = ['nl', 'en'].flatMap((l) => PAGES.map((p) => `<div class="page" id="${l}-${p}" lang="${l}" data-title="${esc(titleOf(WORDS[l], p))}"${l === 'nl' && p === 'home' ? '' : ' hidden'}>${body(WORDS[l], p)}</div>`)).join('\n');
   const router = `{const show=()=>{const at=document.getElementById(location.hash.slice(1)),page=at&&at.classList.contains('page')?at:document.querySelector('.page');for(const p of document.querySelectorAll('.page'))p.hidden=p!==page;document.documentElement.lang=page.lang;scrollTo(0,0)};addEventListener('hashchange',show);show()}`;
-  put('preview.html', `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Turtle Mode website</title><meta name="claude:search" content="Preview of the Turtle Mode website in Dutch and English: a playful landing page for an Android app blocker with a turtle, running from morning beach to deep sea, with a shield to try, privacy, terms and a key page."><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${pages}<script>${router}</script><script>${read('key-code.js')}</script><script>${read('key.js')}</script><script>${read('site.js')}</script></body></html>`);
+  put('preview.html', `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Protecturtle website</title><meta name="claude:search" content="Preview of the Protecturtle website in Dutch and English: a playful landing page for an Android app blocker with a turtle, running from morning beach to deep sea, with a shield to try, privacy, terms and a key page."><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${pages}<script>${router}</script><script>${read('key-code.js')}</script><script>${read('key.js')}</script><script>${read('site.js')}</script></body></html>`);
 } else {
   const doc = (t, page) => {
     const base = WEBSITE, seen = PAGES.includes(page), quiet = page === 'key' || page === 'lost';

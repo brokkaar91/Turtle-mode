@@ -22,7 +22,7 @@ export function ShareHeader({ range }: { range: string }) {
       <Logo height={46} />
       <View style={{ flex: 1 }}>
         <Text style={[t.display, { fontSize: 23, lineHeight: 28, color: DAY.textPrimary }]}>
-          {APP_WORDS[0]} <Text style={{ color: DAY.link }}>{APP_WORDS[1]}</Text>
+          {APP_WORDS[0]}<Text style={{ color: DAY.link }}>{APP_WORDS[1]}</Text>
         </Text>
         <Text style={[t.caption, { color: DAY.textSecondary }]}>{range}</Text>
       </View>

@@ -5,7 +5,7 @@
 module.exports = {
   nl: {
     lang: 'nl', other: 'English', skip: 'Naar de tekst',
-    title: 'Turtle Mode: traag wint', about: 'Een schildpad bewaakt je apps, en jij wint door je telefoon weg te leggen. Een spel voor Android, vanaf 16 jaar.',
+    title: 'Protecturtle: traag wint', about: 'Een schildpad bewaakt je apps, en jij wint door je telefoon weg te leggen. Een spel voor Android, vanaf 16 jaar.',
     hero: {
       h: 'Traag wint.',
       p: 'Dit is Nitro. Hij is niet snel. Toch zit hij al op je telefoon voordat jij gaat scrollen.',
@@ -64,9 +64,9 @@ module.exports = {
     end: { h: 'Dit was de pagina.', p: 'Hij houdt gewoon op. Dat doen er niet veel. Je mag je telefoon nu wegleggen.' },
     foot: { privacy: 'Privacy', terms: 'Voorwaarden', made: 'Vanaf 16 jaar. Geen medisch hulpmiddel.', home: 'Terug naar Nitro', updated: 'Voor het laatst veranderd op {date}' },
     key: {
-      title: 'Jij bewaart de sleutel', h: 'Jij bewaart de sleutel', p: 'Iemand heeft een paar websites op slot gezet met Turtle Mode, en vertrouwt jou de sleutel toe. Zo gaat het slot er niet zomaar af.',
+      title: 'Jij bewaart de sleutel', h: 'Jij bewaart de sleutel', p: 'Iemand heeft een paar websites op slot gezet met Protecturtle, en vertrouwt jou de sleutel toe. Zo gaat het slot er niet zomaar af.',
       k1: 'Dit is de sleutel', k1p: 'Alleen voor jou. Schrijf hem op, en stuur hem nog niet door.', copyKey: 'Kopieer de sleutel',
-      k2: 'Stuur deze slotcode terug', k2p: 'Dan weet de app dat jij de sleutel hebt. De slotcode is niet de sleutel.', send: 'Stuur de slotcode', copyCode: 'Kopieer de slotcode', message: 'Ik heb je sleutel. Dit is de slotcode voor Turtle Mode: {code}', copied: 'Gekopieerd',
+      k2: 'Stuur deze slotcode terug', k2p: 'Dan weet de app dat jij de sleutel hebt. De slotcode is niet de sleutel.', send: 'Stuur de slotcode', copyCode: 'Kopieer de slotcode', message: 'Ik heb je sleutel. Dit is de slotcode voor Protecturtle: {code}', copied: 'Gekopieerd',
       k3: 'Vragen ze later om de sleutel?', k3p: 'Vraag eerst waarom. Wacht even. Is het echt nodig, geef hem dan. Kunnen ze jou niet bereiken, dan kan het slot er ook zonder jou af. Dat duurt 24 uur.',
       kept: 'De sleutel is op deze telefoon gemaakt en staat alleen in deze browser. Wij hebben hem niet. Open je dezelfde link hier nog eens, dan zie je dezelfde sleutel. Wis je je browser, dan is hij weg.',
       gone: 'Schrijf de sleutel nu op. Deze browser kan hem niet bewaren, dus als je de pagina sluit, is hij weg.',
@@ -76,7 +76,7 @@ module.exports = {
   },
   en: {
     lang: 'en', other: 'Nederlands', skip: 'Skip to the text',
-    title: 'Turtle Mode: slow wins', about: 'A turtle guards your apps, and you win by putting your phone away. A game for Android, ages 16 and up.',
+    title: 'Protecturtle: slow wins', about: 'A turtle guards your apps, and you win by putting your phone away. A game for Android, ages 16 and up.',
     hero: {
       h: 'Slow wins.',
       p: 'This is Nitro. He’s not fast. Somehow he’s already sitting on your phone when you show up to scroll.',
@@ -135,9 +135,9 @@ module.exports = {
     end: { h: 'That was the page.', p: 'It just ends. Not many of them do. You can put your phone down now.' },
     foot: { privacy: 'Privacy', terms: 'Terms', made: 'Ages 16 and up. Not a medical device.', home: 'Back to Nitro', updated: 'Last changed on {date}' },
     key: {
-      title: 'You hold the key', h: 'You hold the key', p: 'Someone locked a few websites with Turtle Mode and trusts you with the key. That way the lock doesn’t come off on a whim.',
+      title: 'You hold the key', h: 'You hold the key', p: 'Someone locked a few websites with Protecturtle and trusts you with the key. That way the lock doesn’t come off on a whim.',
       k1: 'This is the key', k1p: 'For your eyes only. Write it down, and don’t send it yet.', copyKey: 'Copy the key',
-      k2: 'Send this lock code back', k2p: 'It tells the app that you have the key. The lock code is not the key.', send: 'Send the lock code', copyCode: 'Copy the lock code', message: 'I’ve got your key. This is the lock code for Turtle Mode: {code}', copied: 'Copied',
+      k2: 'Send this lock code back', k2p: 'It tells the app that you have the key. The lock code is not the key.', send: 'Send the lock code', copyCode: 'Copy the lock code', message: 'I’ve got your key. This is the lock code for Protecturtle: {code}', copied: 'Copied',
       k3: 'They ask for the key later?', k3p: 'Ask why first. Wait a moment. If they really need it, give it. If they can’t reach you, the lock can come off without you. That takes 24 hours.',
       kept: 'The key was made on this phone and is only in this browser. We don’t have it. Open the same link here again and you’ll see the same key. Clear your browser and it’s gone.',
       gone: 'Write the key down now. This browser can’t keep it, so once you close the page, it’s gone.',

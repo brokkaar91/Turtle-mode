@@ -1,5 +1,5 @@
 /**
- * When Turtle Mode asks for notifications (Geoff, 2026-12-27: "Bedenk wel juiste
+ * When Protecturtle asks for notifications (Geoff, 2026-12-27: "Bedenk wel juiste
  * moment om het te vragen"). Not in the setup, where nobody knows yet what they
  * would be for, and not on Today, where nothing just happened. On the shield that
  * comes back: the app closed without a word, and right then "a message a minute

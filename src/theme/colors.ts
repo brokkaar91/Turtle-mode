@@ -1,5 +1,5 @@
 /**
- * The colors of Turtle Mode (docs/TURTLE.md): a sunny beach by day, the deep sea
+ * The colors of Protecturtle (docs/TURTLE.md): a sunny beach by day, the deep sea
  * at night. The names in the first half are what every screen has always used; the
  * second half is for the game. New colors go here, never in a screen.
  */

@@ -12,7 +12,7 @@ import type { SkinId } from '@/turtle/skins';
  * while. Pure, so it is tested without a phone.
  */
 
-/** Kept on the phone, so the widget can draw while Turtle Mode is closed. */
+/** Kept on the phone, so the widget can draw while Protecturtle is closed. */
 export type WidgetState = {
   /** The day this is about. It starts at 06:00 (./deal). */
   day: string;

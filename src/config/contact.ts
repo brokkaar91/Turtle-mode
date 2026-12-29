@@ -3,8 +3,8 @@
  * nothing in the app may point at a domain that someone else could still buy.
  * Everything that needs one stays out of sight until then.
  */
-export const WEBSITE = ''; // 'https://turtlemode.app'
-export const CONTACT_EMAIL = ''; // 'hello@turtlemode.app'
+export const WEBSITE = ''; // 'https://protecturtle.app'
+export const CONTACT_EMAIL = ''; // 'hello@protecturtle.app'
 
-/** The Google Play listing, once Turtle Mode is live: the link under everything that is shared. */
-export const APP_DOWNLOAD_URL = ''; // 'https://play.google.com/store/apps/details?id=app.turtlemode'
+/** The Google Play listing, once Protecturtle is live: the link under everything that is shared. */
+export const APP_DOWNLOAD_URL = ''; // 'https://play.google.com/store/apps/details?id=app.protecturtle'

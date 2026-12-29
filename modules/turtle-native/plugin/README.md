@@ -1,6 +1,6 @@
 # turtle-native
 
-The Android half of Turtle Mode: it notices which app came to the front and puts
+The Android half of Protecturtle: it notices which app came to the front and puts
 the pause on screen. Everything else — whether to pause, how long, what the
 budget means — is decided in TypeScript (`src/lib`, `src/services`).
 

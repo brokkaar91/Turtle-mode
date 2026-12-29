@@ -55,7 +55,7 @@ export default function SettingsPhone({ kind }: { kind: SwitchKind }) {
     <View style={{ gap: space.sm }} accessible accessibilityLabel={tr('In Android’s settings, tap: {steps}', { steps: steps.map((s) => s.text).join(', ') })}>
       {reducedMotion ? <Still steps={steps} look={look} /> : <Movie kind={kind} steps={steps} look={look} />}
       <Text style={[t.body, { fontSize: 14, lineHeight: 20, textAlign: 'center', color: c.textSecondary }]}>
-        {kind === 'accessibility' ? tr('Android shows its own warning here, the same one for every app with this switch. After Allow, Turtle Mode comes back by itself.') : tr('Then Turtle Mode comes back. If not, just tap back.')}
+        {kind === 'accessibility' ? tr('Android shows its own warning here, the same one for every app with this switch. After Allow, Protecturtle comes back by itself.') : tr('Then Protecturtle comes back. If not, just tap back.')}
       </Text>
     </View>
   );

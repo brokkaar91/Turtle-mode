@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.app.AppOpsManager
 import android.content.Context
@@ -8,7 +8,7 @@ import android.provider.Settings
 import android.text.TextUtils
 
 /**
- * What Turtle Mode is allowed to do right now, and whether it is actually working.
+ * What Protecturtle is allowed to do right now, and whether it is actually working.
  *
  * `serviceHealthy` is the HealthCheck from SPEC.md: an OS update or an
  * aggressive OEM can switch the accessibility service off without telling the

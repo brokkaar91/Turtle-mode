@@ -4,8 +4,10 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Klaar
 
+- **De naam:** Protecturtle, met Nitro en logo A (Geoff, 2026-12-29). Overal omgezet: app, twee talen, website, winkelpagina, tekeningen en de vaste code. De knop
+  heet nog steeds turtle mode. Alleen de map op GitHub en het project op expo.dev hebben de oude naam; dat ziet niemand.
 - **De app**, in het Nederlands en Engels: afspraak, schild, spel, race, week, widgets, start, Premium, privacy en voorwaarden.
-- **Los van ScreenLimit:** eigen naam (`app.turtlemode`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
+- **Los van ScreenLimit:** eigen naam (Protecturtle, `app.protecturtle`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
 - **Voor jongeren:** vanaf 16, Nitro, "Traag wint.", 18+ in plaats van het grovere woord, je race delen als plaatje.
 - **Testapp 2** (`Turtle-Mode-Test-2.apk`) is op 2026-12-29 naar Geoff gestuurd.
 - **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).

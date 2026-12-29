@@ -2,19 +2,19 @@
 """Builds the app for a browser, with a made-up phone behind it (shims/phone.js, shims/seed.js),
 so every screen can be looked at without a phone. See README.md in this folder.
 
-First run: copies node_modules and adds three web packages (about a minute). After that: ten seconds.
+First run: copies node_modules and adds four packages (about a minute). After that: ten seconds.
 """
 import os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(HERE))
 W = os.environ.get('PREVIEW_DIR', '/tmp/turtle-preview')
-WEB = ['react-dom@19.0.0', 'react-native-web@0.20.0', 'sql.js@1.13.0']
+WEB = ['react-dom@19.0.0', 'react-native-web@0.20.0', 'sql.js@1.13.0', 'esbuild@0.25.12']  # the last one is for widgets.js
 
 if not os.path.isdir(R + '/node_modules'):
     sys.exit('Run "npm ci" in the repo first.')
 os.makedirs(W, exist_ok=True)
-if not os.path.exists(W + '/node_modules/sql.js/package.json'):
+if not all(os.path.exists(f"{W}/node_modules/{p.split('@')[0]}/package.json") for p in WEB):
     print('first run: copying node_modules …', flush=True)
     shutil.copy(R + '/package.json', W)
     shutil.copy(R + '/package-lock.json', W)

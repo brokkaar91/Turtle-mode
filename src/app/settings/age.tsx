@@ -35,7 +35,7 @@ export default function AgeSettings() {
           ))}
         </View>
         <Text style={[t.caption, { color: c.textSecondary }]}>
-          {tr('Turtle Mode is for everyone aged {age} and over.', { age: FROM_AGE })}
+          {tr('Protecturtle is for everyone aged {age} and over.', { age: FROM_AGE })}
         </Text>
       </GlassCard>
     </SettingsScreen>

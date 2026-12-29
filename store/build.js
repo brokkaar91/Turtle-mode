@@ -93,7 +93,7 @@ function banner(lang) {
     ${at(-40, 40, cloud(230, '#fff', 'opacity:.8'))}${at(430, 24, cloud(200, '#fff', 'opacity:.7'))}
     <svg width="1024" height="500" style="position:absolute;left:0;top:0"><path d="M0 330q60-14 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V500H0Z" fill="#8FE3EF"/><path d="M0 392C200 366 420 404 640 390S900 372 1024 392V500H0Z" fill="#FBE4B2"/><path d="M0 446C240 424 520 462 760 446S960 436 1024 444V500H0Z" fill="#F3D08E"/></svg>
     ${at(60, 92, `<div style="font:800 112px/.95 'Baloo 2';letter-spacing:-.02em;color:${INK}">${line}</div><div style="font:700 34px/1.25 Nunito;color:#2F4660;margin-top:10px">${sub}</div>`)}
-    ${at(62, 338, `<div style="display:flex;align-items:center;gap:14px;font:800 38px/1 'Baloo 2';color:${INK}">${pose('peek', 76)}<span style="padding-top:8px">Turtle <span style="color:${C.teal}">Mode</span></span></div>`)}
+    ${at(62, 338, `<div style="display:flex;align-items:center;gap:14px;font:800 38px/1 'Baloo 2';color:${INK}">${pose('peek', 76)}<span style="padding-top:8px">Protec<span style="color:${C.teal}">turtle</span></span></div>`)}
     ${at(610, 372, slab(380))}${at(612, 62, pose('meh', 345))}
   `;
 }

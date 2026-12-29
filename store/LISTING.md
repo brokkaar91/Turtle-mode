@@ -8,12 +8,12 @@ aantrekken, want de app is vanaf 16 jaar ([regels](https://support.google.com/go
 
 | | Nederlands | English |
 |---|---|---|
-| **Naam** (30) | Turtle Mode: minder schermtijd | Turtle Mode: App Blocker Game |
+| **Naam** (30) | Protecturtle: app-blokker | Protecturtle: App Blocker |
 | **Korte tekst** (80) | Traag wint. Een schildpad bewaakt je apps, en jij wint door weg te leggen. | Slow wins. A turtle guards your apps, and you win by putting your phone down. |
 | **Categorie** | Productiviteit | Productivity |
 | **Tags** | Productiviteit, Zelfhulp | Productivity, Self-help |
 
-Reserve voor de Engelse naam: `Turtle Mode: Screen Time Game`.
+Reserve: `Protecturtle: minder scrollen` en `Protecturtle: Screen Time Game`.
 
 ## Lange tekst, Nederlands
 
@@ -22,7 +22,7 @@ Dit is Nitro. Hij is niet snel.
 
 Toch staat hij altijd eerder voor je apps dan jij.
 
-Turtle Mode is een app-blokker voor wie minder wil scrollen en geen zin heeft in een preek. Je maakt één afspraak met je schildpad. Hij bewaakt je apps. En jij speelt het enige spel dat je wint door je telefoon weg te leggen.
+Protecturtle is een app-blokker voor wie minder wil scrollen en geen zin heeft in een preek. Je maakt één afspraak met je schildpad. Hij bewaakt je apps. En jij speelt het enige spel dat je wint door je telefoon weg te leggen.
 
 ZO WERKT HET
 • Eén afspraak voor al je apps: "Ik gebruik mijn 3 apps samen 60 minuten per dag, hooguit 10 achter elkaar."
@@ -72,7 +72,7 @@ This is Nitro. He's not fast.
 
 Somehow he still gets to your apps before you do.
 
-Turtle Mode is an app blocker for people who want to scroll less and don't need a lecture about it. You make one deal with your turtle. He guards your apps. And you play the only game you win by putting your phone away.
+Protecturtle is an app blocker for people who want to scroll less and don't need a lecture about it. You make one deal with your turtle. He guards your apps. And you play the only game you win by putting your phone away.
 
 HOW IT WORKS
 • One deal for all your apps: "I use my 3 apps 60 minutes a day together, at most 10 in one go."

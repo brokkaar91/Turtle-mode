@@ -72,7 +72,7 @@ export default function Library() {
       ))}
 
       <Text style={[t.caption, { color: c.textMuted }]}>
-        {tr('Turtle Mode reports findings. It does not give medical or therapeutic advice, and none of this is a diagnosis.')}
+        {tr('Protecturtle reports findings. It does not give medical or therapeutic advice, and none of this is a diagnosis.')}
       </Text>
     </SettingsScreen>
   );

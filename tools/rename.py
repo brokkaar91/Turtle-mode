@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gives the app another name everywhere it is said out loud: every text in every language, the native texts, the comments.
 
-    python3 tools/rename.py "Turtle Mode" "New name"
+    python3 tools/rename.py "Protecturtle" "New name"
 
 The one place for the name in code is src/config/brand.ts. Not touched: the package id and links (permanent, or not ours
 to change here), the website, the store texts and docs/, and src/simple/RealAppCard.tsx, which is about the other app.
@@ -19,7 +19,7 @@ KEEP_FILES = {'src/simple/RealAppCard.tsx', 'tools/rename.py'}
 about_real = set(re.findall(r"tr\('((?:[^'\\]|\\.)*)'", (ROOT / 'src/simple/RealAppCard.tsx').read_text())) if (ROOT / 'src/simple/RealAppCard.tsx').exists() else set()
 
 files = [p for folder, kinds in [('src', ('.ts', '.tsx')), ('modules/turtle-native', ('.kt', '.xml', '.js', '.ts')), ('plugins', ('.js',)), ('tools', ('.js', '.py', '.sh'))] for p in (ROOT / folder).rglob('*') if p.suffix in kinds and 'node_modules' not in p.parts and 'build' not in p.parts]
-files += [ROOT / 'app.config.ts', ROOT / 'scripts/build-local.sh']
+files += [ROOT / 'app.config.ts', ROOT / 'scripts/build-local.sh', ROOT / 'src/data/legal.json']
 total = 0
 for path in files:
     if str(path.relative_to(ROOT)) in KEEP_FILES or not path.exists():

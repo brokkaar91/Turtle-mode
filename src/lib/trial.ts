@@ -52,7 +52,7 @@ export function welcomeToPremium(e: Entitlement, now: number, canNotify: boolean
   }
   return {
     title: tr('Premium is on'),
-    body: tr('Turtle Mode now works for all your apps. Thank you for supporting Turtle Mode.'),
+    body: tr('Protecturtle now works for all your apps. Thank you for supporting Protecturtle.'),
     ask: false,
   };
 }

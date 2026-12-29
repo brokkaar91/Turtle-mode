@@ -24,7 +24,7 @@ const end = (w, dark) => box('end', `
   ${box('endWave', `<svg width="${W}" height="${H + 160}" viewBox="0 0 ${W} ${H + 160}" style="display:block"><path d="M0 80Q135 0 270 80T540 80T810 80T1080 80V${H + 160}H0Z" fill="${dark ? '#0E4260' : '#BFF3E6'}"/></svg>`, 'top:0;left:0')}
   ${say('endSay', w.wins, 236, dark ? '#fff' : INK, 230)}
   ${box('endHim', `<div style="position:relative;width:640px;height:700px"><div class="b" style="bottom:0;left:0">${slab(640)}</div><div class="b" style="left:0;bottom:78px;width:640px;display:flex;justify-content:center">${pose(dark ? 'mehNight' : 'meh', dark ? 640 : 590)}</div></div>`, 'left:220px;top:730px')}
-  ${box('endName', `<div style="display:flex;align-items:center;justify-content:center;gap:18px;font:800 92px/1 'Baloo 2';color:${dark ? '#fff' : INK}">${pose('peek', 120)}<span style="padding-top:16px">Turtle <span style="color:${dark ? '#48E3C2' : C.teal}">Mode</span></span></div><div style="font:800 44px/1.2 Nunito;color:${dark ? '#C5DBEF' : '#2F4660'};text-align:center;margin-top:6px">${w.soon}</div>`, 'left:0;width:1080px;top:1475px')}`, `inset:0;width:${W}px;height:${H}px`);
+  ${box('endName', `<div style="display:flex;align-items:center;justify-content:center;gap:18px;font:800 92px/1 'Baloo 2';color:${dark ? '#fff' : INK}">${pose('peek', 120)}<span style="padding-top:16px">Protec<span style="color:${dark ? '#48E3C2' : C.teal}">turtle</span></span></div><div style="font:800 44px/1.2 Nunito;color:${dark ? '#C5DBEF' : '#2F4660'};text-align:center;margin-top:6px">${w.soon}</div>`, 'left:0;width:1080px;top:1475px')}`, `inset:0;width:${W}px;height:${H}px`);
 
 const CLIPS = {
   // He comes in, sitting. The hare has been past three times by then.

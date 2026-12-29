@@ -13,7 +13,7 @@ import { useSettings } from '@/store/settings';
 
 /**
  * Gathers the week for the story (src/lib/weekStory.ts) from Android's usage
- * log and Turtle Mode's own tables. The chosen apps only, the same seven
+ * log and Protecturtle's own tables. The chosen apps only, the same seven
  * complete days as the weekly report. Nothing leaves the phone.
  */
 

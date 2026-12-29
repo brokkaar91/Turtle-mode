@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -19,7 +19,7 @@ import android.view.accessibility.AccessibilityEvent
  * The fast detector.
  *
  * TYPE_WINDOW_STATE_CHANGED tells us which package came to the front, which is
- * all Turtle Mode needs for the shield. Window CONTENT is only looked at for the
+ * all Protecturtle needs for the shield. Window CONTENT is only looked at for the
  * handful of packages in ForegroundBus.contentReadingPackages, which is empty
  * unless the user blocks a website or switched on Browser AI (CLAUDE.md rule 2).
  *
@@ -112,8 +112,8 @@ class TurtleAccessibilityService : AccessibilityService() {
   }
 
   /**
-   * The switch was just turned on after "Open settings" in Turtle Mode: bring
-   * Turtle Mode back, instead of leaving someone three screens deep in Android's
+   * The switch was just turned on after "Open settings" in Protecturtle: bring
+   * Protecturtle back, instead of leaving someone three screens deep in Android's
    * settings. Android lets a connected accessibility service open its own app.
    */
   private fun comeBack() = SettingsLauncher.bringBack(this)

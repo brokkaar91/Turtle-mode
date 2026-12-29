@@ -75,7 +75,7 @@ export function ConsentCheck({ checked, onChange }: { checked: boolean; onChange
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
-      accessibilityLabel={tr('I understand, and I allow Turtle Mode to use the Accessibility Service.')}
+      accessibilityLabel={tr('I understand, and I allow Protecturtle to use the Accessibility Service.')}
       onPress={() => onChange(!checked)}
       style={styles.consent}
     >
@@ -88,7 +88,7 @@ export function ConsentCheck({ checked, onChange }: { checked: boolean; onChange
         {checked ? <Icon name="check" size={18} color={c.textOnAccent} strokeWidth={3.2} /> : null}
       </View>
       <Text style={[t.body, styles.consentText, { color: c.textPrimary }]}>
-        {tr('I understand, and I allow Turtle Mode to use the Accessibility Service.')}
+        {tr('I understand, and I allow Protecturtle to use the Accessibility Service.')}
       </Text>
     </Pressable>
   );
@@ -112,13 +112,13 @@ export function RestrictedSettingsHelp() {
       >
         <Icon name="alert" size={16} color={c.link} />
         <Text style={[t.button, { flex: 1, fontSize: 14, color: c.link }]}>
-          {tr('Is Turtle Mode grayed out in the list?')}
+          {tr('Is Protecturtle grayed out in the list?')}
         </Text>
       </Pressable>
       {open ? (
         <View style={{ gap: space.sm }}>
           <Text style={[t.caption, { fontSize: 14, lineHeight: 20, color: c.textSecondary }]}>
-            {tr('Android blocks this switch for apps that were not installed from a store. Open Turtle Mode’s app info, tap ⋮ at the top right, choose “Allow restricted settings”, then switch Turtle Mode on again.')}
+            {tr('Android blocks this switch for apps that were not installed from a store. Open Protecturtle’s app info, tap ⋮ at the top right, choose “Allow restricted settings”, then switch Protecturtle on again.')}
           </Text>
           <Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} style={styles.helpToggle}>
             <Text style={[t.button, { fontSize: 14, color: c.link }]}>{tr('Open app info')}</Text>

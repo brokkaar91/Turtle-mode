@@ -31,7 +31,7 @@ export default function RaceTab() {
   /** Animals and shells only: never an app, never a minute. */
   const send = (what: SharedRace) => {
     thud();
-    const text = tr('{line} My turtle and I play Turtle Mode: you win by putting your phone away.', { line: raceLine(what) });
+    const text = tr('{line} My turtle and I play Protecturtle: you win by putting your phone away.', { line: raceLine(what) });
     void share(<RaceCard {...what} />, [text, shareUrl()].filter(Boolean).join('\n'), tr('Share my race'));
   };
   if (!play) {

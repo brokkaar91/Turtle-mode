@@ -10,7 +10,7 @@ import { useSettings } from '@/store/settings';
 import { space, useTheme } from '@/theme';
 
 /**
- * turtlemode://focus?minutes=30 — a tap on the home-screen widget (W5). Starts
+ * protecturtle://focus?minutes=30 — a tap on the home-screen widget (W5). Starts
  * "Shield up" of that length and shows it on Today. No apps chosen yet, or one
  * already running, simply opens Today.
  */

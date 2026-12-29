@@ -32,8 +32,8 @@ export default function Subscription() {
         ? {
             title: tr('Free'),
             text: FEATURES.ai
-              ? tr('Everything Turtle Mode does, for one app, and Think first. Free for good.')
-              : tr('Everything Turtle Mode does, for one app. Free for good.'),
+              ? tr('Everything Protecturtle does, for one app, and Think first. Free for good.')
+              : tr('Everything Protecturtle does, for one app. Free for good.'),
           }
         : entitlement.kind === 'lifetime'
           ? { title: tr('Premium for life'), text: tr('Paid once. Nothing renews.') }
@@ -77,7 +77,7 @@ export default function Subscription() {
       {subscribed ? (
         <GlassButton label={tr('Manage or cancel in Google Play')} onPress={() => void Linking.openURL(PLAY_SUBSCRIPTIONS_URL)} />
       ) : null}
-      <GlassButton label={tr('What Turtle Mode brings you')} onPress={() => router.push('/value')} />
+      <GlassButton label={tr('What Protecturtle brings you')} onPress={() => router.push('/value')} />
       <TextButton label={tr('Restore purchases')} onPress={() => void onRestore()} />
       {note ? <Text accessibilityRole="alert" style={[t.caption, { textAlign: 'center', color: c.textSecondary }]}>{note}</Text> : null}
 

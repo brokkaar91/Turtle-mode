@@ -161,7 +161,7 @@ export default function ThinkFirstScreen() {
           <Text numberOfLines={1} style={[t.bodyMedium, { flex: 1, color: c.textSecondary }]}>
             {app}
           </Text>
-          <Text style={[t.caption, { color: c.textMuted }]}>{demo ? tr('Turtle Mode · preview') : tr('Think first')}</Text>
+          <Text style={[t.caption, { color: c.textMuted }]}>{demo ? tr('Protecturtle · preview') : tr('Think first')}</Text>
         </View>
 
         <Reveal play={play} delay={INTRO_MS}>

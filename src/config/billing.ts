@@ -60,7 +60,7 @@ export type PlanKind = 'yearly' | 'monthly' | 'lifetime';
  * Shown when the store cannot be reached (no key, offline, a web preview). The
  * paywall always prefers the localized prices Google Play returns.
  */
-/** The listed prices in euro, as numbers ("What Turtle Mode brings you" divides by them). */
+/** The listed prices in euro, as numbers ("What Protecturtle brings you" divides by them). */
 export const PLAN_AMOUNTS: Record<PlanKind, number> = { yearly: 39.99, monthly: 6.99, lifetime: LIFETIME_OFFER ? LIFETIME_OFFER_PRICE : LIFETIME_REGULAR };
 
 export const FALLBACK_PRICES: Record<PlanKind, { price: string; perMonth?: string }> = {

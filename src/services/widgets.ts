@@ -27,7 +27,7 @@ export async function syncWidgets(now = new Date()): Promise<void> {
 /**
  * From the start of the app: every change that shows on the widget is drawn at
  * once. One drawing at a time, without a timer: those stand still while
- * Turtle Mode is in the background, which is when the widget is seen.
+ * Protecturtle is in the background, which is when the widget is seen.
  */
 export function watchWidgets(): () => void {
   let busy = false;

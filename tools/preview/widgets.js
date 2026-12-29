@@ -1,10 +1,10 @@
-// Draws both home-screen widgets from their real code, in four languages, several sizes, and with
+// Draws both home-screen widgets from their real code, in both languages, several sizes, and with
 // normal and large system text, and lists every text that gets cut off. No phone needed.
 //
 //   NODE_PATH=$(npm root -g) node tools/preview/widgets.js <outdir>     → <outdir>/timeleft.png, states.png, large.png, screentime.png
 //   … node tools/preview/widgets.js <outdir> assets                     → also the pictures Android shows when you add a widget
 //
-// Uses esbuild from website/node_modules and the letters in assets/fonts.
+// Uses the esbuild that tools/preview/build.py puts in PREVIEW_DIR, and the letters in assets/fonts.
 // It follows Android's layout rules closely, but a real phone has the last word.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const { esc, html } = require('./shims/widget-html');
 
 const REPO = path.resolve(__dirname, '../..');
-const esbuild = require(path.join(REPO, 'website/node_modules/esbuild'));
+const esbuild = require(path.join(process.env.PREVIEW_DIR || '/tmp/turtle-preview', 'node_modules/esbuild'));
 const OUT = path.resolve(process.argv[2] || 'widget-pictures');
 
 const STUBS = {
@@ -40,7 +40,7 @@ const LATE = new Date(2026, 11, 24, 23, 6);
 const D = { day: 60, stretch: 10, from: 22.5, till: 7, times: null, lock: false, own: {} };
 // The agreement in the evening: so many minutes left of so many (null: without a maximum), and the days in a row.
 const state = (left, day = 60, more = {}) => ({ day: '2026-12-24', apps: ['a', 'b', 'c'], deal: { ...D, day }, left: left === null ? null : left * 60000, up: left === 0, plans: [], skips: {}, streak: 5, skin: 'classic', ...more });
-const plan = { id: 'p', label: { nl: 'Studeren', de: 'Hausaufgaben', fr: 'Révisions' }[globalThis.LANG] ?? 'Homework', days: [0, 1, 2, 3, 4, 5, 6], fromHour: 19, toHour: 21.5, packages: ['*'], unbreakable: false, enabled: true };
+const plan = { id: 'p', label: globalThis.LANG === 'nl' ? 'Studeren' : 'Study', days: [0, 1, 2, 3, 4, 5, 6], fromHour: 19, toHour: 21.5, packages: ['*'], unbreakable: false, enabled: true };
 const quiet = (minutes) => ({ startedAt: NOW.getTime() - 6 * 60000, endsAt: NOW.getTime() + minutes * 60000 });
 const main = (s, widthDp, heightDp, span = null, at = NOW) => tree(TimeLeftWidget({ left: leftView(s, at), streak: s.streak, skin: s.skin, bar: barOf(s, span, at.getTime()), widthDp, heightDp }));
 for (const scale of [1, 1.3]) {

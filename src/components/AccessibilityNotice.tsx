@@ -29,7 +29,7 @@ export default function AccessibilityNotice({ feature }: { feature: string }) {
         </Text>
       </View>
       <Text style={[t.body, { fontSize: 15, lineHeight: 22, color: c.textSecondary }]}>
-        {tr('Without it, Turtle Mode cannot see which screen or address is open, so this does nothing yet.')}
+        {tr('Without it, Protecturtle cannot see which screen or address is open, so this does nothing yet.')}
       </Text>
       <PrimaryButton label={tr('Switch it on')} onPress={() => router.push('/settings/permissions')} />
     </GlassCard>

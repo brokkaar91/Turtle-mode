@@ -60,7 +60,7 @@ export default function Apps() {
       });
 
       // Every app on the phone that can pull someone in: not AI (next step),
-      // not Turtle Mode, not the phone's own dialer, messages or maps.
+      // not Protecturtle, not the phone's own dialer, messages or maps.
       const rows: Candidate[] = installed
         .filter((a) => categoryFor(a.packageName) !== 'ai')
         .filter((a) => !isNeverPaused(a.packageName))
@@ -112,7 +112,7 @@ export default function Apps() {
         selected: selected.has(a.packageName),
       });
     }
-    // The baseline is "before Turtle Mode". It is kept once measured; it is only
+    // The baseline is "before Protecturtle". It is kept once measured; it is only
     // replaced if the first attempt had nothing to measure (usage access was
     // not granted yet), so a later return to this screen cannot move it.
     if (measured && (!existingBaseline || existingBaseline.daysMeasured === 0)) {

@@ -1,6 +1,6 @@
-# Turtle Mode: wat jij zelf doet
+# Protecturtle: wat jij zelf doet
 
-Voor Geoff. Turtle Mode wordt een eigen app met een eigen plek voor alles (2026-12-29). De meeste dingen doet Claude. Hier staat alleen wat
+Voor Geoff. Protecturtle wordt een eigen app met een eigen plek voor alles (2026-12-29). De meeste dingen doet Claude. Hier staat alleen wat
 jouw account, je telefoon of je geld nodig heeft, in de volgorde waarin het handig is.
 
 ## Wat blijft, wat nieuw wordt
@@ -8,7 +8,7 @@ jouw account, je telefoon of je geld nodig heeft, in de volgorde waarin het hand
 | | Hoe | Wie |
 |---|---|---|
 | De app, de schildpad, het spel | Gaat mee zoals hij is | Claude |
-| GitHub | Eigen map `Turtle-mode` | Klaar (2026-12-29) |
+| GitHub | Eigen map `Turtle-mode` (de oude naam; dat ziet niemand) | Klaar (2026-12-29) |
 | Expo (bouwen) | Zelfde account, eigen project en eigen sleutels | Klaar (2026-12-29) |
 | Google Play | Zelfde ontwikkelaarsaccount, nieuwe app | Samen |
 | RevenueCat (betalen) | Zelfde account, nieuw project | Samen |
@@ -33,20 +33,21 @@ De map staat er, en alles zit erin. Hij staat nog op **openbaar**: iedereen kan 
 ### 2. De naam nakijken (10 minuten, vóór je iets betaalt)
 
 1. Open [TMview](https://www.tmdn.org/tmview), het Europese merkenregister.
-2. Typ `turtle mode` en zoek.
+2. Typ `protecturtle` en zoek.
 3. Kijk bij de treffers naar **Nice class**: 9 (apps) en 42 (software). Staat er een met deze naam of iets dat er sterk op lijkt, stuur dan een
    screenshot.
 4. Niets gevonden? Dan is er geen bezwaar te zien. Zekerheid geeft alleen een merkenbureau; dat kan later.
 
 ### 3. De testapp proberen
 
-Verwijder eerst de oude **Turtle Mode Test**. De nieuwe heeft een ander adres, dus anders staan ze allebei aan en krijg je twee schilden.
+De app heet nu **Protecturtle Test**. Verwijder eerst de oude **Turtle Mode Test**: de nieuwe heeft een ander adres, dus anders staan ze allebei aan en
+krijg je twee schilden. Je begint daardoor één keer opnieuw, zonder je oude schelpen.
 
 ## Daarna
 
 Claude vult deze stappen verder in zodra ze aan de beurt zijn.
 
-4. **Domein:** `turtlemode.app` was op 2026-12-29 nog vrij. Koop het in je Cloudflare-account, bij **Domain Registration** → **Register Domains**. De
+4. **Domein:** `protecturtle.app` was op 2026-12-29 nog vrij (`protecturtle.com` en `.nl` ook). Koop het in je Cloudflare-account, bij **Domain Registration** → **Register Domains**. De
    prijs zie je voordat je betaalt.
 5. **Mailadres** op dat domein, voor vragen en voor de privacytekst.
 6. **Sociale accounts** met dezelfde naam. Pas aanmaken als stap 2 goed is.

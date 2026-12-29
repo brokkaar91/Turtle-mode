@@ -96,7 +96,7 @@ function withAccessibilityStrings(config) {
       [
         {
           $: { name: 'turtle_accessibility_label', translatable: 'false' },
-          // "Turtle Mode", or "Turtle Mode Test" for the trial app (app.config.ts).
+          // "Protecturtle", or "Protecturtle Test" for the trial app (app.config.ts).
           _: cfg.name,
         },
       ],

@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["app.turtlemode.nativemodule.TurtleNativeModule"]
+    "modules": ["app.protecturtle.nativemodule.TurtleNativeModule"]
   }
 }

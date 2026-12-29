@@ -1,8 +1,9 @@
-# Turtle Mode: project context for Claude Code
+# Protecturtle: project context for Claude Code
 
-> **Turtle Mode is an app of its own**, in its own repository since 2026-12-29 (Geoff: "Ja doe alles, het mag gewoon een nieuwe app worden, meer
+> **Protecturtle is an app of its own**, in its own repository since 2026-12-29 (Geoff: "Ja doe alles, het mag gewoon een nieuwe app worden, meer
 > op de jongeren gericht. Dus ook de marketing, anders dan ScreenLimit."). His other app, ScreenLimit, lives in another repository
 > (`brokkaar91/joyful-bond-scribe`) with its own conversation. Nothing goes from one to the other: no code, texts, pictures or tasks.
+> It was called Turtle Mode until 2026-12-29. Only this repository and the project on expo.dev still are (`turtle-mode`); nobody else sees those.
 
 **Read first:** `docs/TURTLE.md` (what the app does, how it looks and why), `docs/TODO.md` (what is done and what comes next),
 `docs/MARKETING.md` (for whom and how we show it) and `docs/TURTLE-STAPPEN.md` (what only Geoff can do).
@@ -17,13 +18,14 @@ play the only game you win by putting your phone away.
 - **Walk away and you win shells.** They run your race of the week, raise your rank and earn new shells to wear.
 - **Turtle mode** closes all your apps for a while. It is also the phrase people should start using: "I'm in turtle mode."
 
-Name: **Turtle Mode**. Slogan: **"Slow wins."**, in Dutch **"Traag wint."** The turtle is called **Nitro** until you rename him:
+Name: **Protecturtle** (protector + turtle), one word, only the P a capital. In the logo "Protec" is ink and "turtle" sea green. **Turtle mode** is
+the button, never the app. Slogan: **"Slow wins."**, in Dutch **"Traag wint."** The turtle is called **Nitro** until you rename him:
 "This is Nitro. He's not fast." / "Dit is Nitro. Hij is niet snel." All of it sits in `src/config/brand.ts`.
 
 ## Never like ScreenLimit
 Google does not allow one maker to publish apps with "highly similar functionality, content, and user experience", and it can cost
 the whole account. So: no shared sentences, pictures, titles, slogans, colors or logo. ScreenLimit is calm, dark and for everyone;
-Turtle Mode is a game with a character, for young people. Never use "Take back your life." or "Less scrolling. More living." here.
+Protecturtle is a game with a character, for young people. Never use "Take back your life." or "Less scrolling. More living." here.
 
 ## Young people: what we do and don't
 - **From 16.** Never children: not in the app's age choices, not in a store picture, not in a video, not in a hashtag.
@@ -44,7 +46,7 @@ Slow, dry, loyal. Nitro is never angry, never cute on purpose, never a coach. Sh
 - React Native with Expo SDK 53 (development build, not Expo Go), TypeScript strict. Navigation: Expo Router. State: Zustand.
 - Kotlin in `modules/turtle-native`.
 - SQLite on the phone. Everything stays there. RevenueCat only for buying Premium.
-- App id `app.turtlemode`; the test app is `app.turtlemode.test` ("Turtle Mode Test"), so the two can live side by side.
+- App id `app.protecturtle`; the test app is `app.protecturtle.test` ("Protecturtle Test"), so the two can live side by side.
 - `targetSdkVersion 36`, `minSdkVersion 28`.
 
 ## Hard rules

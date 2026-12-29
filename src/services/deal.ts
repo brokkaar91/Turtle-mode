@@ -51,7 +51,7 @@ export async function doneSince(packageName: string): Promise<number | undefined
   return (await activeDeepPauseSessions()).find((s) => isDoneForToday(s) && s.packages.includes(packageName))?.startedAt;
 }
 
-/** While Turtle Mode is not running, Android wakes it for this app only once its time is over. */
+/** While Protecturtle is not running, Android wakes it for this app only once its time is over. */
 async function tellNative(packageName: string, moment: DealMoment | null): Promise<void> {
   const until = moment?.state.kind === 'open' ? moment.state.until : 0;
   await TurtleNative.setQuietUntil(packageName, new Date(until)).catch(() => undefined);
@@ -129,7 +129,7 @@ export async function stopDealWatch(left?: { packageName: string; at: number }):
   due = null;
   if (left) {
     await useDeal.getState().leave(left.packageName, left.at);
-    // Back within a minute brings up nothing, also while Turtle Mode is not running.
+    // Back within a minute brings up nothing, also while Protecturtle is not running.
     await tellNative(left.packageName, await dealStateOf(left.packageName, new Date(left.at)));
   }
   await Promise.all([TurtleNative.cancelCheck().catch(() => undefined), hideLastMinute(), hideTurnClock()]);
@@ -148,7 +148,7 @@ export async function openFromShield(packageName: string, now = new Date()): Pro
 }
 
 /**
- * Android closed Turtle Mode while someone was in an app. How long they really
+ * Android closed Protecturtle while someone was in an app. How long they really
  * were in it, and until when, comes from Android's own log; without that it is
  * the most it can have been before the shield was due.
  */
@@ -175,7 +175,7 @@ export async function settleVisit(now = new Date()): Promise<void> {
 /**
  * The sentence or a set time changed: what Android was told about these apps may
  * not hold any more, and neither may the timer of the one that is open now
- * (next to Turtle Mode, on a split screen).
+ * (next to Protecturtle, on a split screen).
  */
 export async function dealsChanged(packages = Object.keys(useDeal.getState().apps)): Promise<void> {
   for (const p of packages) await tellNative(p, await dealStateOf(p));

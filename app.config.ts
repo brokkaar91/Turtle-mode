@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 /**
- * Turtle Mode — Expo config.
+ * Protecturtle — Expo config.
  * The Android manifest entries the native module needs (accessibility service,
  * foreground service, overlay permission, <queries>) are added by the config
  * plugin in modules/turtle-native/plugin.
@@ -10,10 +10,11 @@ import type { ExpoConfig } from 'expo/config';
 const PROEF = process.env.EXPO_PUBLIC_PROEF === '1';
 
 const config: ExpoConfig = {
-  name: PROEF ? 'Turtle Mode Test' : 'Turtle Mode',
+  name: PROEF ? 'Protecturtle Test' : 'Protecturtle',
   // Its own EAS project (2026-12-29), with its own signing keys and version numbers.
+  // The project on expo.dev is still called turtle-mode, and the two must be the same. Nobody sees it.
   slug: 'turtle-mode',
-  scheme: PROEF ? 'turtlemodetest' : 'turtlemode',
+  scheme: PROEF ? 'protecturtletest' : 'protecturtle',
   version: '1.0.0',
   orientation: 'portrait',
   platforms: ['android'],
@@ -25,7 +26,7 @@ const config: ExpoConfig = {
   splash: { image: './assets/splash.png', resizeMode: 'contain', backgroundColor: '#FFF9EF' },
   android: {
     // Permanent once published on Google Play: it can never change afterwards.
-    package: PROEF ? 'app.turtlemode.test' : 'app.turtlemode',
+    package: PROEF ? 'app.protecturtle.test' : 'app.protecturtle',
     // Usage data never leaves the phone (CLAUDE.md rule 1), so Android's
     // automatic backup to Google Drive is off too.
     allowBackup: false,

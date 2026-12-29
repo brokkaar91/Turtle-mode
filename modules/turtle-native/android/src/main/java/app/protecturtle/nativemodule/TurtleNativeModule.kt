@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.content.Context
 import expo.modules.kotlin.functions.Queues
@@ -128,7 +128,7 @@ class TurtleNativeModule : Module() {
       alarms.nextAlarmClock?.triggerTime?.toDouble()
     }
 
-    // Asks the launcher to put a Turtle Mode widget on the home screen (Android 8+).
+    // Asks the launcher to put a Protecturtle widget on the home screen (Android 8+).
     // Android shows its own dialog; false when the launcher can't pin widgets,
     // so the app explains the long-press way instead. `name` is the widget's
     // name in app.config.ts; react-native-android-widget makes the receiver
@@ -192,7 +192,7 @@ class TurtleNativeModule : Module() {
     /**
      * "Open anyway" and every other way of choosing the app: step our task back
      * so the app the user opened, still running behind us, is in front again.
-     * Only marking the pause closed left the user inside Turtle Mode.
+     * Only marking the pause closed left the user inside Protecturtle.
      */
     AsyncFunction("closePause") {
       PauseActivity.dismiss(appContext.currentActivity)

@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.app.KeyguardManager
 import android.app.Notification
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  * The fallback detector (CLAUDE.md rule 3).
  *
  * When the accessibility service is off — the user declined it, an OS update
- * switched it off, or Advanced Protection Mode blocks it — Turtle Mode must still
+ * switched it off, or Advanced Protection Mode blocks it — Protecturtle must still
  * work, just a little slower. This foreground service polls
  * UsageStatsManager.queryEvents about every 700 ms and publishes to the same bus
  * the accessibility service uses.

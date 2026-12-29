@@ -13,7 +13,7 @@ import { MAIN_WIDGET, renderTimeLeftWidget } from './timeLeftState';
 /**
  * Runs when Android asks for a widget: placed, resized, due for its half-hourly
  * update, or a minute passed in "Shield up" (WidgetClock.kt). It can run without
- * the app open, so it sets the language itself first. Taps open turtlemode://
+ * the app open, so it sets the language itself first. Taps open protecturtle://
  * links, which the app handles (src/app/focus.tsx).
  */
 export async function widgetTaskHandler({ widgetInfo, widgetAction, renderWidget }: WidgetTaskHandlerProps): Promise<void> {
@@ -27,7 +27,7 @@ export async function widgetTaskHandler({ widgetInfo, widgetAction, renderWidget
   } catch {
     applyLanguage('system');
   }
-  // Turns are counted by Turtle Mode itself, so what it kept is right.
+  // Turns are counted by Protecturtle itself, so what it kept is right.
   if (widgetName === MAIN_WIDGET) return renderWidget(await renderTimeLeftWidget(width, height));
   // Fresh numbers from Android's log when it can be read here; otherwise the
   // ones the app stored last time it was open.

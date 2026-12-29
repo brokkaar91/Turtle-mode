@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -21,9 +21,9 @@ import android.util.Log
 class Scheduler(private val context: Context) {
 
   companion object {
-    const val ACTION_DEEP_PAUSE_START = "app.turtlemode.DEEP_PAUSE_START"
-    const val ACTION_DEEP_PAUSE_END = "app.turtlemode.DEEP_PAUSE_END"
-    const val ACTION_CHECK = "app.turtlemode.CHECK"
+    const val ACTION_DEEP_PAUSE_START = "app.protecturtle.DEEP_PAUSE_START"
+    const val ACTION_DEEP_PAUSE_END = "app.protecturtle.DEEP_PAUSE_END"
+    const val ACTION_CHECK = "app.protecturtle.CHECK"
     const val EXTRA_ID = "id"
     const val EXTRA_PACKAGE = "package"
 

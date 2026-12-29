@@ -105,7 +105,7 @@ describe('foregroundIntervals', () => {
     expect(minutes(iv)).toBe(15);
   });
 
-  it('leaves out ignored packages (launcher, keyboard, Turtle Mode itself)', () => {
+  it('leaves out ignored packages (launcher, keyboard, Protecturtle itself)', () => {
     const iv = foregroundIntervals(
       [ev('launcher', 'resume', DAY0), ev('launcher', 'pause', DAY0 + 30 * MIN)],
       DAY0,

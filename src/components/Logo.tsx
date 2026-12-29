@@ -17,7 +17,7 @@ export function LogoLockup({ height = 34, fontSize = 20, style }: { height?: num
     <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Logo height={height} />
       <Text style={[t.title, { fontSize, lineHeight: Math.round(fontSize * 1.25), color: c.textPrimary }, style]}>
-        {APP_WORDS[0]} <Text style={{ color: c.link }}>{APP_WORDS[1]}</Text>
+        {APP_WORDS[0]}<Text style={{ color: c.link }}>{APP_WORDS[1]}</Text>
       </Text>
     </View>
   );

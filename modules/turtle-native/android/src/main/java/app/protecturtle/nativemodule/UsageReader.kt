@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager

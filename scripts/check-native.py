@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-SRC = 'modules/turtle-native/android/src/main/java/app/turtlemode/nativemodule'
+SRC = 'modules/turtle-native/android/src/main/java/app/protecturtle/nativemodule'
 MANIFEST = 'modules/turtle-native/android/src/main/AndroidManifest.xml'
 STRINGS = 'modules/turtle-native/android/src/main/res/values/strings.xml'
 SERVICE_XML = 'modules/turtle-native/android/src/main/res/xml/turtle_accessibility_service.xml'
@@ -65,7 +65,7 @@ def main() -> int:
         package = re.search(r'^package\s+(\S+)', src, re.M)
         if not package:
             problems.append(f'{name}: no package declaration')
-        elif package.group(1) != 'app.turtlemode.nativemodule':
+        elif package.group(1) != 'app.protecturtle.nativemodule':
             problems.append(f'{name}: wrong package {package.group(1)}')
 
         for kind in ('class', 'object', 'interface'):
@@ -91,7 +91,7 @@ def main() -> int:
         if match.group(1) not in declared:
             problems.append(f'AndroidManifest declares .{match.group(1)} but no such class exists')
 
-    for match in re.finditer(r'"app\.turtlemode\.nativemodule\.(\w+)"', open(MODULE_CFG).read()):
+    for match in re.finditer(r'"app\.protecturtle\.nativemodule\.(\w+)"', open(MODULE_CFG).read()):
         if match.group(1) not in declared:
             problems.append(f'expo-module.config.json names {match.group(1)} but it does not exist')
 

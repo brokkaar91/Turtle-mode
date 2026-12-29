@@ -1,4 +1,4 @@
-package app.turtlemode.nativemodule
+package app.protecturtle.nativemodule
 
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver

@@ -4,7 +4,7 @@ import { setLanguage, setLocaleHints, tr, type Language } from './index';
 
 export type LanguageChoice = 'system' | Language;
 
-/** Every language Turtle Mode speaks, in the order the pickers show them. */
+/** Every language Protecturtle speaks, in the order the pickers show them. */
 export const LANGUAGES: Language[] = ['en', 'nl'];
 
 /** How each choice is named in the language picker; a language by its own name. */

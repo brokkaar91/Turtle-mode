@@ -90,7 +90,7 @@ export default function AiStep() {
           ? tr('You asked {app} {n} times yesterday', { app: appName(asked.pkg, AI_PACKAGES[asked.pkg]), n: asked.opens })
           : tr('AI is great. Autopilot isn’t.')
       }
-      subtitle={tr('When you open ChatGPT, Gemini or another AI app, Turtle Mode asks one question first: can you do this without AI?')}
+      subtitle={tr('When you open ChatGPT, Gemini or another AI app, Protecturtle asks one question first: can you do this without AI?')}
       onContinue={() => void save()}
       footnote={tr('You can change or switch this off anytime in Settings.')}
     >
@@ -99,7 +99,7 @@ export default function AiStep() {
       </View>
       <View style={[styles.badge, { backgroundColor: c.goldTint }]}>
         <Icon name="bulb" size={16} color={c.link} />
-        <Text style={[t.caption, { color: c.goldText }]}>{tr('Only in Turtle Mode')}</Text>
+        <Text style={[t.caption, { color: c.goldText }]}>{tr('Only in Protecturtle')}</Text>
       </View>
 
       <GlassCard

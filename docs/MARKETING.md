@@ -17,12 +17,12 @@ Wat we weten:
   werd groot op TikTok ([HubSpot](https://blog.hubspot.com/marketing/duolingo-unhinged-content)).
 
 **Het grootste gat:** veel jongeren hebben een iPhone. In 2022 was dat 60% van de Nederlanders van 18 tot 24
-([iCulture](https://www.iculture.nl/nieuws/onderzoek-nederland-jongeren-iphone-2022/)). Turtle Mode is er alleen voor Android. Zet dat dus duidelijk bij elk bericht, en
+([iCulture](https://www.iculture.nl/nieuws/onderzoek-nederland-jongeren-iphone-2022/)). Protecturtle is er alleen voor Android. Zet dat dus duidelijk bij elk bericht, en
 maak de iPhone-versie belangrijk zodra dit aanslaat.
 
 ## Anders dan ScreenLimit
 
-| | ScreenLimit | Turtle Mode |
+| | ScreenLimit | Protecturtle |
 |---|---|---|
 | Voor wie | Iedereen | 16 tot 25 |
 | Gevoel | Rustig, donker, een hulpmiddel | Een spel met een figuur |
@@ -43,6 +43,7 @@ Hij lacht om zichzelf, nooit om jou.
 - **Zijn blik:** halfdichte ogen en een platte mond (`meh` en `mehNight` in `marketing/poses.json`). Dat is het gezicht van de filmpjes.
 - **De haas, Hugo:** snel, ijdel, valt altijd in slaap. Hij is het scrollen.
 - **De zin die mensen moeten overnemen:** "Ik zit in turtle mode."
+- **De app heet Protecturtle**, in één woord. Turtle mode is de knop, Nitro is de schildpad.
 
 | Wel | Niet |
 |---|---|

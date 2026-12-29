@@ -1,5 +1,5 @@
 /**
- * The drawings, letters, colors and phone of Turtle Mode for everything that is made in a browser: the store page, the website and
+ * The drawings, letters, colors and phone of Protecturtle for everything that is made in a browser: the store page, the website and
  * the clips. The drawings are the app's own (src/turtle), plus a few only for marketing (poses.json here, made by tools/turtle).
  */
 const fs = require('fs'), path = require('path');

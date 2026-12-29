@@ -54,8 +54,8 @@
    {
     "h": { "en": "Your age", "nl": "Je leeftijd" },
     "p": {
-     "en": "Turtle Mode is for ages 16 and over. The app asks for your age group to work out what your screen time adds up to, and to know whether you need your parents for a purchase. That stays on your phone too.",
-     "nl": "Turtle Mode is voor iedereen vanaf 16 jaar. De app vraagt je leeftijdsgroep om uit te rekenen waar je schermtijd op uitkomt, en om te weten of je voor een aankoop je ouders nodig hebt. Ook dat blijft op je telefoon."
+     "en": "Protecturtle is for ages 16 and over. The app asks for your age group to work out what your screen time adds up to, and to know whether you need your parents for a purchase. That stays on your phone too.",
+     "nl": "Protecturtle is voor iedereen vanaf 16 jaar. De app vraagt je leeftijdsgroep om uit te rekenen waar je schermtijd op uitkomt, en om te weten of je voor een aankoop je ouders nodig hebt. Ook dat blijft op je telefoon."
     }
    },
    {
@@ -82,7 +82,7 @@
   },
   "sections": [
    {
-    "h": { "en": "What Turtle Mode is", "nl": "Wat Turtle Mode is" },
+    "h": { "en": "What Protecturtle is", "nl": "Wat Protecturtle is" },
     "p": {
      "en": "An app that helps you spend less time in the apps you choose. You make an agreement with yourself, and a turtle keeps an eye on it. It is a game, not a treatment: no medical device, no therapy, no medical promises. Does your phone really get in the way of your life? Talk to someone you trust, or to your doctor.",
      "nl": "Een app die je helpt minder tijd kwijt te zijn aan de apps die jij kiest. Je maakt een afspraak met jezelf, en een schildpad let erop. Het is een spel en geen behandeling: geen medisch hulpmiddel, geen therapie, geen medische beloftes. Zit je telefoon je leven echt in de weg? Praat met iemand die je vertrouwt, of met je huisarts."
@@ -98,8 +98,8 @@
    {
     "h": { "en": "What we can’t promise", "nl": "Wat we niet kunnen beloven" },
     "p": {
-     "en": "Turtle Mode only works if Android lets it run. Some phones stop apps to save battery, and an update can switch a permission off. The app tells you when that happens, but a shield can come late, or not at all.",
-     "nl": "Turtle Mode werkt alleen als Android het laat draaien. Sommige telefoons zetten apps stil om de batterij te sparen, en een update kan een toestemming uitzetten. De app laat het je weten, maar een schild kan dan te laat komen, of niet."
+     "en": "Protecturtle only works if Android lets it run. Some phones stop apps to save battery, and an update can switch a permission off. The app tells you when that happens, but a shield can come late, or not at all.",
+     "nl": "Protecturtle werkt alleen als Android het laat draaien. Sommige telefoons zetten apps stil om de batterij te sparen, en een update kan een toestemming uitzetten. De app laat het je weten, maar een schild kan dan te laat komen, of niet."
     }
    },
    {

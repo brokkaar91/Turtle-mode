@@ -29,11 +29,11 @@ export default function About() {
     },
     {
       title: tr('We never type or tap for you'),
-      body: tr('Turtle Mode shows a screen and gets out of the way. It does not drive other apps.'),
+      body: tr('Protecturtle shows a screen and gets out of the way. It does not drive other apps.'),
     },
     {
       title: tr('There is always a way out'),
-      body: tr('Once a day there is an emergency button on every shield. You can always change your agreement, and switch Turtle Mode off whenever you want.'),
+      body: tr('Once a day there is an emergency button on every shield. You can always change your agreement, and switch Protecturtle off whenever you want.'),
     },
     {
       title: tr('We never stop you leaving'),
@@ -41,7 +41,7 @@ export default function About() {
     },
     {
       title: tr('Facts, not advice'),
-      body: tr('Every fact shows its source, its year and how strong the evidence is. Turtle Mode makes no medical or therapeutic claims.'),
+      body: tr('Every fact shows its source, its year and how strong the evidence is. Protecturtle makes no medical or therapeutic claims.'),
     },
   ];
 

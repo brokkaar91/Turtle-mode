@@ -200,7 +200,7 @@ export function WeekReportTiles({ story, labels, teaser = false }: { story: Week
                 {tr('{change} vs last week', { change: signed(story.wonBackChange) })}
               </Text>
             ) : !f.won && story.before > 0 ? (
-              <Text style={[t.caption, styles.note, { color: c.textSecondary }]}>{tr('Before Turtle Mode: {time}', { time: formatDuration(story.before) })}</Text>
+              <Text style={[t.caption, styles.note, { color: c.textSecondary }]}>{tr('Before Protecturtle: {time}', { time: formatDuration(story.before) })}</Text>
             ) : null}
           </View>
           <View style={{ width: 132 }}>

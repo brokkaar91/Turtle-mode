@@ -68,7 +68,7 @@ function planName(cost: Cost): string {
 }
 
 /**
- * "What Turtle Mode brings you" (Geoff, 2026-10-04: VV1, with VW3 and VW4 up
+ * "What Protecturtle brings you" (Geoff, 2026-10-04: VV1, with VW3 and VW4 up
  * front). The last 30 complete days since the start: the time that came back,
  * told two ways (in years by 80, and in money), what an hour of yours is worth (you choose), the scale, and
  * the day it paid for itself. Hours are measured (src/lib/usage.ts timeBack),
@@ -112,20 +112,20 @@ export default function ValueScreen() {
 
   if (needsUsage) {
     return (
-      <SettingsScreen backLabel={tr('Back')} title={tr('What Turtle Mode brings you')}>
-        <UsageAccessNotice what={tr('what Turtle Mode brings you')} />
+      <SettingsScreen backLabel={tr('Back')} title={tr('What Protecturtle brings you')}>
+        <UsageAccessNotice what={tr('what Protecturtle brings you')} />
       </SettingsScreen>
     );
   }
 
   if (!perDay || perDay.length === 0 || before <= 0) {
     return (
-      <SettingsScreen backLabel={tr('Back')} title={tr('What Turtle Mode brings you')}>
+      <SettingsScreen backLabel={tr('Back')} title={tr('What Protecturtle brings you')}>
         <GlassCard style={{ gap: space.sm }}>
           <Text style={[t.heading, { color: c.textPrimary }]}>{perDay ? tr('Your first full day is still running') : tr('Reading your days…')}</Text>
           {perDay ? (
             <Text style={[t.body, { color: c.textSecondary }]}>
-              {tr('Tomorrow this screen fills with what really came back, measured against your week before Turtle Mode.')}
+              {tr('Tomorrow this screen fills with what really came back, measured against your week before Protecturtle.')}
             </Text>
           ) : null}
         </GlassCard>
@@ -151,7 +151,7 @@ export default function ValueScreen() {
   return (
     <SettingsScreen
       backLabel={tr('Back')}
-      title={tr('What Turtle Mode brings you')}
+      title={tr('What Protecturtle brings you')}
       subtitle={`${period} · ${planName(cost)} · ${tr('measured on this phone')}`}
     >
       {/* 1 · Two ways to see it (VW3; films, sleep and books went on 2026-10-13) */}
@@ -236,8 +236,8 @@ export default function ValueScreen() {
       <PrimaryButton label={tr('Share my month')} onPress={share} />
       <Text style={[t.caption, { textAlign: 'center', color: c.textMuted }]}>
         {testPrice
-          ? tr('Test version: priced as the yearly plan. Hours are measured on this phone and compared with your week before Turtle Mode.')
-          : tr('Hours are measured on this phone and compared with your week before Turtle Mode. The price is your plan’s; the value of an hour is the one you chose.')}
+          ? tr('Test version: priced as the yearly plan. Hours are measured on this phone and compared with your week before Protecturtle.')
+          : tr('Hours are measured on this phone and compared with your week before Protecturtle. The price is your plan’s; the value of an hour is the one you chose.')}
       </Text>
     </SettingsScreen>
   );
