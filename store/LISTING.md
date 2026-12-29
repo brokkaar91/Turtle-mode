@@ -50,7 +50,7 @@ MEER REGELS, ALLEEN ALS JE WILT
 • Websites dicht, ook gok- en 18+ sites.
 
 NIEMAND KIJKT MEE
-Geen account. Geen reclame. Geen trackers. Alles blijft op je telefoon.
+Geen account. Geen reclame. Geen trackers. Je schermtijd blijft op je telefoon.
 
 GRATIS EN PREMIUM
 Alles is gratis voor één app, met het hele spel erbij. Premium bewaakt al je apps samen.
@@ -100,7 +100,7 @@ MORE RULES, ONLY IF YOU WANT THEM
 • Close websites, including gambling and 18+ sites.
 
 NOBODY IS WATCHING
-No account. No ads. No trackers. Everything stays on your phone.
+No account. No ads. No trackers. Your screen time stays on your phone.
 
 FREE AND PREMIUM
 Everything is free for one app, the whole game included. Premium guards all your apps together.

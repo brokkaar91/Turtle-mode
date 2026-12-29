@@ -62,7 +62,7 @@ export default function About() {
       <GlassCard style={styles.card}>
         <Text style={[t.label, { color: c.textMuted }]}>{tr('The only network traffic')}</Text>
         <Text style={[t.body, { color: c.textPrimary }]}>
-          {tr('Only if you buy Premium: Google Play and RevenueCat, our payment service, see an anonymous number and what you bought. Never how you use your phone.')}
+          {tr('Only for Premium. When you see the prices or buy something, Google Play and RevenueCat, our payment service, see an anonymous number, your country and what you bought. Never how you use your phone.')}
         </Text>
         <Text style={[t.body, { color: c.textPrimary }]}>{tr('Your screen time and your apps never go through a server.')}</Text>
       </GlassCard>

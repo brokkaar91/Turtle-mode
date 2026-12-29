@@ -50,7 +50,7 @@ export const LIFETIME_OFFER_ENDS = new Date(2027, 2, 31, 23, 59).getTime();
 /**
  * The first month of a yearly plan is free (Geoff, 2026-12-22; it was a week).
  * Used where Google Play has not answered yet, and on Today's diamond. It must
- * match the free trial of the yearly offers in Play Console (docs/PREMIUM-SETUP.md).
+ * match the free trial of the yearly offers in Play Console (store/GOOGLE-PLAY.md).
  */
 export const TRIAL_DAYS = 30;
 

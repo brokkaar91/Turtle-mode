@@ -70,6 +70,7 @@ export default function Paywall() {
     setError('');
     setKind('yearly');
     void (async () => {
+      if (available) usePremium.getState().connect();
       const fetched = available ? await fetchPlans() : null;
       if (cancelled) return;
       setPlans(fetched && fetched.length > 0 ? fetched : fallbackPlans());
@@ -131,10 +132,13 @@ export default function Paywall() {
     // For the reminder before the first payment. Kept first: the store may
     // report the new trial before this call returns.
     if (trial) await setSetting('trialPrice', plan.price);
+    // The answer can come after the app was closed: then the next start asks for it (src/store/premium.ts).
+    await setSetting('purchaseStarted', true);
     const outcome = await purchase(plan);
     setBusy(false);
     if (!outcome.ok) {
-      if (!outcome.cancelled) setError(outcome.message);
+      if (outcome.cancelled) await setSetting('purchaseStarted', false);
+      else setError(outcome.message);
       setOfferRestore(outcome.restore);
       return;
     }

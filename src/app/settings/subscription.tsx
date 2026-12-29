@@ -53,6 +53,7 @@ export default function Subscription() {
 
   async function onRestore() {
     setNote('');
+    usePremium.getState().connect();
     const outcome = await restore();
     if (outcome.kind === 'restored') await apply(outcome.entitlement);
     setNote(restoreMessage(outcome.kind));

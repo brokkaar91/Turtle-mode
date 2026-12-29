@@ -24,6 +24,8 @@ type PremiumState = {
   available: boolean;
 
   load: () => Promise<void>;
+  /** Start asking the payment service: from the screens about Premium, and at every start for whoever bought something. */
+  connect: () => void;
   refresh: () => Promise<void>;
   apply: (e: Entitlement) => Promise<void>;
 };
@@ -45,11 +47,18 @@ export const usePremium = create<PremiumState>((set, get) => ({
 
   async load() {
     if (PREMIUM_PREVIEW) tryFree = await getSetting('trial.asFree', false);
-    const [cached, hadPremium] = await Promise.all([
+    const [cached, hadPremium, buying] = await Promise.all([
       getSetting<Entitlement>('entitlement', FREE_ENTITLEMENT),
       getSetting('hadPremium', false),
+      getSetting('purchaseStarted', false),
     ]);
     set({ loaded: true, entitlement: cached, entitled: isEntitled(cached), hadPremium: hadPremium || cached.active });
+    // Whoever never bought anything sends nothing when the app opens: src/data/legal.json promises it.
+    // A purchase that was still being processed counts as bought, or it would never arrive.
+    if (cached.active || hadPremium || buying) get().connect();
+  },
+
+  connect() {
     configureBilling((e) => void get().apply(e));
     // The store's answer replaces the cache; offline, the cache stands.
     void get().refresh();

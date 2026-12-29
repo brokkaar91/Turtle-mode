@@ -16,7 +16,7 @@ const WORDS = {
     ['Elke week een race tegen een haas', 'Hij is sneller. Maar hij doet een dutje.'],
     ['Toetsweek?<br>Ga in turtle mode.', 'Alles dicht, zo lang jij wilt.'],
     ['02:14. Nee.', '’s Nachts slapen je apps ook.'],
-    ['Niemand kijkt mee', 'Geen account. Geen reclame. Alles blijft op je telefoon.'],
+    ['Niemand kijkt mee', 'Geen account. Geen reclame.<br>Je schermtijd blijft op je telefoon.'],
   ],
   en: [
     ['Slow wins.', 'A turtle guards your apps. You win by putting your phone down.'],
@@ -26,7 +26,7 @@ const WORDS = {
     ['A race every week, against a hare', 'He’s faster. But he naps.'],
     ['Finals week?<br>Go turtle mode.', 'Everything closed, for as long as you want.'],
     ['2:14 AM. No.', 'At night, your apps sleep too.'],
-    ['Nobody is watching', 'No account. No ads. Everything stays on your phone.'],
+    ['Nobody is watching', 'No account. No ads.<br>Your screen time stays on your phone.'],
   ],
 };
 const at = (x, y, what, style = '') => `<div style="position:absolute;left:${x}px;top:${y}px;${style}">${what}</div>`;
