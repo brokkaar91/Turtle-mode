@@ -8,12 +8,11 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **Los van ScreenLimit:** eigen naam (`app.turtlemode`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
 - **Voor jongeren:** vanaf 16, Nitro, "Traag wint.", 18+ in plaats van het grovere woord, je race delen als plaatje.
 - **Testapp 2** (`Turtle-Mode-Test-2.apk`) is op 2026-12-29 naar Geoff gestuurd.
-- **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met een banner (`store/pictures`).
+- **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).
 - **Marketingplan** (`docs/MARKETING.md`) en de tekeningen ervoor (`marketing/kit.js`, met een niet-onder-de-indruk-Nitro).
 
 ## Nu, door Claude
 
-- [ ] **Icoon voor de winkel:** 512 × 512, uit `assets/icon.png`, naar `store/pictures/icon.png`.
 - [ ] **Website** in `site/`: één speelse pagina in het Nederlands en Engels, met privacy en voorwaarden uit `src/data/legal.json`, en een pagina `/key` voor de
   sleutel van een vriend (zie `keyLink` in `src/lib/siteGuard.ts`). Geen cookies, geen metingen, geen wachtlijst zonder ja van Geoff. Eerst laten zien als privépagina; online
   pas als hij het domein heeft.
