@@ -35,7 +35,7 @@ def photo(name):
 def bound(s=120):
     t = time.time()
     while time.time() < t + s:
-        if 'Turtle' in sh('dumpsys accessibility | grep -A3 "Bound services"', 30): return round(time.time() - t, 1)
+        if 'turtle' in sh('dumpsys accessibility | grep -A3 "Bound services"', 30): return round(time.time() - t, 1)
         time.sleep(2)
     log('service NOT connected'); return None
 def comes(pkg, s=150):

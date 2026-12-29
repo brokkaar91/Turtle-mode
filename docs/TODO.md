@@ -9,16 +9,21 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **De app**, in het Nederlands en Engels: afspraak, schild, spel, race, week, widgets, start, Premium, privacy en voorwaarden.
 - **Los van ScreenLimit:** eigen naam (Protecturtle, `app.protecturtle`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
 - **Voor jongeren:** vanaf 16, Nitro, "Traag wint.", 18+ in plaats van het grovere woord, je race delen als plaatje.
-- **Testapp 2** (`Turtle-Mode-Test-2.apk`) is op 2026-12-29 naar Geoff gestuurd.
+- **Testapp met de nieuwe naam** (`Protecturtle-Test-1.apk`, 2026-12-29), met een eigen sleutel. De oude "Turtle Mode Test" moet er eerst af.
 - **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).
 - **Marketingplan** (`docs/MARKETING.md`) en de tekeningen ervoor (`marketing/kit.js`, met een niet-onder-de-indruk-Nitro).
 - **Website** (`site/`, 2026-12-29): Nederlands en Engels, met een schild dat je kunt uitproberen, privacy, voorwaarden en `/key` voor de sleutel van een
   vriend. Geen cookies, geen metingen. Staat nog **niet online**: dat wacht op het domein.
 
+- **De eerste drie filmpjes** (2026-12-29): Nitro, nacht en race, in twee talen, 10 tot 13 seconden, met eigen geluid. `marketing/clips.js` maakt ze opnieuw. Nog nergens
+  geplaatst.
+- **`TURTLE-STAPPEN.md`** is uitgeschreven, en `store/GOOGLE-PLAY.md` heeft voor elke vraag van Google het antwoord klaar.
+- **De betaaldienst** hoort pas iets van de app als het scherm met de prijzen opengaat, of als je iets kocht. Tot 2026-12-29 vroeg de app het bij elke start, en dat klopte
+  niet met de privacytekst. In de testapps speelde dat niet: daar staat betalen uit.
+
 ## Nu, door Claude
 
-- [ ] **De eerste drie filmpjes** (`docs/MARKETING.md`), 1080 × 1920, in twee talen, getekend met `marketing/kit.js` en gemaakt met Playwright en ffmpeg.
-- [ ] **`TURTLE-STAPPEN.md` afmaken:** Play Console, RevenueCat, mail, sociale accounts, precies waar je tikt.
+- [ ] **De sleutel voor de echte app** (`app.protecturtle`) maken bij Expo, vóór de eerste bouw voor Google Play.
 - [ ] **Vóór de echte versie:** de testknoppen eruit (`src/simple/`, `src/deal/TestCard.tsx`), en `WEBSITE`, `CONTACT_EMAIL` en `APP_DOWNLOAD_URL` invullen in
   `src/config/contact.ts`.
 
