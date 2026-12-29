@@ -8,7 +8,7 @@ Ziet je scherm er anders uit dan hier staat, stop dan even en stuur een screensh
 | 1 | GitHub-map privé | 1 minuut | niets |
 | 2 | De naam nakijken | 10 minuten | niets |
 | 3 | De testapp proberen | 15 minuten, en dan een paar dagen gebruiken | niets |
-| 4 | Twee keuzes: prijs en einddatum | 2 minuten | niets |
+| 4 | De prijs kiezen | 5 minuten lezen | niets |
 | 5 | Domein kopen | 10 minuten | zie je voor je betaalt |
 | 6 | Website online | 10 minuten | niets |
 | 7 | Mailadres | 10 minuten | niets |
@@ -65,11 +65,13 @@ De app heet **Protecturtle Test**. Alles van Premium staat erin open. Je kunt er
 **Stuur daarna:** het merk en type van je telefoon, de Android-versie (Instellingen → Over de telefoon), wat je irriteerde, en een screenshot van alles wat raar is.
 Dit is het belangrijkste van de hele lijst: op een echte telefoon is de app nog nooit getest.
 
-## 4. Twee keuzes
+## 4. De prijs kiezen
 
-1. **De prijs.** In de app staan nu € 39,99 per jaar, € 6,99 per maand en € 59,99 voor altijd. Advies voor deze groep: **€ 19,99 per jaar, € 2,99 per maand en
-   € 39,99 voor altijd**. Zeg "ja" of noem je eigen bedragen, dan past Claude ze overal aan.
-2. **De einddatum van "voor altijd".** Nu staat er een voorbeeld: 31 maart 2027. Advies: **geen einddatum**. Een datum jaagt op, en dat past niet bij een schildpad.
+In de app staan nu € 39,99 per jaar, € 6,99 per maand en € 59,99 voor altijd, met 31 maart 2027 als voorbeeld van een einddatum. Dat past niet bij deze groep.
+
+1. Lees het **Prijsplan Protecturtle**. De link staat in je gesprek met Claude, en alleen jij kunt het openen. Daar staan het onderzoek naar je doelgroep, het advies
+   en de berekening in.
+2. Zeg "ja" of noem je eigen bedragen, dan past Claude ze overal aan.
 
 ## 5. Het domein kopen
 

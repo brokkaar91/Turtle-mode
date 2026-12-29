@@ -31,11 +31,12 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Keuzes voor Geoff
 
-- **De prijs.** In de code staan die van ScreenLimit: € 39,99 per jaar, € 6,99 per maand, € 59,99 voor altijd. Voor deze groep is dat veel. Advies: ongeveer € 19,99 per
-  jaar.
+- **De prijs.** In de code staan die van ScreenLimit: € 39,99 per jaar, € 6,99 per maand, € 59,99 voor altijd. Voor deze groep is dat veel. Het onderzoek en het advies
+  staan in het Prijsplan, een document dat alleen Geoff kan openen (niet hier, want deze map is openbaar). Na zijn ja veranderen: `src/config/billing.ts`, de gratis maand
+  (`src/lib/trial.ts`), het prijsscherm, `src/data/legal.json`, `store/GOOGLE-PLAY.md`, `docs/TURTLE.md` en de stappenlijst.
 - **Racen tegen vrienden.** De sterkste volgende stap, want jongeren willen het samen doen. Daarvoor gaat er voor het eerst iets van de telefoon af (een bijnaam en je schelpen,
   nooit je apps), dus eerst een ja.
-- **De einddatum** van het aanbod "Voor altijd". Nu staat er een voorbeeld: 31 maart 2027.
+- **De einddatum** van het aanbod "Voor altijd". Nu staat er een voorbeeld: 31 maart 2027. In het prijsplan vervalt hij.
 - **Een iPhone-versie.** Veel jongeren hebben een iPhone. Pas als dit aanslaat op Android.
 
 ## Nagekeken
