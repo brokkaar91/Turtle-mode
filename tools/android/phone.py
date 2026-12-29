@@ -1,0 +1,128 @@
+"""Uses the app on the Android of start.sh, as someone with a phone would, and says what it sees.
+
+    TURTLE_ARCHS=x86_64 bash scripts/build-local.sh --proef app-x86.apk     (this Android needs its own build)
+    APK=app-x86.apk python3 -u tools/android/phone.py ready apps install welcome setup day away
+
+Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
+Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
+"""
+import html, json, os, re, sqlite3, subprocess, sys, time
+
+A = os.environ.get('TURTLE_ANDROID', os.path.expanduser('~/.cache/turtle-android')); W = A + '/phone'
+P = os.environ.get('PACKAGE', 'app.turtlemode.test'); SERVICE = f'{P}/app.turtlemode.nativemodule.TurtleAccessibilityService'
+IG, TT, YT = 'com.instagram.android', 'com.zhiliaoapp.musically', 'com.google.android.youtube'
+ADB = [A + '/sdk/platform-tools/adb', '-s', 'emulator-' + os.environ.get('PORT', '5580')]; DB = f'/data/data/{P}/files/SQLite'; T0 = time.time()
+
+def log(*a): print('%4.0f s' % (time.time() - T0), *a, flush=True)
+def adb(*a, t=300):
+    r = subprocess.run(ADB + list(a), capture_output=True, text=True, timeout=t); return (r.stdout + r.stderr).strip()
+def sh(c, t=60):
+    try: return subprocess.run(ADB + ['shell', c], capture_output=True, text=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: return '(too slow)'
+def screen(t=90):
+    """Every text on screen: (text, box, can be tapped)."""
+    out = sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml; rm -f /sdcard/u.xml', t); L = []
+    for m in re.finditer(r'<node [^>]*>', out):
+        g = lambda k: (re.search(k + r'="([^"]*)"', m.group(0)) or [0, ''])[1]
+        s = html.unescape(g('text') or g('content-desc')); b = [int(x) for x in re.findall(r'\d+', g('bounds'))]
+        if s and len(b) == 4: L.append((s, b, g('clickable') == 'true'))
+    return L
+def words(L): return ' | '.join(x[0][:60] for x in L)
+def front(): return (re.search(r'(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*?u0 ([^ }]+)', sh('dumpsys activity activities', 40)) or [0, '?'])[1]
+def photo(name):
+    with open(f'{W}/{name}.png', 'wb') as f: f.write(subprocess.run(ADB + ['exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
+    log('photo', name)
+def bound(s=120):
+    t = time.time()
+    while time.time() < t + s:
+        if 'Turtle' in sh('dumpsys accessibility | grep -A3 "Bound services"', 30): return round(time.time() - t, 1)
+        time.sleep(2)
+    log('service NOT connected'); return None
+def comes(pkg, s=150):
+    """Waits until this is in front, and says how long it took."""
+    t = time.time(); v = ''
+    while time.time() < t + s:
+        v = front()
+        if pkg in v: return round(time.time() - t, 1)
+        time.sleep(.7)
+    log('NOT in front:', pkg, 'but:', v); return None
+def tap(what, s=150):
+    e = time.time() + s; L = []
+    while time.time() < e:
+        L = screen(); f = [x for x in L if re.search(what, x[0], re.I)]
+        if f:
+            b = sorted(f, key=lambda x: (not x[2], len(x[0])))[0][1]; w = bound(); time.sleep(2)
+            sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}'); log('tapped', what, 'service back after', w); return True
+        time.sleep(3)
+    log('NOT seen', what, '|', words(L)[:300]); return False
+def start(): sh(f'am start -n {P}/{P}.MainActivity')
+def openapp(pkg): sh(f'am start -n {pkg}/standin.Main >/dev/null 2>&1')
+def home(): sh('input keyevent KEYCODE_HOME')
+
+# ---- the steps
+
+def ready():
+    """Just after a start Android's own services can still fall over: three answers in a row."""
+    log(adb('root', t=40)); time.sleep(3); n, e = 0, time.time() + 1500
+    while time.time() < e and n < 3:
+        n = n + 1 if 'package:' in sh('pm path android', 40) and 'ResumedActivity' in sh('dumpsys activity activities', 40) else 0; time.sleep(6)
+    sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; svc power stayon true; settings put system screen_off_timeout 1800000')
+    log('ready', n == 3)
+def apps():
+    for f in (IG, TT, YT): log(f, adb('install', '-r', f'{W}/apps/{f}.apk', t=590)[-60:])
+def install():
+    sh('settings put secure enabled_accessibility_services ""'); adb('uninstall', P, t=200)
+    for _ in range(3):
+        log(adb('install', '-r', os.environ['APK'], t=590)[-120:])
+        if 'package:' in sh(f'pm path {P}'): return
+def welcome():
+    """The very first screen, drawn by Android itself."""
+    start(); e = time.time() + 400
+    while time.time() < e and 'turtle.db' not in sh(f'ls {DB} 2>/dev/null', 20): time.sleep(4)
+    time.sleep(45); photo('welcome'); log(words(screen())[:300])
+def pull(to):
+    os.makedirs(W + '/db', exist_ok=True)
+    for x in ('', '-wal', '-shm'):
+        if os.path.exists(f'{W}/db/{to}{x}'): os.remove(f'{W}/db/{to}{x}')
+        adb('pull', f'{DB}/turtle.db{x}', f'{W}/db/{to}{x}')
+    return sqlite3.connect(f'{W}/db/{to}')
+def setup(day=60, stretch=3, instead=('read', 'walk', 'tea')):
+    """As if someone started ten days ago: three apps, an agreement, both permissions."""
+    sh(f'appops set {P} GET_USAGE_STATS allow; appops set {P} ACCESS_RESTRICTED_SETTINGS allow; appops set {P} SYSTEM_ALERT_WINDOW allow; pm grant {P} android.permission.POST_NOTIFICATIONS; am force-stop {P}')
+    c = pull('in.db'); now = int(time.time() * 1000); one = 86400000; first = time.strftime('%Y-%m-%d', time.localtime(time.time() - 9 * 86400))
+    put = lambda k, v: c.execute('INSERT OR REPLACE INTO settings (key,value) VALUES (?,?)', (k, json.dumps(v)))
+    for k, v in {'language': 'nl', 'oneTotal': True, 'oneAgreement': True, 'onboardingDone': True, 'startedAt': now - 10 * one, 'age': 30, 'instead': list(instead), 'dealLog': {},
+                 'baseline': {'capturedAt': now - 10 * one, 'phoneDailyMinutes': 300, 'perAppDailyMinutes': {IG: 80, TT: 60, YT: 40}, 'daysMeasured': 7},
+                 'agreement': {'saved': {'deal': {'day': day, 'stretch': stretch, 'from': None, 'till': 7, 'times': None, 'lock': False, 'own': {}}, 'started': first, 'changedAt': now - 9 * one}, 'apps': {p: first for p in (IG, TT, YT)}}}.items(): put(k, v)
+    for p, n in ((IG, 'Instagram'), (TT, 'TikTok'), (YT, 'YouTube')): c.execute('INSERT OR REPLACE INTO apps (package,label,category,selected) VALUES (?,?,?,1)', (p, n, 'scroll'))
+    c.commit(); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close(); own = sh(f'stat -c %u:%g {DB}/turtle.db').strip()
+    sh(f'rm -f {DB}/turtle.db-wal {DB}/turtle.db-shm'); adb('push', f'{W}/db/in.db', f'{DB}/turtle.db'); sh(f'chown {own} {DB}/turtle.db; chmod 660 {DB}/turtle.db; restorecon {DB}/turtle.db'); time.sleep(5)
+    for i in range(8):
+        sh(f'settings put secure enabled_accessibility_services {SERVICE}; settings put secure accessibility_enabled 1'); time.sleep(9)
+        if bound(5) is not None: log('service on, attempt', i + 1); break
+    start(); e = time.time() + 240
+    while time.time() < e and IG not in sh(f'cat /data/data/{P}/shared_prefs/turtle_native.xml 2>/dev/null', 20): time.sleep(4)
+    time.sleep(12); photo('today'); log(words(screen())[:500])
+def counter(what=''):
+    c = pull('out.db'); get = lambda k: json.loads((c.execute('SELECT value FROM settings WHERE key=?', (k,)).fetchone() or ['null'])[0])
+    r = (list((get('dealLog') or {}).values()) or [{}])[-1].get(IG, {}); visit = get('dealVisit'); n = c.execute('SELECT outcome,count(*) FROM pauses GROUP BY outcome').fetchall(); c.close()
+    log(f'COUNTER {what}: {r.get("spent", 0) / 1000:.1f} s in Instagram, {r.get("run", 0) / 1000:.1f} s in a row, opened {r.get("opens", 0)}x; visit {"on" if visit else "over"}; choices {n}'); return r.get('spent', 0)
+def day():
+    """One visit: the breath, the pill next to the clock, the home screen, and the shield by itself when the stretch is over."""
+    home(); time.sleep(5); openapp(IG); log('shield after', comes(P)); time.sleep(12); photo('shield'); log(words(screen())[:300])
+    tap('^Open voor'); log('in Instagram after', comes('instagram', 90)); t = time.time(); time.sleep(8); photo('pill')
+    while time.time() < t + 60: time.sleep(.3)
+    home(); time.sleep(14); a = counter('after a minute'); time.sleep(25); log('STANDS STILL outside the app:', a == counter('half a minute later')); photo('home')
+    openapp(IG); log('back in Instagram after', comes('instagram', 60)); log('shield by itself after', comes(P, 400)); time.sleep(14); photo('enough'); log(words(screen())[:300]); counter('after the stretch')
+def away():
+    """Walks away: the turtle goes along, and shells come in."""
+    tap('^Ga (lezen|wandelen|thee)'); time.sleep(.6); photo('away'); time.sleep(6); log('in front:', front()); counter('after walking away'); tab('Race')
+def tab(name):
+    start(); time.sleep(8); tap(f'^{name}'); time.sleep(12); photo('tab-' + name.lower()); log(words(screen())[:400])
+
+if __name__ == '__main__':
+    os.makedirs(W, exist_ok=True)
+    for x in sys.argv[1:]:
+        try: eval(x if '(' in x else x + '()')
+        except Exception as e: log('ERROR in', x, repr(e)[:300])
+    log('done')
