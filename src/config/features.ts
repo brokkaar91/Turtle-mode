@@ -6,7 +6,7 @@
  * Google Play review can be shipped disabled without blocking the launch.
  *
  * The agreement per app, set times and "Shield up" have no flag: they are
- * Protecturtle (docs/AFSPRAAK.md).
+ * Protecturtle (docs/TURTLE.md).
  */
 export type ModuleKey = 'ai' | 'facts' | 'lab' | 'browserAi' | 'websites';
 

@@ -17,7 +17,7 @@ export default function LanguageSettings() {
     <SettingsScreen
       backLabel={tr('Settings')}
       title={tr('Language')}
-      subtitle={tr('Protecturtle speaks English, Dutch, German and French. English unless you pick another, or let it follow your phone.')}
+      subtitle={tr('Protecturtle speaks English and Dutch. It follows your phone, until you pick one yourself.')}
     >
       <GlassCard style={styles.card}>
         <View style={styles.pills}>
