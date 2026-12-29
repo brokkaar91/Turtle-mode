@@ -38,9 +38,11 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Nagekeken
 
-- 550 tests, 27 wandelingen door de app met 166 controles, en 65 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-29).
-- Op een nagemaakt Android 14, na het nieuwe adres en de nieuwe namen in de code: start, schild, balkje naast de klok en de teller werken.
-- **Nog niet:** een echte telefoon, en Android 15 of 16.
+- 558 tests, 27 wandelingen door de app met 166 controles, en 65 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-29).
+- Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
+  seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
+- Daar gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.
+- **Nog niet:** een echte telefoon, Android 15 of 16, en een echte aankoop.
 
 ## Handig om te weten
 
