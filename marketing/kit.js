@@ -64,4 +64,4 @@ function slab(w, { glow = '#7FD6FF', style = '' } = {}) {
 const CLOUD = 'M14 44C4 44 0 38 0 32C0 24 7 19 15 20C17 9 27 2 38 4C44 5 49 8 52 13C57 8 66 7 73 11C78 14 81 18 82 23C92 20 104 24 108 32C116 33 120 37 120 40C120 43 117 44 113 44Z';
 const cloud = (w, color, style = '') => `<svg width="${w}" height="${(w * 46) / 120}" viewBox="0 0 120 46" style="display:block;${style}"><path d="${CLOUD}" fill="${color}"/></svg>`;
 
-module.exports = { ROOT, SKINS, PAINT, COLORS, INK, pose, thing, fonts, phone, slab, cloud, data: (d) => MORE[d] ?? NAMES[d] };
+module.exports = { ROOT, load, SKINS, PAINT, COLORS, INK, pose, thing, fonts, phone, slab, cloud, data: (d) => MORE[d] ?? NAMES[d] };

@@ -45,6 +45,13 @@
     }
    },
    {
+    "h": { "en": "The website", "nl": "De website" },
+    "p": {
+     "en": "Our website has no cookies, no counters and nothing from other companies built in. The company that hosts it does get your IP address, because that is how a page finds your phone. Do you keep a key for a friend? Your own browser makes it, and it never comes to us.",
+     "nl": "Onze website heeft geen cookies, geen tellers en niets van andere bedrijven ingebouwd. Het bedrijf waar hij staat krijgt wel je IP-adres, want zo vindt een pagina jouw telefoon. Bewaar je een sleutel voor een vriend? Die maakt je eigen browser, en hij komt nooit bij ons."
+    }
+   },
+   {
     "h": { "en": "Your age", "nl": "Je leeftijd" },
     "p": {
      "en": "Turtle Mode is for ages 16 and over. The app asks for your age group to work out what your screen time adds up to, and to know whether you need your parents for a purchase. That stays on your phone too.",

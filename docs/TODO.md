@@ -10,12 +10,11 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **Testapp 2** (`Turtle-Mode-Test-2.apk`) is op 2026-12-29 naar Geoff gestuurd.
 - **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).
 - **Marketingplan** (`docs/MARKETING.md`) en de tekeningen ervoor (`marketing/kit.js`, met een niet-onder-de-indruk-Nitro).
+- **Website** (`site/`, 2026-12-29): Nederlands en Engels, met een schild dat je kunt uitproberen, privacy, voorwaarden en `/key` voor de sleutel van een
+  vriend. Geen cookies, geen metingen. Staat nog **niet online**: dat wacht op het domein.
 
 ## Nu, door Claude
 
-- [ ] **Website** in `site/`: één speelse pagina in het Nederlands en Engels, met privacy en voorwaarden uit `src/data/legal.json`, en een pagina `/key` voor de
-  sleutel van een vriend (zie `keyLink` in `src/lib/siteGuard.ts`). Geen cookies, geen metingen, geen wachtlijst zonder ja van Geoff. Eerst laten zien als privépagina; online
-  pas als hij het domein heeft.
 - [ ] **De eerste drie filmpjes** (`docs/MARKETING.md`), 1080 × 1920, in twee talen, getekend met `marketing/kit.js` en gemaakt met Playwright en ffmpeg.
 - [ ] **`TURTLE-STAPPEN.md` afmaken:** Play Console, RevenueCat, mail, sociale accounts, precies waar je tikt.
 - [ ] **Vóór de echte versie:** de testknoppen eruit (`src/simple/`, `src/deal/TestCard.tsx`), en `WEBSITE`, `CONTACT_EMAIL` en `APP_DOWNLOAD_URL` invullen in

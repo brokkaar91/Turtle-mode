@@ -1,0 +1,148 @@
+/**
+ * Every word of the website, in both languages. Dutch is written, not translated (CLAUDE.md, Voice).
+ * Privacy and terms are not here: they come from src/data/legal.json, the same text as in the app.
+ */
+module.exports = {
+  nl: {
+    lang: 'nl', other: 'English', skip: 'Naar de tekst',
+    title: 'Turtle Mode: traag wint', about: 'Een schildpad bewaakt je apps, en jij wint door je telefoon weg te leggen. Een spel voor Android, vanaf 16 jaar.',
+    hero: {
+      h: 'Traag wint.',
+      p: 'Dit is Nitro. Hij is niet snel. Toch zit hij al op je telefoon voordat jij gaat scrollen.',
+      soon: 'Binnenkort voor Android', soonP: 'Nitro is onderweg. Je weet hoe dat gaat.',
+    },
+    demo: {
+      h: 'Probeer maar langs hem te komen', p: 'Je opent een app. Nitro staat ervoor. Jullie halen samen acht tellen adem, en daarna kies jij.',
+      app: 'Eindeloos', open: 'Open Eindeloos', tap: 'Tik op de app. Gewoon even kijken, toch?', breathe: 'Haal even adem.', in: 'Adem in…', out: 'Adem uit…', left: 'Nog 42 minuten vandaag',
+      ask: 'En, moet het echt?', no: 'Laat maar', yes: 'Open voor 10 min',
+      wonH: 'Je liep weg.', wonP: 'Dat is het hele spel.', shells: '+5', shellsWord: 'schelpen',
+      openH: 'Prima. Jij bent de baas.', openP: 'Over 10 minuten kom ik terug. Langzaam.', again: 'Nog een keer', noApp: 'Een echte app zetten we hier niet neer. Je kwam net zo ver.',
+    },
+    deal: {
+      h: 'Eén afspraak. Jij maakt hem.', p: 'Geen lijst met twintig instellingen. Gewoon een zin. Tik op een woord, dan verandert hij.',
+      say: 'Ik gebruik {apps} samen {total} per dag, hooguit {turn} achter elkaar.',
+      apps: ['mijn 3 apps', 'mijn 5 apps', 'alleen TikTok', 'mijn 2 apps'], total: ['60 minuten', '45 minuten', '30 minuten', '90 minuten'], turn: ['10 minuten', '5 minuten', '15 minuten'],
+      sayOne: 'Ik gebruik {apps} {total} per dag, hooguit {turn} achter elkaar.',
+      more: 'Wil je meer regels? Dan tik je op de +. Dicht na half elf. Hooguit acht keer openen. Op is op. Wil je niet? Dan niet.',
+      tip: 'Strenger maken geldt meteen. Ruimer pas morgen. Dan is de zin in scrollen vast weer over.',
+    },
+    race: {
+      h: 'Elke week een race tegen een haas', p: 'Hugo sprint op maandag en valt woensdag in slaap. Jij hoeft alleen maar je telefoon weg te leggen. Elke keer dat je wegloopt, win je schelpen, en daarmee kom je vooruit.',
+      facts: [['footsteps', 'Alles telt vanzelf', 'Je hoeft de app nergens voor te openen. Dat zou ook raar zijn.'], ['shell', 'Schelpen kun je niet kopen', 'Betalen maakt je schildpad niet sneller. Niets maakt hem sneller.'], ['spare', 'Een slechte dag mag', 'Elke zeven dagen verdien je een reserveschild. Dat vangt er een op.']],
+      ranks: 'Tien rangen, tien schilden',
+      note: 'De anderen in de race zijn dieren, geen echte mensen.', alt: 'De race in de app: Hugo de haas slaapt en Nitro loopt voorbij.',
+    },
+    mode: {
+      h: '“Ik zit in turtle mode.”', p: 'Toetsweek, een deadline, of gewoon eten met vrienden. Eén knop, en al je apps zijn dicht zo lang jij wilt. Moet het echt? Zet hem op slot, dan kun je halverwege niet stoppen.',
+      p2: 'De noodknop werkt dan nog steeds, één keer per dag. Nitro is traag, niet gemeen.', alt: 'Turtle mode in de app: alle apps zijn dicht tot 19:34.',
+    },
+    night: { time: '02:14.', no: 'Nee.', p: 'Jij kiest de tijden, en ’s nachts slapen je apps ook. Nog één filmpje? Die staat er morgen nog. Er staan er dan zelfs meer.' },
+    priv: {
+      h: 'Niemand kijkt mee', p: 'Wat jij op je telefoon doet, blijft op je telefoon. Wij weten niet eens hoe jouw schildpad heet.',
+      list: ['Geen account', 'Geen reclame', 'Geen trackers', 'Geen kopie bij ons'],
+      whyH: 'Waarom hij twee toestemmingen vraagt',
+      why: [['Gebruiksgegevens', 'Om te tellen hoelang je apps open zijn.'], ['Toegankelijkheid', 'Om te zien welke app je opent, zodat hij er meteen voor kan staan. Sluit je zelf websites af, dan leest hij ook het adres in je browser. Nooit je berichten, en hij tikt of typt nooit iets.']],
+      link: 'Lees de hele privacytekst. Hij is kort.',
+    },
+    money: {
+      h: 'Wat kost dat?',
+      free: ['Gratis', 'Voor één app', ['Het hele spel', 'Turtle mode en de nacht', 'Websites dichtzetten', 'Zo lang je wilt']],
+      paid: ['Premium', 'Voor al je apps samen', ['Eén afspraak voor alles', 'Per maand, per jaar of één keer', 'De prijs zie je in Google Play, voordat je iets koopt']],
+      note: 'Nog geen 18? Vraag het eerst aan je ouders.',
+    },
+    faq: {
+      h: 'Vragen die Nitro vaak krijgt',
+      list: [
+        ['Kan ik er ook omheen?', 'Ja. Je kunt de app altijd uitzetten of verwijderen. Het is jouw telefoon. Nitro staat er alleen voor als jij dat hebt afgesproken.'],
+        ['En als ik een app echt nodig heb?', 'Op elk schild voor een app zit een noodknop, één keer per dag. Kies geen apps die voor je veiligheid of gezondheid meteen open moeten.'],
+        ['Is er een iPhone-versie?', 'Nog niet. Eerst Android. Eén ding tegelijk, daar is hij goed in.'],
+        ['Vanaf welke leeftijd is het?', 'Vanaf 16 jaar.'],
+        ['Werkt het op elke telefoon?', 'Op Android 9 en nieuwer. Sommige telefoons zetten apps stil om de batterij te sparen. De app laat zien wat je dan moet doen, maar beloven dat hij altijd op tijd is kunnen we niet.'],
+        ['Is dit een behandeling?', 'Nee, het is een spel. Zit je telefoon je leven echt in de weg? Praat met iemand die je vertrouwt, of met je huisarts.'],
+      ],
+    },
+    end: { h: 'Dit was de pagina.', p: 'Hij houdt gewoon op. Dat doen er niet veel. Je mag je telefoon nu wegleggen.' },
+    foot: { privacy: 'Privacy', terms: 'Voorwaarden', made: 'Vanaf 16 jaar. Geen medisch hulpmiddel.', home: 'Terug naar Nitro', updated: 'Voor het laatst veranderd op {date}' },
+    key: {
+      title: 'Jij bewaart de sleutel', h: 'Jij bewaart de sleutel', p: 'Iemand heeft een paar websites op slot gezet met Turtle Mode, en vertrouwt jou de sleutel toe. Zo gaat het slot er niet zomaar af.',
+      k1: 'Dit is de sleutel', k1p: 'Alleen voor jou. Schrijf hem op, en stuur hem nog niet door.', copyKey: 'Kopieer de sleutel',
+      k2: 'Stuur deze slotcode terug', k2p: 'Dan weet de app dat jij de sleutel hebt. De slotcode is niet de sleutel.', send: 'Stuur de slotcode', copyCode: 'Kopieer de slotcode', message: 'Ik heb je sleutel. Dit is de slotcode voor Turtle Mode: {code}', copied: 'Gekopieerd',
+      k3: 'Vragen ze later om de sleutel?', k3p: 'Vraag eerst waarom. Wacht even. Is het echt nodig, geef hem dan. Kunnen ze jou niet bereiken, dan kan het slot er ook zonder jou af. Dat duurt 24 uur.',
+      kept: 'De sleutel is op deze telefoon gemaakt en staat alleen in deze browser. Wij hebben hem niet. Open je dezelfde link hier nog eens, dan zie je dezelfde sleutel. Wis je je browser, dan is hij weg.',
+      gone: 'Schrijf de sleutel nu op. Deze browser kan hem niet bewaren, dus als je de pagina sluit, is hij weg.',
+      noneH: 'Hier hoort een sleutel te staan', noneP: 'Maar deze link is niet compleet. Open de link uit het bericht dat je kreeg, of vraag om hem nog een keer te sturen.', noJs: 'Zet JavaScript aan om de sleutel te maken. Dat gebeurt op je eigen telefoon.', example: 'Voorbeeld. Met een echte link staat hier een echte sleutel.',
+    },
+    lost: { title: 'Niet gevonden', h: 'Hier is niets.', p: 'Nitro heeft gekeken. Dat duurde even.' },
+  },
+  en: {
+    lang: 'en', other: 'Nederlands', skip: 'Skip to the text',
+    title: 'Turtle Mode: slow wins', about: 'A turtle guards your apps, and you win by putting your phone away. A game for Android, ages 16 and up.',
+    hero: {
+      h: 'Slow wins.',
+      p: 'This is Nitro. He’s not fast. Somehow he’s already sitting on your phone when you show up to scroll.',
+      soon: 'Coming soon to Android', soonP: 'Nitro is on his way. You know how that goes.',
+    },
+    demo: {
+      h: 'Go ahead, try to get past him', p: 'You open an app. Nitro is standing in front of it. You breathe together for eight seconds, and then it’s your call.',
+      app: 'Endless', open: 'Open Endless', tap: 'Tap the app. Just a quick look, right?', breathe: 'Take a breath.', in: 'Breathe in…', out: 'Breathe out…', left: '42 minutes left today',
+      ask: 'So, do you need it?', no: 'Never mind', yes: 'Open for 10 min',
+      wonH: 'You walked away.', wonP: 'That’s the whole game.', shells: '+5', shellsWord: 'shells',
+      openH: 'Fine. You’re the boss.', openP: 'I’ll be back in 10 minutes. Slowly.', again: 'Try again', noApp: 'There’s no real app in here. And you were so close.',
+    },
+    deal: {
+      h: 'One deal. You write it.', p: 'Not twenty settings. One sentence. Tap a word and it changes.',
+      say: 'I use {apps} {total} a day in all, at most {turn} in a row.',
+      apps: ['my 3 apps', 'my 5 apps', 'only TikTok', 'my 2 apps'], total: ['60 minutes', '45 minutes', '30 minutes', '90 minutes'], turn: ['10 minutes', '5 minutes', '15 minutes'],
+      sayOne: 'I use {apps} {total} a day, at most {turn} in a row.',
+      more: 'Want more rules? Tap the +. Closed after 10:30 PM. Eight opens a day, tops. When it’s up, it’s up. Don’t want them? Then don’t.',
+      tip: 'Going stricter counts right away. Going easier waits until tomorrow, when you probably won’t care anymore.',
+    },
+    race: {
+      h: 'A race every week, against a hare', p: 'Hugo sprints on Monday and is asleep by Wednesday. All you have to do is put your phone down. Every time you walk away you win shells, and shells move you forward.',
+      facts: [['footsteps', 'It all counts by itself', 'You never have to open the app to collect anything. That would be weird.'], ['shell', 'Shells are not for sale', 'Paying doesn’t make your turtle faster. Nothing makes him faster.'], ['spare', 'Bad days are allowed', 'Every seven days you earn a spare shield. It catches one for you.']],
+      ranks: 'Ten ranks, ten shells to wear',
+      note: 'The others in the race are animals, not real people.', alt: 'The race in the app: Hugo the hare is asleep and Nitro walks past.',
+    },
+    mode: {
+      h: '“I’m in turtle mode.”', p: 'Finals, a deadline, or just dinner with friends. One button, and all your apps are closed for as long as you say. Really need it? Lock it, and you can’t quit halfway.',
+      p2: 'The emergency button still works, once a day. Nitro is slow, not mean.', alt: 'Turtle mode in the app: every app is closed until 7:34 PM.',
+    },
+    night: { time: '2:14 AM.', no: 'No.', p: 'You pick the hours, and at night your apps go to sleep too. Just one more video? It’ll still be there tomorrow. There will be even more of them.' },
+    priv: {
+      h: 'Nobody is watching', p: 'What you do on your phone stays on your phone. We don’t even know what you named your turtle.',
+      list: ['No account', 'No ads', 'No trackers', 'No copy on our side'],
+      whyH: 'Why he asks for two permissions',
+      why: [['Usage access', 'To count how long your apps are open.'], ['Accessibility', 'To see which app you open, so he can stand in front of it right away. If you close websites yourself, he also reads the address in your browser. Never your messages, and he never taps or types anything.']],
+      link: 'Read the whole privacy text. It’s short.',
+    },
+    money: {
+      h: 'What does it cost?',
+      free: ['Free', 'For one app', ['The whole game', 'Turtle mode and nights', 'Closing websites', 'For as long as you like']],
+      paid: ['Premium', 'For all your apps together', ['One deal for everything', 'Monthly, yearly or once', 'You see the price in Google Play before you buy']],
+      note: 'Not 18 yet? Ask your parents first.',
+    },
+    faq: {
+      h: 'Things people ask Nitro',
+      list: [
+        ['Can I get around it?', 'Yes. You can always switch the app off or remove it. It’s your phone. Nitro only stands there because you asked him to.'],
+        ['What if I really need an app?', 'Every shield on an app has an emergency button, once a day. Don’t pick apps that have to open at once for your safety or your health.'],
+        ['Is there an iPhone version?', 'Not yet. Android first. One thing at a time, he’s good at that.'],
+        ['How old do I have to be?', '16 or older.'],
+        ['Does it work on every phone?', 'On Android 9 and up. Some phones stop apps to save battery. The app shows you what to do about it, but we can’t promise he’s always on time.'],
+        ['Is this a treatment?', 'No, it’s a game. Is your phone really getting in the way of your life? Talk to someone you trust, or to your doctor.'],
+      ],
+    },
+    end: { h: 'That was the page.', p: 'It just ends. Not many of them do. You can put your phone down now.' },
+    foot: { privacy: 'Privacy', terms: 'Terms', made: 'Ages 16 and up. Not a medical device.', home: 'Back to Nitro', updated: 'Last changed on {date}' },
+    key: {
+      title: 'You hold the key', h: 'You hold the key', p: 'Someone locked a few websites with Turtle Mode and trusts you with the key. That way the lock doesn’t come off on a whim.',
+      k1: 'This is the key', k1p: 'For your eyes only. Write it down, and don’t send it yet.', copyKey: 'Copy the key',
+      k2: 'Send this lock code back', k2p: 'It tells the app that you have the key. The lock code is not the key.', send: 'Send the lock code', copyCode: 'Copy the lock code', message: 'I’ve got your key. This is the lock code for Turtle Mode: {code}', copied: 'Copied',
+      k3: 'They ask for the key later?', k3p: 'Ask why first. Wait a moment. If they really need it, give it. If they can’t reach you, the lock can come off without you. That takes 24 hours.',
+      kept: 'The key was made on this phone and is only in this browser. We don’t have it. Open the same link here again and you’ll see the same key. Clear your browser and it’s gone.',
+      gone: 'Write the key down now. This browser can’t keep it, so once you close the page, it’s gone.',
+      noneH: 'There should be a key here', noneP: 'But this link isn’t complete. Open the link from the message you got, or ask them to send it again.', noJs: 'Turn on JavaScript to make the key. That happens on your own phone.', example: 'Example. With a real link, there’s a real key here.',
+    },
+    lost: { title: 'Not found', h: 'There’s nothing here.', p: 'Nitro checked. It took a while.' },
+  },
+};
