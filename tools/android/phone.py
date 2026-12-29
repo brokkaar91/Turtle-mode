@@ -1,7 +1,7 @@
 """Uses the app on the Android of start.sh, as someone with a phone would, and says what it sees.
 
     TURTLE_ARCHS=x86_64 bash scripts/build-local.sh --proef app-x86.apk     (this Android needs its own build)
-    APK=app-x86.apk python3 -u tools/android/phone.py ready apps install welcome setup day away
+    APK=app-x86.apk python3 -u tools/android/phone.py ready calm apps install welcome setup day away
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -68,6 +68,12 @@ def ready():
         n = n + 1 if 'package:' in sh('pm path android', 40) and 'ResumedActivity' in sh('dumpsys activity activities', 40) else 0; time.sleep(6)
     sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; svc power stayon true; settings put system screen_off_timeout 1800000')
     log('ready', n == 3)
+def calm():
+    """Google's own apps keep this phone so busy that Android's usage log runs a quarter of an hour behind (2026-12-29). Our test needs none of them."""
+    for p in ('gms', 'gsf', 'gm', 'tts', 'as', 'as.oss', 'odad', 'calendar', 'contacts', 'dialer', 'googlequicksearchbox', 'configupdater', 'partnersetup', 'onetimeinitializer',
+              'settings.intelligence', 'adservices.api', 'federatedcompute', 'apps.messaging', 'apps.wellbeing', 'apps.photos', 'apps.docs', 'apps.maps', 'apps.youtube.music'):
+        sh(f'pm disable-user --user 0 com.google.android.{p}')
+    sh('pm disable-user --user 0 com.android.vending; pm disable-user --user 0 com.android.chrome'); time.sleep(90); log('calm', sh('uptime').strip()[-40:])
 def apps():
     for f in (IG, TT, YT): log(f, adb('install', '-r', f'{W}/apps/{f}.apk', t=590)[-60:])
 def install():
