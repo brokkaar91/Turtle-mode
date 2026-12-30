@@ -43,7 +43,7 @@ export default function InsteadPicker({ chosen, onChange, typed, onType }: { cho
           );
         })}
       </View>
-      <View style={[styles.own, { borderColor: c.glassBorder, backgroundColor: c.glass }]}>
+      <View style={styles.own}>
         <TextInput
           value={typed}
           onChangeText={onType}
@@ -53,10 +53,10 @@ export default function InsteadPicker({ chosen, onChange, typed, onType }: { cho
           placeholder={tr('Something of your own')}
           placeholderTextColor={c.textMuted}
           accessibilityLabel={tr('Something of your own')}
-          style={[t.bodyMedium, styles.input, { color: c.textPrimary }]}
+          style={[t.bodyMedium, styles.input, { color: c.textPrimary, borderColor: c.glassBorder, backgroundColor: c.glass }]}
         />
         {typed.trim() ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Add')} onPress={add} style={[styles.add, { backgroundColor: c.lime, borderColor: c.ink }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Add')} hitSlop={6} onPress={add} style={[styles.add, { backgroundColor: c.lime, borderColor: c.ink }]}>
             <Icon name="plus" size={20} color={c.textOnAccent} strokeWidth={3} />
           </Pressable>
         ) : null}
@@ -68,7 +68,8 @@ export default function InsteadPicker({ chosen, onChange, typed, onType }: { cho
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 18, borderWidth: 2, paddingHorizontal: 14 },
-  own: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderRadius: 18, borderWidth: 2, paddingLeft: space.base, paddingRight: 6 },
-  input: { flex: 1, minHeight: 48, paddingVertical: 0 },
-  add: { width: 42, height: 42, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  own: { justifyContent: 'center' },
+  // The border is on the field itself: with the keyboard up, Android brings just that into sight.
+  input: { minHeight: 54, borderRadius: 18, borderWidth: 2, paddingLeft: space.base, paddingRight: 54, paddingVertical: 0 },
+  add: { position: 'absolute', right: 6, width: 42, height: 42, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

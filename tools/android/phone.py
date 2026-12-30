@@ -5,7 +5,7 @@
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
     python3 -u tools/android/phone.py chrome sites deep asleep                                      (rabbit holes and the back door, in a real Chrome)
     python3 -u tools/android/phone.py swiped backup                                                 (our screens are gone, and he comes all the same)
-    python3 -u tools/android/phone.py typing                                                        (does the keyboard cover what someone types?)
+    python3 -u tools/android/phone.py typing beach friend                                           (does the keyboard cover what someone types?)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -198,14 +198,19 @@ def keys():
         time.sleep(2)
     log('NO keyboard'); return False
 def typing():
-    """What someone types stays above the keyboard: their own idea in a sheet, and an address on the beach. And the button next to it works the first time."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); tab('Afspraak'); tap('^Dan (ga|doe) ik'); seen('^Iets van jezelf', 60); photo('type-sheet')
+    """What someone types stays above the keyboard: their own idea in a sheet. And the button next to it works the first time."""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); tab('Afspraak'); tap('^(een van mijn|lezen)'); seen('^Iets van jezelf', 60); photo('type-sheet')
     tap('^Iets van jezelf'); keys(); sh('input text Gitaar'); time.sleep(8); photo('type-sheet-keys'); tap('^Toevoegen'); time.sleep(8); photo('type-sheet-added'); log(words(screen())[:400])
     sh('input keyevent KEYCODE_BACK'); time.sleep(8); photo('type-sheet-after'); log(words(screen())[:300]); tap('^Afgesproken'); time.sleep(8); log(words(screen())[:300])
-    down(); tap('^Websites'); time.sleep(12); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); photo('type-beach')
+def link(to):
+    """Opens a page of the app by its address."""
+    sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://{to}' {P}")
+def beach():
+    """An address of their own, typed on the beach."""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); down(); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach')
 def friend():
     """The key of a friend, on the screen that comes with a deep hole: the six boxes and what stands under them can be seen with the keyboard up."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://pause/site-key?demo=1' {P}"); seen('Echt nodig', 200); keys(); photo('type-key'); log(words(screen())[:500]); down(); photo('type-key-down')
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); keys(); photo('type-key'); log(words(screen())[:500]); down(); photo('type-key-down')
 
 def task():
     """The number of our task, and whether Android hides it: a hidden one is thrown away with the next app that opens."""
