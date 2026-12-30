@@ -5,6 +5,7 @@
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
     python3 -u tools/android/phone.py chrome sites deep asleep                                      (rabbit holes and the back door, in a real Chrome)
     python3 -u tools/android/phone.py swiped backup                                                 (our screens are gone, and he comes all the same)
+    python3 -u tools/android/phone.py typing                                                        (does the keyboard cover what someone types?)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -106,14 +107,14 @@ def pull(to):
         if os.path.exists(f'{W}/db/{to}{x}'): os.remove(f'{W}/db/{to}{x}')
         adb('pull', f'{DB}/turtle.db{x}', f'{W}/db/{to}{x}')
     return sqlite3.connect(f'{W}/db/{to}')
-def setup(day=60, stretch=3, instead=('read', 'walk', 'tea')):
-    """As if someone started ten days ago: three apps, an agreement, both permissions."""
+def setup(day=60, stretch=3, instead=('read', 'walk', 'tea'), more=None):
+    """As if someone started ten days ago: three apps, an agreement, both permissions. `more`: anything else that has to be on the phone already."""
     sh(f'appops set {P} GET_USAGE_STATS allow; appops set {P} ACCESS_RESTRICTED_SETTINGS allow; appops set {P} SYSTEM_ALERT_WINDOW allow; pm grant {P} android.permission.POST_NOTIFICATIONS; am force-stop {P}')
     c = pull('in.db'); now = int(time.time() * 1000); one = 86400000; first = time.strftime('%Y-%m-%d', time.localtime(time.time() - 9 * 86400))
     put = lambda k, v: c.execute('INSERT OR REPLACE INTO settings (key,value) VALUES (?,?)', (k, json.dumps(v)))
-    for k, v in {'language': 'nl', 'oneTotal': True, 'oneAgreement': True, 'onboardingDone': True, 'startedAt': now - 10 * one, 'age': 30, 'instead': list(instead), 'dealLog': {},
+    for k, v in ({'language': 'nl', 'oneTotal': True, 'oneAgreement': True, 'onboardingDone': True, 'startedAt': now - 10 * one, 'age': 30, 'instead': list(instead), 'dealLog': {},
                  'baseline': {'capturedAt': now - 10 * one, 'phoneDailyMinutes': 300, 'perAppDailyMinutes': {IG: 80, TT: 60, YT: 40}, 'daysMeasured': 7},
-                 'agreement': {'saved': {'deal': {'day': day, 'stretch': stretch, 'from': None, 'till': 7, 'times': None, 'lock': False, 'own': {}}, 'started': first, 'changedAt': now - 9 * one}, 'apps': {p: first for p in (IG, TT, YT)}}}.items(): put(k, v)
+                 'agreement': {'saved': {'deal': {'day': day, 'stretch': stretch, 'from': None, 'till': 7, 'times': None, 'lock': False, 'own': {}}, 'started': first, 'changedAt': now - 9 * one}, 'apps': {p: first for p in (IG, TT, YT)}}} | (more or {})).items(): put(k, v)
     for p, n in ((IG, 'Instagram'), (TT, 'TikTok'), (YT, 'YouTube')): c.execute('INSERT OR REPLACE INTO apps (package,label,category,selected) VALUES (?,?,?,1)', (p, n, 'scroll'))
     c.commit(); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close(); own = sh(f'stat -c %u:%g {DB}/turtle.db').strip()
     sh(f'rm -f {DB}/turtle.db-wal {DB}/turtle.db-shm'); adb('push', f'{W}/db/in.db', f'{DB}/turtle.db'); sh(f'chown {own} {DB}/turtle.db; chmod 660 {DB}/turtle.db; restorecon {DB}/turtle.db'); time.sleep(5)
@@ -188,6 +189,23 @@ def asleep():
     for host, name, words_on_it in (('www.reddit.com', 'rabbit hole', 'zit erop'), ('www.instagram.com', 'back door', 'achterdeur')):
         home(); time.sleep(6); sh(f'kill -9 $(pidof {P})'); time.sleep(4); log('closed; service back after', bound(150)); time.sleep(12)
         visit('www.nu.nl'); time.sleep(12); visit(host); log(f'{name.upper()} while closed: he comes after', comes(P, 240)); log('and says so', 'GOOD' if seen(words_on_it) else 'WRONG'); photo('asleep-' + name.split()[0])
+
+def keys():
+    """Waits until Android's keyboard is up."""
+    t = time.time()
+    while time.time() < t + 90:
+        if 'mInputShown=true' in sh('dumpsys input_method | grep mInputShown', 40): log('the keyboard is up after', round(time.time() - t, 1)); time.sleep(8); return True
+        time.sleep(2)
+    log('NO keyboard'); return False
+def typing():
+    """What someone types stays above the keyboard: their own idea in a sheet, and an address on the beach. And the button next to it works the first time."""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); tab('Afspraak'); tap('^Dan (ga|doe) ik'); seen('^Iets van jezelf', 60); photo('type-sheet')
+    tap('^Iets van jezelf'); keys(); sh('input text Gitaar'); time.sleep(8); photo('type-sheet-keys'); tap('^Toevoegen'); time.sleep(8); photo('type-sheet-added'); log(words(screen())[:400])
+    sh('input keyevent KEYCODE_BACK'); time.sleep(8); photo('type-sheet-after'); log(words(screen())[:300]); tap('^Afgesproken'); time.sleep(8); log(words(screen())[:300])
+    down(); tap('^Websites'); time.sleep(12); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); photo('type-beach')
+def friend():
+    """The key of a friend, on the screen that comes with a deep hole: the six boxes and what stands under them can be seen with the keyboard up."""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://pause/site-key?demo=1' {P}"); seen('Echt nodig', 200); keys(); photo('type-key'); log(words(screen())[:500]); down(); photo('type-key-down')
 
 def task():
     """The number of our task, and whether Android hides it: a hidden one is thrown away with the next app that opens."""
