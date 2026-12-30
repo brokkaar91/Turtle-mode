@@ -97,7 +97,8 @@ adressen en schakelaars. Nu is het een stukje strand, onder **Afspraak**.
   minuten. YouTube Music en YouTube Studio blijven open.
 - **Twee diepe holen:** gokken en 18+, in één tik. Daar kan een slot op, voor 7, 30 of 90 dagen of voor altijd. Er weer af gaat alleen met de sleutel van een vriend, of na
   24 uur wachten. En er staat altijd bij met wie je kunt praten.
-- Op het schild van een konijnenhol staan twee uitwegen: **Nieuw tabblad** (je browser gaat verder zonder die site) en na het ademen **Toch openen**, tien minuten lang.
+- Op het schild van een konijnenhol staan twee uitwegen: **Nieuw tabblad** (je browser gaat verder zonder die site) en na het ademen **Toch openen**, tien minuten lang. Het
+  ademen duurt 8 tellen, en elke keer dat je hem die dag toch opent een rondje langer, tot 24 (`src/lib/firmness.ts`).
 - **Hoe hij het weet:** hij leest alleen het adres in de adresbalk, en alleen zolang er iets dicht is. Nooit de pagina. Het werkt in Chrome, Samsung Internet, Firefox,
   Brave en Edge. Zonder "Zie welke app opent" kan het niet, en dat zegt het scherm er dan bij.
 - Heeft Android de app gesloten, dan let het deel in Kotlin zelf op de adressen (`ForegroundBus.kt`) en roept het de app erbij.
@@ -173,15 +174,21 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 ## Nagekeken
 
-- **603 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen: het schild komt op tijd en de tijd klopt.
+- **619 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen, en met schermen die Android zomaar
+  weggooit: het schild komt op tijd en de tijd klopt.
 - **33 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **79 schermen op drie telefoonmaten** met de
   Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt.
 - **Nagemaakt Android 14:** start, schild, balkje naast de klok, het schild dat na 3 minuten vanzelf komt, weglopen met +5, de race, en de
   widget op het beginscherm. Gevonden en opgelost: 's nachts stonden de klok en de Android-knoppen donker op donker, met een witte waas onderaan;
   vette letters vielen terug op de letter van Android; en stoppen bij het tweede schild leverde geen schelpen op.
+- **De konijnenholen en de achterdeur in een echte Chrome** (2026-12-30), op hetzelfde nagemaakte Android: het schild komt over reddit.com, tiktok.com en een goksite, de
+  minuten op tiktok.com tellen mee met TikTok, en op nu.nl staan ze stil.
+- Daar gevonden en opgelost: **Nitro kwam wel, maar met Vandaag erop in plaats van het schild.** Had Android de app gesloten, dan gooide het ons scherm weg zodra er weer een
+  app openging, en het schild ging mee. Het bewaken hangt nu niet meer aan het scherm (`src/services/foregroundWatcher.ts`), en ons venster staat na een schild gewoon tussen je
+  recente apps. Veeg je Protecturtle daar weg, dan gaat het bewaken door, ook midden in een bezoek en ook zonder "Zie welke app opent".
 - Gevonden: één ontbrekend getal in een oude dag maakte overal "NaN" van. `wholeLog` in `src/lib/deal.ts` vult dat nu aan, en de wandelingen
   keuren elk scherm met een kapot getal af.
-- **Nog niet:** een echte telefoon, en Android 15 of 16.
+- **Nog niet:** een echte telefoon, Android 15 of 16, en de konijnenholen in Samsung Internet en Firefox.
 
 ## Waar het staat
 

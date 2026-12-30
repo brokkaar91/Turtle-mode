@@ -45,18 +45,23 @@ Bijgewerkt op 2026-12-30. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 - **Racen tegen echte mensen, met een ranglijst** (Geoff vroeg het op 2026-12-30). Het kan, en het past: jongeren willen het samen doen. Wat er dan verandert, wat het kost en
   het voorstel staan in `TURTLE.md`, onder Later. Nog niets gebouwd: er gaat dan voor het eerst iets van de telefoon af, dus eerst een ja.
+- **Vanaf welke leeftijd, en ouders die hem voor hun kind kopen** (Geoff vroeg het op 2026-12-30). Nu is de app vanaf 16. Wat er bij een lagere leeftijd verandert en hoe
+  ouders kunnen kopen, staat met een advies in het Prijsplan, dat alleen Geoff kan openen. In de app is er niets voor veranderd.
 - **De prijzen opnieuw bekijken:** na de antwoorden van de tien jongeren (stap 4), na de eerste duizend downloads, en eind 2027. iDEAL gaat dan over in Wero, en
   daarmee moeten ook abonnementen kunnen. Nu werkt iDEAL in Google Play alleen als je één keer betaalt.
 - **Een iPhone-versie.** Veel jongeren hebben een iPhone. Pas als dit aanslaat op Android.
 
 ## Nagekeken
 
-- 603 tests, 33 wandelingen door de app met 218 controles, en 79 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30). Ook 600 willekeurige dagen op een
-  nagemaakte telefoon, met ruim elfduizend schilden op de website van een app.
+- 619 tests, 33 wandelingen door de app met 218 controles, en 79 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30). Ook 600 willekeurige dagen op een
+  nagemaakte telefoon, met schilden op de website van een app en met schermen die Android zomaar weggooit.
 - Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
   seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
-- Daar gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.
-- **Nog niet:** een echte telefoon, Android 15 of 16, en een echte aankoop.
+- Op datzelfde Android met een echte Chrome (2026-12-30): een konijnenhol, de achterdeur en een goksite. Het schild komt, de minuten op tiktok.com tellen mee met TikTok, en op
+  een andere site staan ze stil. Nitro komt ook als Android de app had gesloten, en als je hem van je scherm veegt. Voor apps ook zonder "Zie welke app opent".
+- Daar gevonden en gerepareerd: na zo'n afsluiting kwam Nitro wel, maar met Vandaag erop in plaats van het schild. In `TURTLE.md` onder Nagekeken staat hoe dat kwam.
+- Eerder gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.
+- **Nog niet:** een echte telefoon, Android 15 of 16, een echte aankoop, en de konijnenholen in Samsung Internet en Firefox.
 
 ## Handig om te weten
 
