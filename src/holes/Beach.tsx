@@ -22,10 +22,13 @@ export function Beach({ columns, most, title, note, below, children }: {
   const size = Math.min(most, Math.floor(room / columns));
   return (
     <View style={[styles.beach, { backgroundColor: c.sand, borderColor: c.wetSand }]}>
-      <Svg width="100%" height={34} viewBox="0 0 320 34" preserveAspectRatio="none" style={styles.sea}>
-        <Path d="M0 0H320V20C280 32 240 14 200 24C160 34 120 16 80 24C50 30 24 22 0 28Z" fill={c.foam} />
-        <Path d="M0 0H320V11C280 22 240 6 200 15C160 24 120 8 80 15C50 20 24 13 0 18Z" fill={c.sea} />
-      </Svg>
+      {/* In a box of its own: on a phone "100%" of something that floats is without the padding around it (seen on Android, 2026-12-30). */}
+      <View style={styles.sea}>
+        <Svg width="100%" height={34} viewBox="0 0 320 34" preserveAspectRatio="none">
+          <Path d="M0 0H320V20C280 32 240 14 200 24C160 34 120 16 80 24C50 30 24 22 0 28Z" fill={c.foam} />
+          <Path d="M0 0H320V11C280 22 240 6 200 15C160 24 120 8 80 15C50 20 24 13 0 18Z" fill={c.sea} />
+        </Svg>
+      </View>
       <Svg width={60} height={16} viewBox="0 0 60 16" style={styles.pebbles}><Ellipse cx={14} cy={10} rx={11} ry={4} fill={c.wetSand} /><Ellipse cx={44} cy={6} rx={7} ry={3} fill={c.wetSand} /></Svg>
       {title ? <Text style={[t.heading, styles.title, { color: c.textPrimary }]}>{title}</Text> : null}
       <View style={styles.holes}>{children(size)}</View>
