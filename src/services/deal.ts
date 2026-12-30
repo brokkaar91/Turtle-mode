@@ -169,8 +169,9 @@ export async function settleVisit(now = new Date()): Promise<void> {
     const from = since - 6 * 60 * 60_000;
     const { events, ignored } = await TurtleNative.getUsageEvents(new Date(from), now);
     const seen = foregroundIntervals(events, from, until, ignored).filter((i) => i.pkg === (via ?? pkg) && i.end > since);
-    // The times they came back to the browser since say nothing: no longer than until they left it.
-    if (via && events.length > 0) return await s.leave(pkg, Math.max(since, seen[0]?.end ?? since));
+    // The times they came back to the browser since say nothing: no longer than until they left it. That goes for the
+    // first one too, when it was not there right after the shield: they were away at once, and Android left no trace of it.
+    if (via && events.length > 0) return await s.leave(pkg, seen[0] && seen[0].start < since + 10_000 ? seen[0].end : since);
     // Together with the times they came back since.
     if (events.length > 0) return await s.leave(pkg, Math.max(since, ...seen.map((i) => i.end)), seen.reduce((ms, i) => ms + i.end - Math.max(i.start, since), 0));
   } catch {

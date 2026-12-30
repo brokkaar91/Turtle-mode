@@ -2054,6 +2054,34 @@ describe('the back door', () => {
     expect(kept(TT).spent).toBe(5 * MIN);
   });
 
+  it('counts until the phone was locked, when Protecturtle was closed: which site they came back to, nothing knows', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(4);
+    user.androidClosesTurtle();
+    await user.waits(1);
+    await user.locks();
+    await user.waits(0.5);
+    await user.unlocks();
+    await user.waits(6);
+    expect(onScreen()).toMatchObject({ params: { package: TT, over: '0', site: 'tiktok.com' } });
+    expect(kept(TT).spent).toBe(5 * MIN);
+  });
+
+  it('counts nothing when all of that was right after the shield', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    user.androidClosesTurtle();
+    await user.locks();
+    await user.waits(0.5);
+    await user.unlocks();
+    await user.waits(11);
+    expect(onScreen()).toMatchObject({ params: { package: TT, over: '0', site: 'tiktok.com' } });
+    expect(kept(TT).spent).toBe(0);
+  });
+
   it('stays closed while Protecturtle is not running, and the minutes go on', async () => {
     await start(clock(14));
     await user.opens(CHROME, 'www.tiktok.com');
@@ -2172,7 +2200,7 @@ describe('whole days, at random', () => {
     let before: string | null = null;
     /** Whether Protecturtle was running then, or else the app whose visit it had written down when it was closed. */
     let knew: boolean | string = true;
-    /** Closed, and nobody can tell what they did since: another address after the website of an app, or a new day that began. */
+    /** Closed, and nobody can tell what they did since: another address or a locked phone after the website of an app, or a new day that began. */
     let lost = false;
     let openTooLong = 0;
     /** In an app while Protecturtle was closed, after what Android was told is over. */
@@ -2207,9 +2235,10 @@ describe('whole days, at random', () => {
       const wasIn = inApp ? under : about !== null && about === before ? about : null;
       before = inApp ? under : null;
       // Closed while they were in it: Android's log says how long that went on. From the app to its website while it
-      // is closed, nothing knows, and then rather too little is counted than too much.
+      // is closed, or back to the browser after the phone was locked, nothing knows, and then rather too little is counted
+      // than too much.
       const visit = mockDb.settings.dealVisit as { pkg: string; via?: string } | null;
-      lost = !running && (lost || atSix || (visit?.via !== undefined && (under !== visit.pkg || mockPhone.under !== visit.via)));
+      lost = !running && (lost || atSix || (visit?.via !== undefined && (!screenOn || under !== visit.pkg || mockPhone.under !== visit.via)));
       const known = knew === true || (!lost && knew === mockPhone.under);
       knew = running || (visit?.via ?? visit?.pkg ?? false);
       if (wasIn && known && at > (free[wasIn] ?? 0)) {
@@ -2363,6 +2392,7 @@ describe('whole days, at random', () => {
         } else if (r < 0.88) {
           say('locks the phone');
           await user.locks();
+          await look();
           await user.waits(roll() * (chance(0.3) ? 180 : chance(0.3) ? 0.9 : 12), look);
           say('unlocks it');
           await user.unlocks();
