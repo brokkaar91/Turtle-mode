@@ -223,7 +223,9 @@ export default function Paywall() {
             </View>
             {minor ? <Text style={[t.bodyMedium, styles.center, { fontSize: 15, lineHeight: 20, color: c.textPrimary }]}>{tr('Under 18? Ask your parents first.')}</Text> : null}
             <PrimaryButton label={busy ? tr('One moment…') : payLabel(plan)} disabled={busy} onPress={() => void buy(plan)} />
-            <Text style={[t.caption, styles.center, { color: c.textSecondary }]}>{plan.kind === 'lifetime' ? tr('You pay through Google Play.') : tr('Renews automatically. Cancel anytime in Google Play.')}</Text>
+            <Text style={[t.caption, styles.center, { color: c.textSecondary }]}>
+              {PREMIUM_PREVIEW ? tr('Test version: nothing is ever charged.') : plan.kind === 'lifetime' ? tr('You pay through Google Play.') : tr('Renews automatically. Cancel anytime in Google Play.')}
+            </Text>
             {freeUntil !== null ? <TextButton label={tr('Not now')} onPress={close} style={styles.free} /> : <TextButton label={tr('Continue with the free version')} onPress={() => void stayFree()} style={styles.free} />}
           </>
         )}

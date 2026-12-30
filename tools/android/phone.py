@@ -2,6 +2,7 @@
 
     TURTLE_ARCHS=x86_64 bash scripts/build-local.sh --proef app-x86.apk     (this Android needs its own build)
     APK=app-x86.apk python3 -u tools/android/phone.py ready calm apps install welcome setup day away
+    NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -125,6 +126,31 @@ def away():
     tap('^Ga (lezen|wandelen|thee)'); time.sleep(.6); photo('away'); time.sleep(6); log('in front:', front()); counter('after walking away'); tab('Race')
 def tab(name):
     start(); time.sleep(8); tap(f'^{name}'); time.sleep(12); photo('tab-' + name.lower()); log(words(screen())[:400])
+def down(): sh('input swipe 360 1050 360 450 500'); time.sleep(5)
+def update():
+    """The next test app over this one, as on a real phone: he has to be back on guard without being asked."""
+    log('update:', adb('install', '-r', os.environ['NEXT'], t=590)[-80:]); log('back on guard by itself after', bound(240))
+    start(); time.sleep(60); photo('update'); log(words(screen())[:300])
+def message():
+    """When Android will show our next dated message (the end of the free month)."""
+    out = sh('dumpsys alarm', 60); L = []
+    for m in re.finditer(r'Alarm\{[^\n]*' + re.escape(P) + r'\}(.*?)(?=Alarm\{|\Z)', out, re.S):
+        if 'NOTIFICATION_EVENT' in m.group(1): L += re.findall(r'origWhen=([\d-]+ [\d:]+)', m.group(1))
+    log('messages waiting:', sorted(set(L))); return L
+def month():
+    """The free month: Today says until when, and one message waits for two days before the end."""
+    tab('Vandaag'); down(); photo('month'); log(words(screen())[:500]); message()
+def guarded(pkg, want=True):
+    """Does he come when this app opens?"""
+    home(); time.sleep(6); openapp(pkg); t = comes(P, 60 if want else 40); log(pkg, 'shield after', t, 'GOOD' if (t is not None) == want else 'WRONG'); return t
+def over():
+    """The free month is over (the switch in the test app): the app that stays free keeps its shield, another one opens."""
+    tab('Meer'); tap('^Test: de gratis maand'); time.sleep(6); photo('over-switch'); tab('Vandaag'); down(); photo('over'); log(words(screen())[:500]); message()
+    guarded(TT, False); guarded(IG)
+def buy():
+    """Buying, which costs nothing in the test app: he guards them all again."""
+    tab('Vandaag'); down(); tap('^Bewaak al mijn apps'); time.sleep(12); photo('prices'); log(words(screen())[:500]); tap('^Betaal'); time.sleep(12); photo('bought'); log(words(screen())[:300])
+    guarded(TT)
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)

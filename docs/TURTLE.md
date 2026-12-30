@@ -133,7 +133,7 @@ Alles wordt geteld uit wat de telefoon toch al opschreef (`src/game/rules.ts`, m
 
 Vandaag · Afspraak · Race · Week · Meer. Vanaf Week: het weekrapport (te delen als plaatje), Vandaag in cijfers, al je tijd terug.
 De start: wie is hij, je laatste 7 dagen, hoeveel jaar dat is, zo speel je het, je apps, de afspraak, zijn schild vol maken (de twee
-toestemmingen), de widget, en hem een naam geven.
+toestemmingen), de widget, en hem een naam geven. Daarna sta je op Vandaag. Een prijsscherm hoort niet bij de start.
 
 ## Gratis en Premium
 
@@ -152,8 +152,8 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 ## Nagekeken
 
-- **550 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests: het schild komt op tijd en de tijd klopt.
-- **27 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", en **ruim 60 schermen op drie telefoonmaten** met de
+- **568 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests: het schild komt op tijd en de tijd klopt.
+- **31 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **72 schermen op drie telefoonmaten** met de
   Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt.
 - **Nagemaakt Android 14:** start, schild, balkje naast de klok, het schild dat na 3 minuten vanzelf komt, weglopen met +5, de race, en de
   widget op het beginscherm. Gevonden en opgelost: 's nachts stonden de klok en de Android-knoppen donker op donker, met een witte waas onderaan;

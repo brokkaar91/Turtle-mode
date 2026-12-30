@@ -73,9 +73,11 @@ De prijzen staan in de app: de eerste maand zijn al je apps gratis, daarna blijf
 maand. Of dat klopt, kunnen alleen de mensen zeggen voor wie de app is. Begin hiermee als je stap 3 zelf hebt gedaan.
 
 1. Vraag tien mensen van 16 tot 25 met een Android-telefoon. Liever geen familie: die is te aardig. Is iemand nog geen 18, vraag het dan ook aan de ouders.
-2. Stuur ze het bestand van de testapp, met de stappen van "Erop zetten" hierboven. Laat ze hem een week gebruiken.
-3. Stel daarna de vijf vragen onderaan het **Prijsplan Protecturtle**. De link staat in je gesprek met Claude.
-4. Schrijf op wat ze letterlijk zeggen, ook als het tegenvalt.
+2. Bericht om te sturen: "Hoi! Wil je een week mijn app testen? Er staat dan een schildpad voor je TikTok. Het is een testversie, dus je betaalt nooit iets, ook niet als er een
+   prijs staat. Na een week stel ik je vijf korte vragen. Zeg gerust dat je hem irritant vindt."
+3. Zeggen ze ja, stuur dan het bestand van de testapp met de stappen van "Erop zetten" hierboven. Help ze bij de twee schakelaars: daar haken mensen af.
+4. Stel daarna de vijf vragen onderaan het **Prijsplan Protecturtle**. De link staat in je gesprek met Claude.
+5. Schrijf op wat ze letterlijk zeggen, ook als het tegenvalt.
 
 **Laat weten:** wat ze antwoordden. Claude past de prijs of de app dan overal aan. Deze tien kunnen later ook meedoen met stap 11.
 
