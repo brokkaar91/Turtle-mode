@@ -53,11 +53,11 @@ Bijgewerkt op 2026-12-30. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Nagekeken
 
-- 619 tests, 33 wandelingen door de app met 218 controles, en 79 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30). Ook 600 willekeurige dagen op een
+- 621 tests, 33 wandelingen door de app met 218 controles, en 79 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30). Ook 1200 willekeurige dagen op een
   nagemaakte telefoon, met schilden op de website van een app en met schermen die Android zomaar weggooit.
 - Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
   seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
-- Op datzelfde Android met een echte Chrome (2026-12-30): een konijnenhol, de achterdeur en een goksite. Het schild komt, de minuten op tiktok.com tellen mee met TikTok, en op
+- Op datzelfde Android met een echte Chrome, zonder internet (2026-12-30): een konijnenhol, de achterdeur en een goksite. Het schild komt, de minuten op tiktok.com tellen mee met TikTok, en op
   een andere site staan ze stil. Nitro komt ook als Android de app had gesloten, en als je hem van je scherm veegt. Voor apps ook zonder "Zie welke app opent".
 - Daar gevonden en gerepareerd: na zo'n afsluiting kwam Nitro wel, maar met Vandaag erop in plaats van het schild. In `TURTLE.md` onder Nagekeken staat hoe dat kwam.
 - Eerder gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.
