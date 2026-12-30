@@ -45,7 +45,7 @@ De app heet **Protecturtle Test**. Hij begint met de gratis maand, net als de ec
 
 1. Staat de oude **Turtle Mode Test** er nog op? Houd het icoon ingedrukt en kies **Verwijderen**. Anders staan er twee schildpadden voor je apps. Had je
    `Protecturtle-Test-1` al, laat die dan staan: de nieuwe komt eroverheen, en je schelpen blijven.
-2. Open het bestand `Protecturtle-Test-2.apk` op je telefoon.
+2. Open het bestand `Protecturtle-Test-3.apk` op je telefoon.
 3. Vraagt Android of je apps van deze bron mag installeren? Sta het toe. Zegt Play Protect dat het de app niet kent, kies dan **Meer details** en **Toch installeren**.
 4. Open de app en loop de start door. Bij **Maak zijn schild vol** zet je twee schakelaars aan.
 5. Staat Protecturtle Test daar grijs? Open de **app-info** van Protecturtle Test, tik rechtsboven op **⋮**, kies **Beperkte instellingen toestaan** en probeer het
@@ -60,6 +60,9 @@ De app heet **Protecturtle Test**. Hij begint met de gratis maand, net als de ec
 - [ ] Zet de widget op je beginscherm.
 - [ ] Zet je telefoon uit en weer aan. Staat Nitro er daarna nog steeds voor?
 - [ ] Open na half elf 's avonds een app. Nitro slaapt al.
+- [ ] Ga naar **Afspraak** → **Websites** en tik op **Reddit**. Open Chrome en ga naar reddit.com. Nitro zit op het hol. Kies **Nieuw tabblad**: je browser gaat gewoon verder.
+- [ ] Zet op datzelfde scherm **De achterdeur** aan. Ga in Chrome naar tiktok.com. Je krijgt hetzelfde schild als bij de app, met dezelfde minuten.
+- [ ] Gebruik je Samsung Internet of Firefox? Probeer die twee stappen daar ook. Op een echte telefoon is dat nog nooit gedaan.
 - [ ] **Meer** → **Test: vijf weken later**. Bekijk dan Race en Week. Zet hem daarna weer uit.
 - [ ] **Meer** → **Test: de gratis maand is voorbij**. Op Vandaag staat nu welke app gratis blijft. Open de andere: daar staat Nitro niet meer voor.
 - [ ] Tik op Vandaag op **Bewaak al mijn apps**, kies **Eén keer betalen** en tik op de groene knop. Er wordt niets afgeschreven, en Nitro staat weer voor al je apps.

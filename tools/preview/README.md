@@ -17,7 +17,7 @@ Routes start with a slash; `/today@@Focus@@Nacht` taps those buttons after openi
 48 dp. Run a few of these next to each other in one command; four at a time is fine.
 
 Query: `lang=nl|en` · `premium=0|1` (paid once; `plan=monthly|canceled`: per month) · `month=3` (nothing bought, day three of the free month) · `free=1` (that month is over: one app) · `seen=1` (its card was read) · `onboarded=0` (first start) · `detect=0` (accessibility off) ·
-`usage=0` (no usage access) · `notif=0` (no notifications) · `grant=1` (a switch goes on when the app sends you to it) · `days=N` (days since install) · `apps=N` (chosen apps) · `game=0` (no game yet) · `news=1` (the morning) · `skin=coral` · `name=Sushi` · `look=dark|light` · `friend=Sam` (gambling and 18+ sites locked, Sam has the key) · `overlay=0|1` (show on top) · `empty=1` (no use at
+`usage=0` (no usage access) · `notif=0` (no notifications) · `grant=1` (a switch goes on when the app sends you to it) · `days=N` (days since install) · `apps=N` (chosen apps) · `game=0` (no game yet) · `news=1` (the morning) · `skin=coral` · `name=Sushi` · `look=dark|light` · `friend=Sam` (gambling and 18+ sites locked, Sam has the key) · `holes=reddit.com,vinted.com` (rabbit holes he sits on; `holes=0`: none) · `door=1` (the back door is closed) · `/pause/deal?demo=ask&site=tiktok.com` (the shield at the back door) · `overlay=0|1` (show on top) · `empty=1` (no use at
 all) · `locale=en-US` (AM/PM and $) · `at=2026-12-21T22:45` (fixed time, UTC).
 
 Two scripts use the whole app at once. Run both after a change on a screen. Two of the walks press the test buttons, so walk through a build of the

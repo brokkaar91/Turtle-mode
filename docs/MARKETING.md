@@ -111,5 +111,6 @@ stopt hij.
 ## Eerlijk
 
 - Niemand weet vooraf of dit aanslaat. Een grappig figuur trekt kijkers, maar kijkers zijn nog geen gebruikers. Focus Friend zakte na een paar weken ook weer.
-- Racen tegen vrienden is de sterkste volgende stap, omdat jongeren het samen willen doen. Daarvoor is een kleine server nodig met een bijnaam en je schelpen.
+- Racen tegen vrienden is de sterkste volgende stap, omdat jongeren het samen willen doen. Daarvoor is een kleine server nodig met een bijnaam en je schelpen. Een ranglijst
+  met onbekenden komt daarna: zonder een paar honderd deelnemers is hij leeg. Het voorstel staat in `TURTLE.md`, onder Later.
 - Zonder iPhone-versie mis je een groot deel van deze groep.

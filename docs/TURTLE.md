@@ -173,8 +173,8 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 ## Nagekeken
 
-- **568 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests: het schild komt op tijd en de tijd klopt.
-- **31 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **72 schermen op drie telefoonmaten** met de
+- **603 tests** en honderden willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen: het schild komt op tijd en de tijd klopt.
+- **33 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **79 schermen op drie telefoonmaten** met de
   Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt.
 - **Nagemaakt Android 14:** start, schild, balkje naast de klok, het schild dat na 3 minuten vanzelf komt, weglopen met +5, de race, en de
   widget op het beginscherm. Gevonden en opgelost: 's nachts stonden de klok en de Android-knoppen donker op donker, met een witte waas onderaan;
@@ -204,7 +204,28 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 - **Eigen privacytekst en voorwaarden** (`src/data/legal.json`), in de app en op de website dezelfde.
 - Vóór de echte versie gaan de testknoppen eruit (`src/simple/`, `src/deal/TestCard.tsx`).
 
-## Later
+## Later: racen tegen echte mensen
 
-- **Racen tegen echte vrienden**, met een code. Daarvoor gaat er voor het eerst iets van de telefoon af: een bijnaam en je schelpen van deze week,
-  nooit je apps of je schermtijd. Dat vraagt een server en een regel in de privacytekst, dus eerst een ja van Geoff.
+Geoff, 2026-12-30: "Ook wil ik kijken of in de toekomst een race tegen andere mensen mogelijk is met een leader board." Het kan. Er is nog niets van gebouwd: voor het
+eerst gaat er dan iets van de telefoon af, dus eerst een ja.
+
+**Voorstel, in deze volgorde**
+
+1. **Een race met vrienden, via een link.** Twee tot tien mensen, elke maandag opnieuw. Iedereen loopt met zijn eigen schild over hetzelfde strand. Dit werkt al met één
+   vriend, en iedereen die meedoet stuurt de app door.
+2. **Een ranglijst met onbekenden**, pas als er een paar honderd mensen meedoen, want daarvoor is hij leeg. Groepjes van ongeveer 30 die even snel zijn als jij, elke week
+   nieuwe. Geen lijst van de hele wereld: daar staat bijna iedereen onderaan, en valsspelers bovenaan.
+
+**Wat er van de telefoon af gaat, alleen bij wie meedoet:** een bijnaam uit onze eigen lijst, zijn schild, zijn schelpen van deze week, en een willekeurig nummer waaraan de
+server hem herkent. Nooit apps, minuten, de afspraak, een leeftijd of een mailadres. Wie stopt, is meteen van de server af.
+
+**Hoe het bij dit spel blijft passen**
+
+- Het staat uit tot je zelf meedoet. De race tegen Hugo blijft voor wie dat niet wil.
+- Geen account, chat, foto's of zelfgetypte namen: dan valt er niets te bewaken. Hoe een vriend echt heet, typ je op je eigen telefoon, en daar blijft het.
+- Nooit een bericht dat iemand je inhaalt. Het spel roept je niet terug.
+- Valsspelen heeft een plafond: op één dag zijn hooguit 215 schelpen te winnen (`SHELLS` in `src/game/rules.ts`), en meer neemt de server niet aan.
+- Nog uit te zoeken: wie een ruime afspraak maakt, wint makkelijker schelpen. Onder vrienden lost dat zichzelf op, onder onbekenden niet.
+
+**Wat het vraagt:** een kleine server bij Cloudflare, waar de website ook komt (gratis om te beginnen), en nieuwe teksten: de privacytekst, de antwoorden voor Google, en
+elke plek waar nu staat dat alles op je telefoon blijft.

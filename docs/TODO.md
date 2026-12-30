@@ -9,8 +9,11 @@ Bijgewerkt op 2026-12-30. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **De app**, in het Nederlands en Engels: afspraak, schild, spel, race, week, widgets, start, Premium, privacy en voorwaarden.
 - **Los van ScreenLimit:** eigen naam (Protecturtle, `app.protecturtle`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
 - **Voor jongeren:** vanaf 16, Nitro, "Traag wint.", 18+ in plaats van het grovere woord, je race delen als plaatje.
-- **Testapp 2** (`Protecturtle-Test-2.apk`, 2026-12-30), met de gratis maand en de prijzen erin. Kopen kost er niets. Hij gaat zo over Protecturtle Test 1 heen; de oude
-  "Turtle Mode Test" moet er eerst af.
+- **Testapp 3** (`Protecturtle-Test-3.apk`, 2026-12-30), met de gratis maand, de prijzen, de konijnenholen en de achterdeur erin. Kopen kost er niets. Hij gaat zo over
+  Protecturtle Test 1 heen; de oude "Turtle Mode Test" moet er eerst af.
+- **Konijnenholen en de achterdeur** (2026-12-30, Geoff: "Die websites blokkeren moet anders het moet voor jongeren zijn.. kom met iets wat met deze nieuwe app klopt.").
+  Geen lijst met websites meer, maar een strand met de holen van Hugo: tik erop en Nitro gaat erop zitten. Met de achterdeur dicht telt tiktok.com mee met TikTok. Alles
+  is omgezet: app, privacytekst, website, winkeltekst, de antwoorden voor Google en twee nieuwe series filmpjes in het marketingplan.
 - **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).
 - **Marketingplan** (`docs/MARKETING.md`) en de tekeningen ervoor (`marketing/kit.js`, met een niet-onder-de-indruk-Nitro).
 - **Website** (`site/`, 2026-12-29): Nederlands en Engels, met een schild dat je kunt uitproberen, privacy, voorwaarden en `/key` voor de sleutel van een
@@ -34,17 +37,22 @@ Bijgewerkt op 2026-12-30. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - [ ] **Ook vóór de echte versie:** rechten die pakketten meebrengen en die wij niet gebruiken eruit halen (`blockedPermissions` in `app.config.ts`), zoals "install
   referrer". We meten niemand, dus dat moet ook aan de lijst met rechten te zien zijn.
 
+- [ ] **Andere browsers.** De konijnenholen en de achterdeur werken in Chrome, Samsung Internet, Firefox, Brave en Edge. Opera GX en DuckDuckGo nog niet; vooral Opera GX is
+  onder gamers bekend. Eerst op een echte telefoon kijken hoe hun adresbalk heet.
+- [ ] **Een tekstvak in een venster van onderen** (`src/deal/InsteadPicker.tsx`): kijken of het toetsenbord er niet voor valt.
+
 ## Keuzes voor Geoff
 
-- **Racen tegen vrienden.** De sterkste volgende stap, want jongeren willen het samen doen. Daarvoor gaat er voor het eerst iets van de telefoon af (een bijnaam en je schelpen,
-  nooit je apps), dus eerst een ja.
+- **Racen tegen echte mensen, met een ranglijst** (Geoff vroeg het op 2026-12-30). Het kan, en het past: jongeren willen het samen doen. Wat er dan verandert, wat het kost en
+  het voorstel staan in `TURTLE.md`, onder Later. Nog niets gebouwd: er gaat dan voor het eerst iets van de telefoon af, dus eerst een ja.
 - **De prijzen opnieuw bekijken:** na de antwoorden van de tien jongeren (stap 4), na de eerste duizend downloads, en eind 2027. iDEAL gaat dan over in Wero, en
   daarmee moeten ook abonnementen kunnen. Nu werkt iDEAL in Google Play alleen als je één keer betaalt.
 - **Een iPhone-versie.** Veel jongeren hebben een iPhone. Pas als dit aanslaat op Android.
 
 ## Nagekeken
 
-- 568 tests, 31 wandelingen door de app met 189 controles, en 72 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30).
+- 603 tests, 33 wandelingen door de app met 218 controles, en 79 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30). Ook 600 willekeurige dagen op een
+  nagemaakte telefoon, met ruim elfduizend schilden op de website van een app.
 - Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
   seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
 - Daar gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.

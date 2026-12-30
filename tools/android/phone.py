@@ -3,6 +3,7 @@
     TURTLE_ARCHS=x86_64 bash scripts/build-local.sh --proef app-x86.apk     (this Android needs its own build)
     APK=app-x86.apk python3 -u tools/android/phone.py ready calm apps install welcome setup day away
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
+    python3 -u tools/android/phone.py chrome sites asleep                                         (rabbit holes and the back door, in a real Chrome)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -11,7 +12,7 @@ import html, json, os, re, sqlite3, subprocess, sys, time
 
 A = os.environ.get('TURTLE_ANDROID', os.path.expanduser('~/.cache/turtle-android')); W = A + '/phone'
 P = os.environ.get('PACKAGE', 'app.protecturtle.test'); SERVICE = f'{P}/app.protecturtle.nativemodule.TurtleAccessibilityService'
-IG, TT, YT = 'com.instagram.android', 'com.zhiliaoapp.musically', 'com.google.android.youtube'
+IG, TT, YT = 'com.instagram.android', 'com.zhiliaoapp.musically', 'com.google.android.youtube'; CHROME = 'com.android.chrome'
 ADB = [A + '/sdk/platform-tools/adb', '-s', 'emulator-' + os.environ.get('PORT', '5580')]; DB = f'/data/data/{P}/files/SQLite'; T0 = time.time()
 
 def log(*a): print('%4.0f s' % (time.time() - T0), *a, flush=True)
@@ -59,6 +60,9 @@ def tap(what, s=150):
 def start(): sh(f'am start -n {P}/{P}.MainActivity')
 def openapp(pkg): sh(f'am start -n {pkg}/standin.Main >/dev/null 2>&1')
 def home(): sh('input keyevent KEYCODE_HOME')
+def visit(host):
+    """Goes there in Chrome. There is no internet on this phone, but the address is all we read."""
+    sh(f'am start -a android.intent.action.VIEW -d https://{host}/ -p {CHROME} >/dev/null 2>&1')
 
 # ---- the steps
 
@@ -110,10 +114,10 @@ def setup(day=60, stretch=3, instead=('read', 'walk', 'tea')):
     start(); e = time.time() + 240
     while time.time() < e and IG not in sh(f'cat /data/data/{P}/shared_prefs/turtle_native.xml 2>/dev/null', 20): time.sleep(4)
     time.sleep(12); photo('today'); log(words(screen())[:500])
-def counter(what=''):
+def counter(what='', pkg=IG):
     c = pull('out.db'); get = lambda k: json.loads((c.execute('SELECT value FROM settings WHERE key=?', (k,)).fetchone() or ['null'])[0])
-    r = (list((get('dealLog') or {}).values()) or [{}])[-1].get(IG, {}); visit = get('dealVisit'); n = c.execute('SELECT outcome,count(*) FROM pauses GROUP BY outcome').fetchall(); c.close()
-    log(f'COUNTER {what}: {r.get("spent", 0) / 1000:.1f} s in Instagram, {r.get("run", 0) / 1000:.1f} s in a row, opened {r.get("opens", 0)}x; visit {"on" if visit else "over"}; choices {n}'); return r.get('spent', 0)
+    r = (list((get('dealLog') or {}).values()) or [{}])[-1].get(pkg, {}); visit = get('dealVisit'); n = c.execute('SELECT outcome,count(*) FROM pauses GROUP BY outcome').fetchall(); c.close()
+    log(f'COUNTER {what}: {r.get("spent", 0) / 1000:.1f} s in {pkg.split(".")[1]}, {r.get("run", 0) / 1000:.1f} s in a row, opened {r.get("opens", 0)}x; visit {"on" if visit else "over"}; choices {n}'); return r.get('spent', 0)
 def day():
     """One visit: the breath, the pill next to the clock, the home screen, and the shield by itself when the stretch is over."""
     home(); time.sleep(5); openapp(IG); log('shield after', comes(P)); time.sleep(12); photo('shield'); log(words(screen())[:300])
@@ -152,6 +156,24 @@ def buy():
     """Buying, which costs nothing in the test app: he guards them all again."""
     tab('Vandaag'); top(); down(); tap('^Bewaak al mijn apps'); time.sleep(12); photo('prices'); log(words(screen())[:500]); tap('^Betaal'); time.sleep(12); photo('bought'); log(words(screen())[:300])
     guarded(TT)
+def chrome():
+    """A real browser, without its questions for a new phone."""
+    sh(f'pm enable {CHROME}; am set-debug-app --persistent {CHROME}; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line', 120)
+    visit('www.nu.nl'); log('Chrome after', comes(CHROME, 90)); time.sleep(25); photo('chrome'); log(words(screen())[:300])
+def sites():
+    """Closes a rabbit hole and the back door, and then goes there."""
+    tab('Afspraak'); down(); down(); tap('^Websites'); time.sleep(12); photo('holes'); log(words(screen())[:400])
+    tap('^Achterdeur dicht'); time.sleep(3); down(); tap('^Reddit dichtzetten'); time.sleep(6); photo('holes-closed'); log(words(screen())[:400])
+    home(); time.sleep(6); visit('www.nu.nl'); log('another site: no shield', 'GOOD' if comes(P, 25) is None else 'WRONG')
+    visit('www.reddit.com'); log('RABBIT HOLE: shield after', comes(P)); time.sleep(12); photo('hole'); log(words(screen())[:300])
+    tap('^Nieuw tabblad'); log('in the browser after', comes(CHROME, 60)); log('an empty tab: he stays away', 'GOOD' if comes(P, 30) is None else 'WRONG'); photo('new-tab'); log(words(screen())[:200])
+    visit('www.tiktok.com'); log('BACK DOOR: shield after', comes(P)); time.sleep(12); photo('door'); log(words(screen())[:300])
+    tap('^Open voor'); log('in the browser after', comes(CHROME, 60)); time.sleep(60); visit('www.nu.nl'); time.sleep(20); a = counter('after a minute on tiktok.com', TT); time.sleep(30); log('STANDS STILL on another site:', a == counter('half a minute later', TT))
+def asleep():
+    """Android closed Protecturtle: its service comes back, but nothing of the app runs. He has to come all the same."""
+    for host, name in (('www.reddit.com', 'rabbit hole'), ('www.instagram.com', 'back door')):
+        home(); time.sleep(6); sh(f'kill -9 $(pidof {P})'); time.sleep(4); log('closed; service back after', bound(150)); time.sleep(12)
+        visit('www.nu.nl'); time.sleep(12); visit(host); log(f'{name.upper()} while closed: shield after', comes(P, 240)); time.sleep(20); photo('asleep-' + name.split()[0]); log(words(screen())[:300])
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)
