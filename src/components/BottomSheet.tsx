@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tr } from '@/i18n';
 import { space, useTheme } from '@/theme';
 
+import KeyboardRoom, { useTyping } from './KeyboardRoom';
 import useCloseWhenLeft from './useCloseWhenLeft';
 
 /** How far the sheet still has to rise when the screen behind it goes dark. */
@@ -14,7 +15,8 @@ const RISE = 420;
 /**
  * A question over the screen it belongs to: comes up from below, and goes away
  * with Android's back or a tap beside it. `footer` always stays in view, so a
- * choice is never hidden under a long text.
+ * choice is never hidden under a long text. Only while someone types it gives
+ * its room to the words, and a tap beside the sheet puts the keyboard away.
  */
 export default function BottomSheet({
   visible,
@@ -33,6 +35,7 @@ export default function BottomSheet({
 }) {
   const { c, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
+  const typing = useTyping();
   const y = useSharedValue(0);
   useCloseWhenLeft(onLeave);
   useEffect(() => {
@@ -48,21 +51,26 @@ export default function BottomSheet({
   return (
     <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose}>
       <View style={styles.scrim} accessibilityViewIsModal>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('Close')} onPress={onClose} style={StyleSheet.absoluteFill} />
-        <Animated.View style={[styles.sheet, { backgroundColor: c.sheet, borderColor: c.glassBorder, paddingBottom: insets.bottom + space.lg }, rise]}>
-          <View style={[styles.grip, { backgroundColor: c.track }]} />
-          <ScrollView bounces={false} style={styles.scroll} contentContainerStyle={styles.content}>
-            {children}
-          </ScrollView>
-          {footer}
-        </Animated.View>
+        <KeyboardRoom>
+          <View style={styles.room}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Close')} onPress={typing ? Keyboard.dismiss : onClose} style={StyleSheet.absoluteFill} />
+            <Animated.View style={[styles.sheet, { backgroundColor: c.sheet, borderColor: c.glassBorder, paddingBottom: (typing ? 0 : insets.bottom) + space.lg }, rise]}>
+              <View style={[styles.grip, { backgroundColor: c.track }]} />
+              <ScrollView bounces={false} keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content}>
+                {children}
+              </ScrollView>
+              {typing ? null : footer}
+            </Animated.View>
+          </View>
+        </KeyboardRoom>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(8,24,42,0.55)' },
+  scrim: { flex: 1, backgroundColor: 'rgba(8,24,42,0.55)' },
+  room: { flex: 1, justifyContent: 'flex-end' },
   sheet: { maxHeight: '92%', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 2, borderBottomWidth: 0, paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
   grip: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: space.xs },
   scroll: { flexGrow: 0 },

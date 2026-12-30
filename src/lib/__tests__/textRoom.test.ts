@@ -62,3 +62,25 @@ it('never asks for a weight next to our own letters', () => {
   const own = files(SRC).filter((f) => !f.endsWith('SettingsPhone.tsx') && /fontWeight/.test(readFileSync(f, 'utf8')));
   expect(own.map((f) => f.slice(SRC.length + 1))).toEqual([]);
 });
+
+/**
+ * The app draws from edge to edge, so Android makes no room for its keyboard by itself: in the sheet
+ * where someone types what they do instead, their words stood behind it. And unless the page says so,
+ * the first tap on a button next to the field only puts the keyboard away.
+ */
+it('keeps what someone types above the keyboard, and the button next to it works at once', () => {
+  const all = files(SRC).map((path) => ({ name: path.slice(SRC.length + 1), code: readFileSync(path, 'utf8') }));
+  const makesRoom = (code: string) => /<(KeyboardRoom|SettingsScreen|OnboardingStep|BottomSheet)\b/.test(code);
+  const usedBy = (name: string) => {
+    const part = /(\w+)\.tsx$/.exec(name)![1]!;
+    return all.filter((f) => new RegExp(`<${part}\\b`).test(f.code));
+  };
+  const fields = all.filter((f) => /<TextInput\b/.test(f.code));
+  expect(fields.length).toBeGreaterThan(5);
+  // A part with a field in it: then the screens that show it make the room.
+  const behind = fields.filter((f) => !makesRoom(f.code)).flatMap((f) => (usedBy(f.name).length > 0 ? usedBy(f.name).filter((u) => !makesRoom(u.code)) : [f]));
+  expect(behind.map((f) => f.name)).toEqual([]);
+  const rooms = all.filter((f) => /<KeyboardRoom>/.test(f.code) && /<ScrollView\b/.test(f.code));
+  expect(rooms.map((f) => f.name)).toEqual(expect.arrayContaining(['components/BottomSheet.tsx', 'components/OnboardingStep.tsx', 'components/SettingsScreen.tsx']));
+  expect(rooms.filter((f) => !/keyboardShouldPersistTaps="handled"/.test(f.code)).map((f) => f.name)).toEqual([]);
+});

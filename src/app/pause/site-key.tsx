@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassButton, Icon, PrimaryButton, Reveal, ScreenBackground, TalkSheet, TextButton, guardDate } from '@/components';
+import { GlassButton, Icon, KeyboardRoom, PrimaryButton, Reveal, ScreenBackground, TalkSheet, TextButton, guardDate } from '@/components';
 import { useTurtleName } from '@/game/store';
 import { tr, trCount } from '@/i18n';
 import { formatClock } from '@/lib/format';
@@ -99,76 +99,78 @@ export default function SiteKeyScreen() {
 
   return (
     <ScreenBackground>
-      <ScrollView style={{ marginTop: insets.top }} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: space.lg, paddingBottom: insets.bottom + space.xl }]}>
-        <View style={styles.top}>
-          <TextButton label={tr('‹ Back')} onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
-          <Text accessibilityRole="header" style={[t.display, styles.title, { color: c.textPrimary }]}>{tr('Really need it?')}</Text>
-          <Text style={[t.body, { color: c.textSecondary }]}>
-            {friend ? tr('Then ask {name} for your key. You can still decide not to.', { name: friend }) : tr('Nobody has a key. You can still ask {turtle} to get up. That takes him 24 hours.', { turtle })}
-          </Text>
-        </View>
+      <KeyboardRoom>
+        <ScrollView style={{ marginTop: insets.top }} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: space.lg, paddingBottom: insets.bottom + space.xl }]}>
+          <View style={styles.top}>
+            <TextButton label={tr('‹ Back')} onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
+            <Text accessibilityRole="header" style={[t.display, styles.title, { color: c.textPrimary }]}>{tr('Really need it?')}</Text>
+            <Text style={[t.body, { color: c.textSecondary }]}>
+              {friend ? tr('Then ask {name} for your key. You can still decide not to.', { name: friend }) : tr('Nobody has a key. You can still ask {turtle} to get up. That takes him 24 hours.', { turtle })}
+            </Text>
+          </View>
 
-        {friend ? (
+          {friend ? (
+            <View style={styles.actions}>
+              <GlassButton label={tr('Message {name}', { name: friend })} onPress={askFriend} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('Type {name}’s key, {n} digits', { name: friend, n: KEY_LENGTH })}
+                disabled={waitUntil !== null}
+                onPress={() => input.current?.focus()}
+                style={styles.boxes}
+              >
+                {Array.from({ length: KEY_LENGTH }, (_, i) => (
+                  <View key={i} style={[styles.box, { borderColor: i < digits.length ? c.accent : c.glassBorder, backgroundColor: c.glass, opacity: waitUntil ? 0.4 : 1 }]}>
+                    {/* Each digit drops into its box. */}
+                    <Reveal key={`${i}-${digits[i] ?? ''}`} play={digits[i] !== undefined} duration={250} kind="pop">
+                      <Text style={[t.title, { color: c.textPrimary }]}>{digits[i] ?? ''}</Text>
+                    </Reveal>
+                  </View>
+                ))}
+              </Pressable>
+              <TextInput
+                ref={input}
+                value={digits}
+                onChangeText={type}
+                keyboardType="number-pad"
+                maxLength={KEY_LENGTH}
+                editable={waitUntil === null}
+                autoFocus={waitUntil === null}
+                caretHidden
+                style={styles.hiddenInput}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
+              {message || waitUntil ? (
+                <Text accessibilityLiveRegion="polite" style={[t.caption, { color: c.amber }]}>
+                  {message ?? tr('Too many tries. Try again at {time}.', { time: formatClock(new Date(waitUntil!)) })}
+                </Text>
+              ) : (
+                <Text style={[t.caption, { color: c.textMuted }]}>{tr('With the key, the lock ends.')}</Text>
+              )}
+            </View>
+          ) : null}
+
           <View style={styles.actions}>
-            <GlassButton label={tr('Message {name}', { name: friend })} onPress={askFriend} />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={tr('Type {name}’s key, {n} digits', { name: friend, n: KEY_LENGTH })}
-              disabled={waitUntil !== null}
-              onPress={() => input.current?.focus()}
-              style={styles.boxes}
+              onPress={() => setTalk(true)}
+              style={({ pressed }) => [styles.talk, { borderColor: c.glassBorder, backgroundColor: c.glass, opacity: pressed ? 0.85 : 1 }]}
             >
-              {Array.from({ length: KEY_LENGTH }, (_, i) => (
-                <View key={i} style={[styles.box, { borderColor: i < digits.length ? c.accent : c.glassBorder, backgroundColor: c.glass, opacity: waitUntil ? 0.4 : 1 }]}>
-                  {/* Each digit drops into its box. */}
-                  <Reveal key={`${i}-${digits[i] ?? ''}`} play={digits[i] !== undefined} duration={250} kind="pop">
-                    <Text style={[t.title, { color: c.textPrimary }]}>{digits[i] ?? ''}</Text>
-                  </Reveal>
-                </View>
-              ))}
+              <Icon name="msg" size={20} color={c.accent} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[t.bodyMedium, { color: c.textPrimary }]}>{tr('Talk to someone')}</Text>
+                <Text style={[t.caption, { color: c.textMuted }]}>{tr('Free and anonymous, by chat or phone')}</Text>
+              </View>
             </Pressable>
-            <TextInput
-              ref={input}
-              value={digits}
-              onChangeText={type}
-              keyboardType="number-pad"
-              maxLength={KEY_LENGTH}
-              editable={waitUntil === null}
-              autoFocus={waitUntil === null}
-              caretHidden
-              style={styles.hiddenInput}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
-            {message || waitUntil ? (
-              <Text accessibilityLiveRegion="polite" style={[t.caption, { color: c.amber }]}>
-                {message ?? tr('Too many tries. Try again at {time}.', { time: formatClock(new Date(waitUntil!)) })}
-              </Text>
+            {switchOffAt ? (
+              <Text style={[t.caption, { color: c.amber, textAlign: 'center' }]}>{tr('{turtle} is getting up. Done on {date}.', { turtle, date: guardDate(switchOffAt, true) })}</Text>
             ) : (
-              <Text style={[t.caption, { color: c.textMuted }]}>{tr('With the key, the lock ends.')}</Text>
+              <TextButton label={friend ? tr('Can’t reach {name}? Ask {turtle} to get up · 24 hours', { name: friend, turtle }) : tr('Ask him to get up · takes 24 hours')} onPress={switchOffLater} />
             )}
           </View>
-        ) : null}
-
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setTalk(true)}
-            style={({ pressed }) => [styles.talk, { borderColor: c.glassBorder, backgroundColor: c.glass, opacity: pressed ? 0.85 : 1 }]}
-          >
-            <Icon name="msg" size={20} color={c.accent} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[t.bodyMedium, { color: c.textPrimary }]}>{tr('Talk to someone')}</Text>
-              <Text style={[t.caption, { color: c.textMuted }]}>{tr('Free and anonymous, by chat or phone')}</Text>
-            </View>
-          </Pressable>
-          {switchOffAt ? (
-            <Text style={[t.caption, { color: c.amber, textAlign: 'center' }]}>{tr('{turtle} is getting up. Done on {date}.', { turtle, date: guardDate(switchOffAt, true) })}</Text>
-          ) : (
-            <TextButton label={friend ? tr('Can’t reach {name}? Ask {turtle} to get up · 24 hours', { name: friend, turtle }) : tr('Ask him to get up · takes 24 hours')} onPress={switchOffLater} />
-          )}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardRoom>
       <TalkSheet visible={talk} onClose={() => setTalk(false)} category={guard.gambling ? 'gambling' : 'adult'} />
     </ScreenBackground>
   );
