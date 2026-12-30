@@ -3,7 +3,8 @@
     TURTLE_ARCHS=x86_64 bash scripts/build-local.sh --proef app-x86.apk     (this Android needs its own build)
     APK=app-x86.apk python3 -u tools/android/phone.py ready calm apps install welcome setup day away
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
-    python3 -u tools/android/phone.py chrome sites asleep                                         (rabbit holes and the back door, in a real Chrome)
+    python3 -u tools/android/phone.py chrome sites deep asleep                                      (rabbit holes and the back door, in a real Chrome)
+    python3 -u tools/android/phone.py swiped backup                                                 (our screens are gone, and he comes all the same)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -56,6 +57,14 @@ def tap(what, s=150):
             b = sorted(f, key=lambda x: (not x[2], len(x[0])))[0][1]; w = bound(); time.sleep(2)
             sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}'); log('tapped', what, 'service back after', w); return True
         time.sleep(3)
+    log('NOT seen', what, '|', words(L)[:300]); return False
+def seen(what, s=400):
+    """Waits for this text on screen, and says how long it took: a cold start takes minutes here."""
+    t = time.time(); L = []
+    while time.time() < t + s:
+        L = screen()
+        if any(re.search(what, x[0], re.I) for x in L): log('seen', what, 'after', round(time.time() - t), 's:', words(L)[:300]); return True
+        time.sleep(4)
     log('NOT seen', what, '|', words(L)[:300]); return False
 def start(): sh(f'am start -n {P}/{P}.MainActivity')
 def openapp(pkg): sh(f'am start -n {pkg}/standin.Main >/dev/null 2>&1')
@@ -158,7 +167,7 @@ def buy():
     guarded(TT)
 def chrome():
     """A real browser, without its questions for a new phone."""
-    sh(f'pm enable {CHROME}; am set-debug-app --persistent {CHROME}; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line', 120)
+    sh(f'pm enable {CHROME}; pm grant {CHROME} android.permission.POST_NOTIFICATIONS; am set-debug-app --persistent {CHROME}; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line', 120)
     visit('www.nu.nl'); log('Chrome after', comes(CHROME, 90)); time.sleep(25); photo('chrome'); log(words(screen())[:300])
 def sites():
     """Closes a rabbit hole and the back door, and then goes there."""
@@ -169,11 +178,35 @@ def sites():
     tap('^Nieuw tabblad'); log('in the browser after', comes(CHROME, 60)); log('an empty tab: he stays away', 'GOOD' if comes(P, 30) is None else 'WRONG'); photo('new-tab'); log(words(screen())[:200])
     visit('www.tiktok.com'); log('BACK DOOR: shield after', comes(P)); time.sleep(12); photo('door'); log(words(screen())[:300])
     tap('^Open voor'); log('in the browser after', comes(CHROME, 60)); time.sleep(60); visit('www.nu.nl'); time.sleep(20); a = counter('after a minute on tiktok.com', TT); time.sleep(30); log('STANDS STILL on another site:', a == counter('half a minute later', TT))
+def deep():
+    """A deep hole (gambling): he stays put, nothing to open, and somebody to talk to. And a rabbit hole that was opened anyway stays open for a while."""
+    home(); time.sleep(8); tab('Afspraak'); down(); down(); tap('^Websites'); time.sleep(10); [down() for _ in range(4)]; tap('^Goksites dichtzetten'); time.sleep(6); photo('deep')
+    visit('www.unibet.nl'); log('DEEP HOLE: shield after', comes(P)); log('and somebody to talk to', 'GOOD' if seen('Praat met iemand', 120) else 'WRONG'); photo('deep-shield')
+    home(); time.sleep(8); visit('www.reddit.com'); comes(P); seen('zit erop', 120); time.sleep(9); tap('^Toch openen'); log('in the browser after', comes(CHROME, 60)); log('let in: he stays away', 'GOOD' if comes(P, 45) is None else 'WRONG')
 def asleep():
     """Android closed Protecturtle: its service comes back, but nothing of the app runs. He has to come all the same."""
-    for host, name in (('www.reddit.com', 'rabbit hole'), ('www.instagram.com', 'back door')):
+    for host, name, words_on_it in (('www.reddit.com', 'rabbit hole', 'zit erop'), ('www.instagram.com', 'back door', 'achterdeur')):
         home(); time.sleep(6); sh(f'kill -9 $(pidof {P})'); time.sleep(4); log('closed; service back after', bound(150)); time.sleep(12)
-        visit('www.nu.nl'); time.sleep(12); visit(host); log(f'{name.upper()} while closed: shield after', comes(P, 240)); time.sleep(20); photo('asleep-' + name.split()[0]); log(words(screen())[:300])
+        visit('www.nu.nl'); time.sleep(12); visit(host); log(f'{name.upper()} while closed: he comes after', comes(P, 240)); log('and says so', 'GOOD' if seen(words_on_it) else 'WRONG'); photo('asleep-' + name.split()[0])
+
+def task():
+    """The number of our task, and whether Android hides it: a hidden one is thrown away with the next app that opens."""
+    m = re.search(r'\* Recent #\d+: Task\{\w+ #(\d+)[^\n]*:' + re.escape(P) + r'\}(.*?)(?=\* Recent #|\Z)', sh('dumpsys activity recents', 40), re.S)
+    return (m.group(1), 'flg=0x' in m.group(2) and int(re.search(r'flg=0x(\w+)', m.group(2)).group(1), 16) & 0x800000 != 0) if m else (None, None)
+def swipe_away():
+    """Protecturtle swiped off the screen of recent apps. What runs behind it goes on."""
+    home(); time.sleep(5); pid, (n, hidden) = sh(f'pidof {P}').strip(), task(); sh(f'am stack remove {n}'); time.sleep(8)
+    log('swiped away, task', n, '(hidden)' if hidden else '(not hidden)', '| still running:', pid == sh(f'pidof {P}').strip(), '| screens gone:', task()[0] is None)
+def swiped():
+    """Our screens are gone, and the rest goes on: before an app is opened, and halfway a visit."""
+    start(); time.sleep(20); swipe_away(); openapp(IG); log('SHIELD on new screens after', comes(P)); seen('^Open voor', 120); photo('swiped')
+    tap('^Open voor'); log('in Instagram after', comes('instagram', 90)); t = time.time(); time.sleep(10); pid, n = sh(f'pidof {P}').strip(), task()[0]; sh(f'am stack remove {n}')
+    log('swiped away halfway; still running:', pid == sh(f'pidof {P}').strip()); log('shield by itself', comes(P, 400), 's later, after', round(time.time() - t), 's in it'); seen('^Nog', 120); photo('swiped-enough'); counter('after the stretch')
+def backup():
+    """Without the accessibility service: the backup looks which app is in front, also after Protecturtle was swiped away."""
+    home(); sh('settings put secure enabled_accessibility_services ""'); time.sleep(6); start(); time.sleep(25); log('service off; the backup runs:', 'ForegroundPollService' in sh(f'dumpsys activity services {P}', 40))
+    swipe_away(); log('the backup still runs:', 'ForegroundPollService' in sh(f'dumpsys activity services {P}', 40)); openapp(TT); log('BACKUP: shield after', comes(P)); seen('^Open voor', 120); photo('backup')
+    home(); sh(f'settings put secure enabled_accessibility_services {SERVICE}; settings put secure accessibility_enabled 1'); log('service on again after', bound(150))
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)
