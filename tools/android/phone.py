@@ -207,7 +207,7 @@ def link(to):
     sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://{to}' {P}")
 def beach():
     """An address of their own, typed on the beach."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); down(); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach')
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); down(); down(); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach')
 def friend():
     """The key of a friend, on the screen that comes with a deep hole: the six boxes and what stands under them can be seen with the keyboard up."""
     sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); keys(); photo('type-key'); log(words(screen())[:500]); down(); photo('type-key-down')
