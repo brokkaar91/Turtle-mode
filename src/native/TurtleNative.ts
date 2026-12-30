@@ -77,7 +77,6 @@ const KINDS: Record<number, UsageEventKind> = { 1: 'resume', 2: 'pause', 3: 'scr
 
 type NativeModuleShape = {
   start(): Promise<void>;
-  stop(): Promise<void>;
   getPermissionStatus(): Promise<PermissionStatus>;
   openAccessibilitySettings(): Promise<void>;
   openUsageAccessSettings(): Promise<void>;
@@ -148,9 +147,6 @@ export const TurtleNative = {
 
   async start(): Promise<void> {
     await native?.start();
-  },
-  async stop(): Promise<void> {
-    await native?.stop();
   },
   async getPermissionStatus(): Promise<PermissionStatus> {
     return (await native?.getPermissionStatus()) ?? NO_PERMISSIONS;

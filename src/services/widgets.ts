@@ -24,32 +24,33 @@ export async function syncWidgets(now = new Date()): Promise<void> {
   await redrawTimeLeftWidget();
 }
 
+let busy = false;
+let again = false;
+async function soon(): Promise<void> {
+  again = true;
+  if (busy) return;
+  busy = true;
+  while (again) {
+    again = false;
+    await syncWidgets().catch(() => undefined);
+  }
+  busy = false;
+}
+
+let watching = false;
 /**
- * From the start of the app: every change that shows on the widget is drawn at
- * once. One drawing at a time, without a timer: those stand still while
- * Protecturtle is in the background, which is when the widget is seen.
+ * From the start of the app, for as long as it runs: every change that shows on
+ * the widget is drawn at once. One drawing at a time, without a timer: those
+ * stand still while Protecturtle is in the background, which is when the widget is seen.
  */
-export function watchWidgets(): () => void {
-  let busy = false;
-  let again = false;
-  const soon = async () => {
-    again = true;
-    if (busy) return;
-    busy = true;
-    while (again) {
-      again = false;
-      await syncWidgets().catch(() => undefined);
-    }
-    busy = false;
-  };
+export function watchWidgets(): void {
   void soon();
-  const stops = [
-    // The numbers are read again when an app is left.
-    useUsage.subscribe((s, p) => void (s.today !== p.today && soon())),
-    useSettings.subscribe((s, p) => void (s.freeApp !== p.freeApp && soon())),
-    useDeal.subscribe((s, p) => void ((s.log !== p.log || s.saved !== p.saved || s.apps !== p.apps) && soon())),
-    useGame.subscribe((s, p) => void (s.game?.streak.now !== p.game?.streak.now && soon())),
-    useLook.subscribe(() => void soon()),
-  ];
-  return () => stops.forEach((stop) => stop());
+  if (watching) return;
+  watching = true;
+  // The numbers are read again when an app is left.
+  useUsage.subscribe((s, p) => void (s.today !== p.today && soon()));
+  useSettings.subscribe((s, p) => void (s.freeApp !== p.freeApp && soon()));
+  useDeal.subscribe((s, p) => void ((s.log !== p.log || s.saved !== p.saved || s.apps !== p.apps) && soon()));
+  useGame.subscribe((s, p) => void (s.game?.streak.now !== p.game?.streak.now && soon()));
+  useLook.subscribe(() => void soon());
 }

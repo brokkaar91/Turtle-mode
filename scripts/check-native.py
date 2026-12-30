@@ -80,6 +80,9 @@ def main() -> int:
                     window = '\n'.join(lines[max(0, i - 6): i + 1])
                     if f'VERSION_CODES.{level}' not in window:
                         problems.append(f'{name}:{i + 1}: {call} needs Android {level}; guard it with Build.VERSION_CODES.{level}')
+        # Android throws such a task away as soon as another app is opened: no screens, and the next shield is late.
+        if 'FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS' in stripped:
+            problems.append(f'{name}: starts a screen with FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS')
         body = '\n'.join(line for line in lines if not line.startswith('import '))
         for line in (l for l in lines if l.startswith('import ')):
             symbol = line.replace('import ', '').strip().split('.')[-1]

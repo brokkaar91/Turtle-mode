@@ -67,10 +67,7 @@ function withLauncherQueries(config) {
   });
 }
 
-/**
- * The main activity has to be reachable over another app and must not leave a
- * card in recents when it was opened as a pause.
- */
+/** The main activity has to be reachable over another app, and there is only one of it. */
 function withPauseActivityFlags(config) {
   return withAndroidManifest(config, (cfg) => {
     const application = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);

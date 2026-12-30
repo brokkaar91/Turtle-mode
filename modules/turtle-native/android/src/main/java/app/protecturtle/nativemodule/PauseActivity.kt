@@ -34,6 +34,10 @@ class PauseActivity : Activity() {
      * Bring the app's pause UI to the front. Returns false when the main
      * activity cannot be found, which means the app was killed and there is
      * nothing to show.
+     *
+     * Not hidden from the recent apps: Android throws away screens that were
+     * started that way as soon as another app is opened ("recent-task-trimmed"
+     * in its log, 2026-12-30), and then every shield waits for new ones.
      */
     fun show(context: Context, packageName: String, route: String): Boolean {
       val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -41,11 +45,7 @@ class PauseActivity : Activity() {
         Log.w(ForegroundBus.TAG, "No launch intent for our own package")
         return false
       }
-      launch.addFlags(
-        Intent.FLAG_ACTIVITY_NEW_TASK or
-          Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-          Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS,
-      )
+      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
       launch.putExtra(EXTRA_PACKAGE, packageName)
       launch.putExtra(EXTRA_ROUTE, route)
       isShowing = true

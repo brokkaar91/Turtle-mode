@@ -42,6 +42,8 @@ const mockState = {
   overlay: true,
   /** The back door is closed: the website of an app counts as that app. */
   door: false,
+  /** Nitro sits on the gambling sites. */
+  gambling: false,
 };
 
 /** The phone itself: what is in front, how long, and what Android would tell us. */
@@ -62,6 +64,8 @@ const mockPhone = {
   screens: [] as Screen[],
   /** The pause routes on screen now. */
   open: [] as string[],
+  /** Our screens are there. Android can throw them away and let the JavaScript go on. */
+  made: true,
   listener: null as null | ((e: object) => void),
   urlListener: null as null | ((e: object) => void),
   watched: new Set<string>(),
@@ -86,7 +90,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   AppState: {
     get currentState() {
-      return mockPhone.ours ? 'active' : 'background';
+      return mockPhone.ours && mockPhone.made ? 'active' : 'background';
     },
   },
 }));
@@ -94,11 +98,13 @@ jest.mock('react-native', () => ({
 jest.mock('expo-router', () => ({
   router: {
     push: (to: string | { pathname: string; params: Record<string, string> }) => {
+      if (!mockPhone.made) throw new Error('Attempted to navigate before mounting the Root Layout component');
       const route = typeof to === 'string' ? to : to.pathname;
       mockPhone.open.push(route);
       mockPhone.screens.push({ route: route.replace('/pause/', ''), params: typeof to === 'string' ? {} : to.params, at: Date.now() });
     },
     dismissTo: () => {
+      if (!mockPhone.made) throw new Error('Attempted to navigate before mounting the Root Layout component');
       mockPhone.open = [];
     },
   },
@@ -110,7 +116,6 @@ jest.mock('../../native/TurtleNative', () => ({
   TurtleNative: {
     available: true,
     start: async () => undefined,
-    stop: async () => undefined,
     onForeground: (l: (e: object) => void) => {
       mockPhone.listener = l;
       return { remove: () => (mockPhone.listener = null) };
@@ -278,7 +283,7 @@ jest.mock('../../widgets/timeLeftState', () => ({
 jest.mock('../../game/store', () => ({ useGame: { getState: () => ({ game: null }), subscribe: () => () => undefined } }));
 jest.mock('../../store/premium', () => ({ isPremium: () => mockState.premium }));
 jest.mock('../../store/siteGuard', () => ({
-  currentSiteGuard: async () => ({ gambling: false, adult: false, lock: null, offRequestedAt: null, key: null, pendingKey: null, misses: [] }),
+  currentSiteGuard: async () => ({ gambling: mockState.gambling, adult: false, lock: null, offRequestedAt: null, key: null, pendingKey: null, misses: [] }),
 }));
 jest.mock('../../store/settings', () => ({
   useSettings: {
@@ -302,6 +307,18 @@ async function settle(): Promise<void> {
   // Plenty of rounds: on a busy computer (GitHub, or several checks at once) twelve were
   // sometimes too few, and a pause that did come was missed.
   for (let i = 0; i < 40; i++) await new Promise<void>((r) => realImmediate(r));
+  // Protecturtle comes to the front and has no screens any more: Android makes new ones.
+  if (mockPhone.ours && !mockPhone.made) {
+    void makeScreens();
+    await settle();
+  }
+}
+/** The root of the screens is there, as src/app/_layout.tsx says so. */
+let screensGone = () => {};
+function makeScreens(): Promise<void> {
+  Object.assign(mockPhone, { made: true, open: [] });
+  screensGone = watcher.screensMounted();
+  return watcher.startForegroundWatcher();
 }
 
 type Watcher = typeof import('../../services/foregroundWatcher');
@@ -392,6 +409,15 @@ const user = {
       await androidAloneOnSite();
     }
     await settle();
+  },
+  /**
+   * Android throws away our screens and nothing else: the JavaScript goes on.
+   * What had just come up on them, nobody has seen.
+   */
+  androidDropsScreens() {
+    if (mockPhone.open.length > 0) mockPhone.screens.pop();
+    Object.assign(mockPhone, { made: false, open: [] });
+    screensGone();
   },
   /** To free memory, say. What is on disk stays, and so does what the native side was told. */
   androidClosesTurtle() {
@@ -506,7 +532,7 @@ async function turtleStarts(): Promise<void> {
   deals = jest.requireActual('../../store/deal');
   focus = jest.requireActual('../../services/focus');
   plans = jest.requireActual('../../services/plans');
-  await watcher.startForegroundWatcher();
+  await makeScreens();
   await settle();
 }
 
@@ -531,7 +557,7 @@ beforeEach(() => {
     settings: {},
     pauses: [],
   });
-  Object.assign(mockState, { premium: true, headsUp: true, turnClock: true, freeApp: null, accessibility: true, overlay: true, door: false });
+  Object.assign(mockState, { premium: true, headsUp: true, turnClock: true, freeApp: null, accessibility: true, overlay: true, door: false, gambling: false });
   Object.assign(mockPhone, {
     under: 'home.screen',
     tab: '',
@@ -543,6 +569,7 @@ beforeEach(() => {
     timer: null,
     screens: [],
     open: [],
+    made: true,
     listener: null,
     urlListener: null,
     watched: new Set(),
@@ -1112,6 +1139,167 @@ describe('when Android closes Protecturtle', () => {
     await turtleStarts();
     await user.waits(7.1);
     expect(onScreen()).toMatchObject({ route: 'deal', params: { package: IG } });
+  });
+});
+
+describe('when Android throws our screens away, and the rest goes on', () => {
+  const SITES: [string, () => void, string, string, object][] = [
+    ['an app', () => {}, IG, '', { route: 'deal', params: { package: IG } }],
+    ['the website of an app', () => (mockState.door = true), CHROME, 'www.tiktok.com', { route: 'deal', params: { package: TT, site: 'tiktok.com' } }],
+    ['a closed site', () => (mockDb.settings.blockedSites = ['reddit.com']), CHROME, 'www.reddit.com', { route: 'site' }],
+    ['a gambling site', () => (mockState.gambling = true), CHROME, 'www.unibet.nl', { route: 'site-blocked', params: { category: 'gambling' } }],
+  ];
+
+  it.each(SITES)('the shield of %s comes up on new ones', async (_what, set, pkg, tab, shield) => {
+    set();
+    await start(clock(14));
+    user.androidDropsScreens();
+    await user.opens(pkg, tab);
+    expect(onScreen()).toMatchObject(shield);
+    expect(count()).toBe(1);
+    await user.doesSomethingElse();
+    expect(onScreen()).toBeNull();
+    await user.waits(3);
+    await user.opens(pkg, tab);
+    expect(onScreen()).toMatchObject(shield);
+    expect(count()).toBe(2);
+  });
+
+  it.each(SITES)('the shield of %s was on the old ones already, and comes up on the new ones', async (_what, set, pkg, tab, shield) => {
+    set();
+    await start(clock(14));
+    await user.opens(pkg, tab);
+    user.androidDropsScreens();
+    expect(onScreen()).toBeNull();
+    await settle();
+    expect(onScreen()).toMatchObject(shield);
+    expect(mockPhone.open).toHaveLength(1);
+    expect(mockDb.pauses.length).toBeLessThan(2);
+  });
+
+  /** Android needs a moment for them, on a slow phone seconds. */
+  const whileTheyAreMade = async () => {
+    for (let i = 0; i < 40; i++) await new Promise<void>((r) => realImmediate(r));
+  };
+
+  it('the shield is refused by screens on their way out, and waits for the new ones', async () => {
+    await start(clock(14));
+    // Gone already, while the root has not said so yet: this is how it went on the phone.
+    mockPhone.made = false;
+    mockPhone.ours = false;
+    mockPhone.under = IG;
+    mockTell(IG);
+    await whileTheyAreMade();
+    expect(count()).toBe(0);
+    screensGone();
+    await settle();
+    expect(onScreen()).toMatchObject({ route: 'deal', params: { package: IG } });
+    await user.uses(IG);
+    expect(onScreen()).toBeNull();
+    expect((await state())?.kind).toBe('open');
+  });
+
+  it('the app says something while the new ones are being made, and that is not going back to it', async () => {
+    await start(clock(14));
+    user.androidDropsScreens();
+    mockPhone.under = IG;
+    mockTell(IG);
+    await whileTheyAreMade();
+    jest.setSystemTime(Date.now() + 6000);
+    mockTell(IG);
+    await settle();
+    expect(onScreen()?.route).toBe('deal');
+    expect(count()).toBe(1);
+    // Opened once.
+    expect(mockDb.pauses).toHaveLength(1);
+  });
+
+  it('so does the browser, with a closed site in it', async () => {
+    mockDb.settings.blockedSites = ['reddit.com'];
+    await start(clock(14));
+    user.androidDropsScreens();
+    Object.assign(mockPhone, { under: CHROME, tab: 'www.reddit.com' });
+    mockTell(CHROME);
+    mockAddress();
+    await whileTheyAreMade();
+    jest.setSystemTime(Date.now() + 6000);
+    mockTell(CHROME);
+    await settle();
+    expect(onScreen()?.route).toBe('site');
+    expect(mockDb.pauses).toHaveLength(1);
+  });
+
+  it('comes up once, wherever the two cross each other', async () => {
+    await start(clock(14));
+    for (let rounds = 0; rounds < 30; rounds++) {
+      user.androidDropsScreens();
+      mockPhone.under = IG;
+      mockTell(IG);
+      for (let i = 0; i < rounds; i++) await Promise.resolve();
+      void makeScreens();
+      await settle();
+      expect([rounds, mockPhone.open]).toEqual([rounds, ['/pause/deal']]);
+      await user.doesSomethingElse();
+      await user.waits(2);
+    }
+    expect(count()).toBe(30);
+  });
+
+  it('the new ones are there before the old ones are gone', async () => {
+    await start(clock(14));
+    const old = screensGone;
+    await makeScreens();
+    old();
+    await user.opens(IG);
+    expect(onScreen()?.route).toBe('deal');
+    expect(mockPhone.open).toHaveLength(1);
+  });
+
+  it('in the app the minutes run on, with the message and the shield on time', async () => {
+    await start(clock(14));
+    await user.opens(IG);
+    await user.uses(IG);
+    await user.waits(4);
+    user.androidDropsScreens();
+    await user.waits(5);
+    expect(mockPhone.messages).toHaveLength(1);
+    expect(mockPhone.clock).toMatchObject({ pkg: IG });
+    await user.waits(1);
+    expect(onScreen()).toMatchObject({ route: 'deal', at: clock(14, 10), params: { package: IG, over: '1' } });
+    expect(kept().spent).toBe(10 * MIN);
+  });
+
+  it('opening Protecturtle from an app ends that visit, and leaves no shield behind', async () => {
+    await start(clock(14));
+    await user.opens(IG);
+    await user.uses(IG);
+    await user.waits(2);
+    user.androidDropsScreens();
+    // From the message in the notifications, say: Android tells nobody that the app is left.
+    mockPhone.ours = true;
+    mockSee(null);
+    await settle();
+    expect(onScreen()).toBeNull();
+    expect(kept().spent).toBe(2 * MIN);
+    await user.goesHome();
+    await user.waits(2);
+    await user.opens(IG);
+    expect(onScreen()?.route).toBe('deal');
+  });
+
+  it('a shield that was left in the meantime does not come up any more', async () => {
+    await start(clock(14));
+    await user.opens(IG);
+    user.androidDropsScreens();
+    mockPhone.ours = false;
+    jest.setSystemTime(Date.now() + 3000);
+    await user.goesHome();
+    await user.opensTurtle();
+    expect(onScreen()).toBeNull();
+    expect(count()).toBe(0);
+    await user.goesHome();
+    await user.opens(IG);
+    expect(onScreen()?.route).toBe('deal');
   });
 });
 
@@ -2100,6 +2288,14 @@ describe('whole days, at random', () => {
         await user.waits(0.1 + roll() * 0.6, look);
         const st = await state(pkg);
         if (!onScreen()) continue;
+        if (chance(0.05)) {
+          say('Android throws our screens away, and makes new ones');
+          user.androidDropsScreens();
+          seen = count();
+          await settle();
+          if (mockPhone.open.length !== 1) fail(`the shield of ${pkg} is not on the new screens`);
+          seen = count();
+        }
         const r = roll();
         if (mockPhone.under === CHROME && chance(0.25)) {
           say('opens a new tab');
@@ -2189,10 +2385,13 @@ describe('whole days, at random', () => {
           changed = true;
           await user.waits(0.1, look);
         } else if (r < 0.945) {
+          say('Android throws our screens away');
+          user.androidDropsScreens();
+        } else if (r < 0.96) {
           say('Android closes Protecturtle, and starts it again');
           await user.goesHome();
           await turtleStarts();
-        } else if (r < 0.97) {
+        } else if (r < 0.975) {
           say(`Android closes Protecturtle in ${mockPhone.under}`);
           user.androidClosesTurtle();
         } else {
@@ -2214,7 +2413,7 @@ describe('whole days, at random', () => {
     for (let i = 0; i < DAYS; i++) {
       if (i > 0) {
         Object.assign(mockDb, { schedules: [], sessions: [], settings: {}, pauses: [] });
-        Object.assign(mockPhone, { under: 'home.screen', tab: '', elsewhere: null, reads: [], rules: [], ours: false, screenOn: true, timer: null, screens: [], open: [], listener: null, urlListener: null, watched: new Set(), quiet: {}, messages: [], message: null, clock: null, pending: null, log: [], seen: null });
+        Object.assign(mockPhone, { under: 'home.screen', tab: '', elsewhere: null, reads: [], rules: [], ours: false, screenOn: true, timer: null, screens: [], open: [], made: true, listener: null, urlListener: null, watched: new Set(), quiet: {}, messages: [], message: null, clock: null, pending: null, log: [], seen: null });
       }
       await day(FROM + i);
     }

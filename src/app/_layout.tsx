@@ -13,7 +13,7 @@ import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openDb } from '@/db';
-import { ownAppOpened, startForegroundWatcher, stopForegroundWatcher, syncNativeWatchLists } from '@/services/foregroundWatcher';
+import { ownAppOpened, screensMounted, shieldIsUp, startForegroundWatcher, syncNativeWatchLists } from '@/services/foregroundWatcher';
 import { ensureBaseline } from '@/services/baseline';
 import { dropChallenge, openNotificationTargets, prepareNotifications, syncFreeMonthReminder } from '@/services/notifications';
 import { useAppIcons } from '@/store/icons';
@@ -81,7 +81,7 @@ export default function RootLayout() {
       // Premium first: which modules are on depends on it.
       await usePremium.getState().load();
       await Promise.all([loadSettings(), refreshUsage(), refreshPermissions(), useDeal.getState().load(), useGame.getState().load()]);
-      const waiting = await TurtleNative.hasPendingPause().catch(() => false);
+      const waiting = shieldIsUp() || (await TurtleNative.hasPendingPause().catch(() => false));
       if (cancelled) return;
       useStart.setState({ waiting });
       setReady(true);
@@ -107,9 +107,11 @@ export default function RootLayout() {
   }, [ready, language]);
 
   // The watcher may navigate straight away (a pause left waiting while the app
-  // was closed), so it starts only once the screens below are mounted.
+  // was closed), so it starts only once the screens below are mounted. It does
+  // not stop with them: Android can throw away the screens alone.
   useEffect(() => {
     if (!ready) return;
+    const screensGone = screensMounted();
     const uncover = () => useStart.setState({ waiting: false });
     let timer = setTimeout(uncover, COVER_MS);
     void startForegroundWatcher()
@@ -123,7 +125,7 @@ export default function RootLayout() {
     // Yesterday is over: its shells, and what there is to tell about it.
     void useGame.getState().refresh();
     // What is left, on the home-screen widget.
-    const stopWidgets = watchWidgets();
+    watchWidgets();
     const stopNotifications = openNotificationTargets((url) => router.push(url as never));
     const remind = () => syncFreeMonthReminder().catch(() => undefined);
     void prepareNotifications().then(remind, () => undefined);
@@ -156,8 +158,7 @@ export default function RootLayout() {
 
     return () => {
       clearTimeout(timer);
-      stopForegroundWatcher();
-      stopWidgets();
+      screensGone();
       stopNotifications();
       stopPremium();
       appState.remove();

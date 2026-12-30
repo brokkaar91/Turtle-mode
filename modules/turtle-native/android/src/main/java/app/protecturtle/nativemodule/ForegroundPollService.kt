@@ -50,10 +50,6 @@ class ForegroundPollService : Service() {
       val intent = Intent(context, ForegroundPollService::class.java)
       context.startForegroundService(intent)
     }
-
-    fun stop(context: Context) {
-      context.stopService(Intent(context, ForegroundPollService::class.java))
-    }
   }
 
   private var scope: CoroutineScope? = null

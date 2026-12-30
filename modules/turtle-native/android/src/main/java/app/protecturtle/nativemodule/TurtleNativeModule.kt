@@ -93,13 +93,6 @@ class TurtleNativeModule : Module() {
       emitPermissions()
     }
 
-    // The listener is not cleared here: it belongs to the onForeground
-    // subscription, which JavaScript removes itself. Clearing it here raced a
-    // restart and could leave the detector with nobody listening.
-    AsyncFunction("stop") {
-      ForegroundPollService.stop(context)
-    }
-
     AsyncFunction("getPermissionStatus") {
       val status = permissions.read()
       mapOf(

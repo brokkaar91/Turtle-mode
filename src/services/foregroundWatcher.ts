@@ -1,5 +1,5 @@
 import { AppState, Platform } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 
 import { AI_HOSTS, categoryFor, isNeverPaused } from '@/data/apps';
 import { appName, looksLikePackageName } from '@/lib/appName';
@@ -108,6 +108,18 @@ let front: string | null = null;
 let subscriptions: { remove: () => void }[] = [];
 /** When a pause or overlay we opened came up; null while none is on screen. */
 let pauseShownAt: number | null = null;
+/** Its screen, until it is answered or left. */
+let shield: Href | null = null;
+/**
+ * Our screens, from the moment they are there. Android can throw them away while
+ * this JavaScript goes on, and makes new ones for the next shield. So detection
+ * does not hang on them, and a shield that is up belongs on the new ones too.
+ * (Seen on Android, 2026-12-30: an app was opened just then, and Today stood in
+ * front of it instead of the shield.)
+ */
+let screens: object | null = null;
+/** The ones the shield was put on. */
+let shieldOn: object | null = null;
 /**
  * Set from the moment we start deciding until the pause is up. Deciding reads
  * the database, so without this two quick events could open two pauses.
@@ -133,8 +145,7 @@ async function showSiteBlock(packageName: string, category: SiteCategory): Promi
   try {
     if (!(await mayComeUp())) return;
     if (!(await TurtleNative.showPause(packageName, 'site-blocked')) && TurtleNative.available) return;
-    shown({ packageName, label: '', kind: 'site', resume: inside });
-    router.push({ pathname: '/pause/site-blocked', params: { package: packageName, category } });
+    shown({ packageName, label: '', kind: 'site', resume: inside }, { pathname: '/pause/site-blocked', params: { package: packageName, category } });
   } finally {
     pausePending = false;
   }
@@ -211,12 +222,38 @@ async function mayComeUp(): Promise<boolean> {
 }
 
 /** A pause or block screen of ours is up now, over this app: whatever they were in stands still. */
-function shown(what: Over): void {
+function shown(what: Over, screen: Href): void {
   pauseShownAt = Date.now();
   over = what;
+  shield = screen;
+  shieldOn = null;
   void stopDealWatch(inside ? { packageName: inside.packageName, at: pauseShownAt } : undefined);
   inside = null;
+  putUp();
 }
+
+/** The shield goes on the screens there are, once. */
+function putUp(): void {
+  if (!shield || !screens || shieldOn === screens) return;
+  try {
+    router.push(shield);
+    shieldOn = screens;
+  } catch {
+    // These are on their way out: it goes on the next ones.
+  }
+}
+
+/** Our screens are there. What comes back is for when they go: by then there can be newer ones. */
+export function screensMounted(): () => void {
+  const mine = {};
+  screens = mine;
+  return () => {
+    if (screens === mine) screens = null;
+  };
+}
+
+/** A shield is up, or waits for the screens that Android is making. */
+export const shieldIsUp = (): boolean => shield !== null;
 
 /** Every app switch waits its turn: see the top of this file. */
 let events: Promise<void> = Promise.resolve();
@@ -241,9 +278,31 @@ function onEvent(reported: Switch): Promise<void> {
   return events;
 }
 
-export async function startForegroundWatcher(): Promise<void> {
-  // Only drop our own subscriptions. Stopping the native side here would take
-  // the fallback detector (and its notification) down and up on every restart.
+let started: Promise<void> | null = null;
+
+/**
+ * Once, and then it goes on for as long as this JavaScript does: when only our
+ * screens are closed (swiped away, or Android needed the memory) the minutes
+ * run on, and so does the backup. Called again when there are new screens.
+ */
+export function startForegroundWatcher(): Promise<void> {
+  if (started) return started.then(goOn);
+  started = begin().catch((e: unknown) => {
+    started = null;
+    throw e;
+  });
+  return started;
+}
+
+/** New screens, and everything else is as it was: a shield is on its way to them, or someone opened Protecturtle. */
+async function goOn(): Promise<void> {
+  await syncNativeWatchLists();
+  putUp();
+  await TurtleNative.start();
+  if (AppState.currentState === 'active') await ownAppOpened();
+}
+
+async function begin(): Promise<void> {
   removeSubscriptions();
 
   // What Android closing the app must not erase: the windows given before.
@@ -284,11 +343,6 @@ export async function startForegroundWatcher(): Promise<void> {
 function removeSubscriptions(): void {
   subscriptions.forEach((s) => s.remove());
   subscriptions = [];
-}
-
-export function stopForegroundWatcher(): void {
-  removeSubscriptions();
-  void TurtleNative.stop();
 }
 
 /**
@@ -386,9 +440,10 @@ async function handleForeground(event: Switch): Promise<void> {
   }
 
   // The app underneath can still open a window of its own while our pause is
-  // plainly in front (a slow start): that is not the user going back to it.
+  // plainly in front (a slow start), or on its way to screens that are being
+  // made: that is not the user going back to it.
   const underneath = over !== null && (over.via ?? over.packageName) === (via ?? packageName);
-  if (pauseShownAt !== null && underneath && AppState.currentState === 'active') return;
+  if (pauseShownAt !== null && underneath && (AppState.currentState === 'active' || screens === null)) return;
 
   // Thinking first, then going to the AI app: that is the "tried it myself
   // first" the think timer is for, so it is recorded as such.
@@ -564,8 +619,7 @@ async function askFirst(packageName: string, category: 'scroll' | 'ai', label: s
     return letIn();
   }
   // A site opens inside the browser: that visit goes on after the choice.
-  shown({ ...about, kind: site ? 'site' : 'pause', resume: site ? inside : null });
-  router.push(category === 'ai' ? '/pause/think-first' : '/pause/site');
+  shown({ ...about, kind: site ? 'site' : 'pause', resume: site ? inside : null }, `/pause/${route}`);
 }
 
 /**
@@ -610,8 +664,7 @@ async function decideDeal(packageName: string, label: string | undefined, due: b
     if (!due) enterApp(about);
     return;
   }
-  shown({ ...about, kind: 'pause', resume: null });
-  router.push({ pathname: '/pause/deal', params: { package: packageName, label: about.label, over: due ? '1' : '0', ...(via && door ? { site: door.at } : {}) } });
+  shown({ ...about, kind: 'pause', resume: null }, { pathname: '/pause/deal', params: { package: packageName, label: about.label, over: due ? '1' : '0', ...(via && door ? { site: door.at } : {}) } });
 }
 
 /** The think timer started: leaving to think elsewhere is fine for a while. */
@@ -669,6 +722,7 @@ function homeScreenShown(at: number): void {
 function pauseScreenClosed(): void {
   pauseShownAt = null;
   over = null;
+  shield = null;
   thinkingUntil = 0;
   lastHandledAt = Date.now();
 }
@@ -727,6 +781,7 @@ function closePauseRoutes(): void {
 function abandonPause(): void {
   pauseShownAt = null;
   over = null;
+  shield = null;
   usePause.getState().clear();
   closePauseRoutes();
 }
