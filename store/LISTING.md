@@ -43,11 +43,15 @@ Toetsweek, een deadline of gewoon eten met vrienden? Ga in turtle mode en al je 
 'S NACHTS
 Kies je tijden, en je apps slapen mee. 02:14? Nee.
 
+KONIJNENHOLEN
+• Sites waar je even in kijkt, en waar je twee uur later weer uit kruipt. Tik erop, en Nitro gaat erop zitten.
+• De achterdeur: tiktok.com telt mee met TikTok. Zelfde afspraak, zelfde minuten.
+• Goksites en 18+ gaan in één keer dicht. Met een slot erop, als je dat wilt.
+
 MEER REGELS, ALLEEN ALS JE WILT
 • Minder voor één app, bijvoorbeeld 20 van je 60 minuten.
 • Hooguit 8 keer openen per dag.
 • Op is op.
-• Websites dicht, ook gok- en 18+ sites.
 
 NIEMAND KIJKT MEE
 Geen account. Geen reclame. Geen trackers. Je schermtijd blijft op je telefoon.
@@ -57,7 +61,7 @@ De eerste maand bewaakt Nitro al je apps gratis. Je vult geen betaalgegevens in,
 
 WAAROM DEZE TOESTEMMINGEN
 • Gebruiksgegevens: om te zien hoelang je apps open zijn.
-• Toegankelijkheidsservice: om te zien welke app je opent, zodat Nitro er meteen voor kan staan. Heb je een website dichtgezet, dan leest hij ook het adres in je browser. Hij leest nooit je berichten, en hij tikt of typt nooit iets voor je.
+• Toegankelijkheidsservice: om te zien welke app je opent, zodat Nitro er meteen voor kan staan. Zet je websites of de achterdeur dicht, dan leest hij ook het adres in je browser. Hij leest nooit je berichten, en hij tikt of typt nooit iets voor je.
 Je kiest zelf of je ze aanzet, en je kunt ze altijd weer uitzetten.
 
 Vanaf 16 jaar. Geen medisch hulpmiddel.
@@ -93,11 +97,15 @@ Finals, a deadline, or just dinner with friends? Go turtle mode and all your app
 AT NIGHT
 Pick your hours, and your apps go to sleep too. 2:14 AM? No.
 
+RABBIT HOLES
+• Sites you fall into, and crawl out of two hours later. Tap one, and Nitro sits on it.
+• The back door: tiktok.com counts as TikTok. Same deal, same minutes.
+• Gambling and 18+ sites close all at once. With a lock on them, if you like.
+
 MORE RULES, ONLY IF YOU WANT THEM
 • Less for one app, like 20 of your 60 minutes.
 • At most 8 opens a day.
 • When it's up, it's up.
-• Close websites, including gambling and 18+ sites.
 
 NOBODY IS WATCHING
 No account. No ads. No trackers. Your screen time stays on your phone.
@@ -107,7 +115,7 @@ The first month, Nitro guards all your apps for free. No payment details, and no
 
 WHY IT ASKS FOR THIS
 • Usage access: to see how long your apps are open.
-• Accessibility service: to see which app you open, so Nitro can stand in front of it right away. If you closed a website, it also reads the address in your browser. It never reads your messages, and it never taps or types for you.
+• Accessibility service: to see which app you open, so Nitro can stand in front of it right away. If you close websites or the back door, it also reads the address in your browser. It never reads your messages, and it never taps or types for you.
 You decide whether to turn these on, and you can always turn them off again.
 
 From age 16. Not a medical device.

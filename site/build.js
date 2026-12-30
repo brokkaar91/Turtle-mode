@@ -32,6 +32,24 @@ const head = (t, page) => `<header>${brand(t.lang)}<a class="lang" lang="${flipp
 const foot = (t, page) => `<footer>${brand(t.lang)}<nav>${page === 'home' ? '' : `<a href="${to(t.lang, 'home')}">${t.foot.home}</a>`}<a href="${to(t.lang, 'privacy')}">${t.foot.privacy}</a><a href="${to(t.lang, 'terms')}">${t.foot.terms}</a>${CONTACT_EMAIL ? `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>` : ''}${PREVIEW ? `<a href="${to(t.lang, 'key')}">/key</a>` : ''}</nav><p>${t.foot.made}</p></footer>`;
 const screen = (lang, name, alt, dark = false) => `<div class="phone${dark ? ' dark' : ''}"><img src="${picture(lang, name)}" width="760" height="1600" loading="lazy" alt="${esc(alt)}"></div>`;
 
+/** A drawing that is on the page many times: drawn once, used by name. */
+const once = (id, svg) => svg.replace(/^<svg [^>]*?viewBox="([^"]+)"[^>]*>/, `<symbol id="${id}" viewBox="$1">`).replace(/<\/svg>\s*$/, '</symbol>');
+/** What Hugo holds up: no real sites here, so no real logos either. */
+const TILES = [
+  ['#30BEA4', 'M14 22h32l-3 26H17zM22 22v-4a8 8 0 0 1 16 0v4'], ['#F2736A', 'M12 14h36v24H28l-10 9v-9h-6z'], ['#A47BEF', 'M23 15l22 15-22 15z'],
+  ['#D9743A', 'M8 30c10-15 34-15 44 0c-10 15-34 15-44 0zM30 24a6 6 0 1 0 .01 0z'], ['#1F62C4', 'M30 10a20 20 0 1 0 .01 0zM22 24v4M38 24v4M20 36c5 7 15 7 20 0'], ['#0B7A6E', 'M20 12h20v12a10 10 0 0 1-20 0zM20 16h-8c0 8 3 11 8 11M40 16h8c0 8-3 11-8 11M30 34v9M21 48h18'],
+];
+/** The beach with the rabbit holes: a tap, and Nitro sits on it, like in the app (src/holes/Hole.tsx). One is closed already, so you see what it does. */
+function holes(t) {
+  const h = t.holes, id = (x) => `${t.lang}-${x}`, use = (x) => `<svg><use href="#${id(x)}"/></svg>`;
+  const hole = (name, i) => `<li><button type="button" class="hole" aria-pressed="${i === 2}" aria-label="${esc(h.close.replace('{hole}', name))}"><span class="art" aria-hidden="true">${use('hole')}<span class="win"><span class="hugo">${use('ears')}<span class="tile" style="background:${TILES[i][0]}"><svg viewBox="0 0 60 60"><path d="${TILES[i][1]}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${use('paws')}</span></span>${use('rim')}<span class="sit">${use('sit')}</span></span><b>${name}</b></button></li>`;
+  return `<section class="holes">${json(h.said)}
+  <svg class="kit" aria-hidden="true">${once(id('hole'), thing('hole', 240))}${once(id('ears'), thing('ears', 240))}${once(id('paws'), thing('paws', 240))}${once(id('rim'), thing('holeRim', 240))}${once(id('sit'), pose('sit', 240))}</svg>
+  <div class="in two"><div><h2>${h.h}</h2><p>${h.p}</p></div><div><ul class="dig">${h.list.map(hole).join('')}</ul><p class="said" aria-live="polite">${h.said[1]}</p></div></div>
+  <div class="in two back"><div class="door" aria-hidden="true">${thing('door', 260)}${pose('sit', 230)}</div><div><h3>${h.doorH}</h3><p>${h.doorP}</p></div></div>
+  ${wave('#5B5690')}
+</section>`;
+}
 function home(t) {
   const d = t.demo, m = t.money, go = (step, cls, label) => `<button type="button" class="${cls}" data-go="${step}">${label}</button>`;
   const at = (step, inner) => `<div data-at="${step}" tabindex="-1"${step === 'home' ? '' : ' hidden'}>${inner}</div>`;
@@ -67,8 +85,9 @@ function home(t) {
   <div><h2>${t.race.h}</h2><p>${t.race.p}</p>
   <ul class="facts">${t.race.facts.map(([icon, h, p]) => `<li>${thing(icon, 56)}<div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ul></div></div>
   <div class="in"><h3 class="mid">${t.race.ranks}</h3><ul class="ranks">${RANKS.map(([name, skin]) => `<li>${pose('hidden', 96, { skin })}<span>${t.lang === 'nl' ? NL[name].replace('mzwem', 'm&shy;zwem') : name}</span></li>`).join('')}</ul><p class="small">${t.race.note}</p></div>
-  ${wave('#5B5690')}
+  ${wave('#F6B183')}
 </section>
+${holes(t)}
 <section class="mode dark">
   <div class="in two"><div><h2>${t.mode.h}</h2><p>${t.mode.p}</p><p>${t.mode.p2}</p></div><div class="show">${screen(t.lang, 'turtle', t.mode.alt, true)}</div></div>
 </section>

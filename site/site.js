@@ -1,4 +1,4 @@
-/** What moves on the website: the shield you can try, the sentence, and the race along the bottom. No cookies, no counting, nothing sent. */
+/** What moves on the website: the shield you can try, the sentence, the rabbit holes, and the race along the bottom. No cookies, no counting, nothing sent. */
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -37,6 +37,17 @@
       if (focus) p.querySelector(`.${focus}`).focus();
     };
     write();
+  }
+
+  /* ---- the rabbit holes: a tap, and Nitro sits on it */
+  for (const beach of document.querySelectorAll('.holes')) {
+    const said = JSON.parse(beach.querySelector('.words').textContent), holes = [...beach.querySelectorAll('.hole')];
+    beach.addEventListener('click', (e) => {
+      const hole = e.target.closest('.hole'); if (!hole) return;
+      hole.setAttribute('aria-pressed', hole.getAttribute('aria-pressed') !== 'true');
+      const n = holes.filter((h) => h.getAttribute('aria-pressed') === 'true').length;
+      beach.querySelector('.said').textContent = said[n < 2 ? n : n < holes.length ? 2 : 3].replace('{n}', n);
+    });
   }
 
   /* ---- the race: the hare sprints and falls asleep, Nitro walks as far as you have read */

@@ -1,6 +1,6 @@
 # Wat klaar is en wat nog moet
 
-Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
+Bijgewerkt op 2026-12-30. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Klaar
 
@@ -9,7 +9,8 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **De app**, in het Nederlands en Engels: afspraak, schild, spel, race, week, widgets, start, Premium, privacy en voorwaarden.
 - **Los van ScreenLimit:** eigen naam (Protecturtle, `app.protecturtle`), eigen Expo-project met eigen sleutels, eigen teksten en beelden.
 - **Voor jongeren:** vanaf 16, Nitro, "Traag wint.", 18+ in plaats van het grovere woord, je race delen als plaatje.
-- **Testapp met de nieuwe naam** (`Protecturtle-Test-1.apk`, 2026-12-29), met een eigen sleutel. De oude "Turtle Mode Test" moet er eerst af.
+- **Testapp 2** (`Protecturtle-Test-2.apk`, 2026-12-30), met de gratis maand en de prijzen erin. Kopen kost er niets. Hij gaat zo over Protecturtle Test 1 heen; de oude
+  "Turtle Mode Test" moet er eerst af.
 - **Winkelpagina:** teksten in twee talen (`store/LISTING.md`) en acht plaatjes die samen één strand zijn, met banner en icoon (`store/pictures`).
 - **Marketingplan** (`docs/MARKETING.md`) en de tekeningen ervoor (`marketing/kit.js`, met een niet-onder-de-indruk-Nitro).
 - **Website** (`site/`, 2026-12-29): Nederlands en Engels, met een schild dat je kunt uitproberen, privacy, voorwaarden en `/key` voor de sleutel van een
@@ -43,7 +44,7 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Nagekeken
 
-- 558 tests, 27 wandelingen door de app met 166 controles, en 65 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-29).
+- 568 tests, 31 wandelingen door de app met 189 controles, en 72 schermen op drie telefoonmaten in twee talen: alles goed (2026-12-30).
 - Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
   seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
 - Daar gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.

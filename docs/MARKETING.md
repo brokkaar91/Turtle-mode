@@ -61,6 +61,8 @@ Elke serie heeft een vaste vorm, zodat je hem na één seconde herkent en er ste
 3. **De schildpaddenstapel.** Aan tafel gaan alle telefoons op een stapel. Wie hem het eerst pakt, betaalt. Dit is de uitdaging om na te doen: #turtlemode.
 4. **Nitro leest de cijfers voor.** Heel langzaam. "Je zat. Vandaag. Vier uur. Op TikTok."
 5. **Toetsweek.** Korte clips van iemand die studeert, met Nitro ernaast. Alleen in mei, juni en januari.
+6. **De achterdeur.** Je doet TikTok dicht. Je wacht even. Je typt tiktok.com. Nitro zit er al. "Slim." Steeds een andere omweg, en hij was er steeds eerder.
+7. **Hugo graaft.** Hugo steekt zijn oren uit een hol en houdt iets omhoog: nog één filmpje, een webshop, een ruzie in de reacties. Nitro loopt erheen en gaat erop zitten.
 
 ## De eerste drie filmpjes
 

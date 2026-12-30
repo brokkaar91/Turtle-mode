@@ -89,7 +89,7 @@ Hier kijkt Google het strengst naar. De app is **geen** hulpmiddel voor mensen m
 Is er een vak voor uitleg:
 
 ```
-Protecturtle is an app blocker. The user picks the apps they want to use less and sets their own limits. The accessibility service tells the app which app comes to the front, so the user's own shield can appear at that moment. It also finds the position of the clock in the status bar, to show the time that is left next to it. Only if the user chose to close websites does it read the address bar of the browser, to compare it with the user's own list on the device. It never reads messages or typed text, never taps, types or scrolls in other apps, and nothing it sees is stored on a server or leaves the device. The app explains this on its own screen before Android's settings open, and the user has to tick a box to agree. Every shield has a way out, and the user can switch the service off or uninstall the app at any time.
+Protecturtle is an app blocker. The user picks the apps they want to use less and sets their own limits. The accessibility service tells the app which app comes to the front, so the user's own shield can appear at that moment. It also finds the position of the clock in the status bar, to show the time that is left next to it. Only if the user chose to close websites, or the website of an app they limit, does it read the address bar of the browser, to compare it with the user's own list on the device. Addresses that are not on that list are not kept. It never reads messages or typed text, never taps, types or scrolls in other apps, and nothing it sees is stored on a server or leaves the device. The app explains this on its own screen before Android's settings open, and the user has to tick a box to agree. Every shield has a way out, and the user can switch the service off or uninstall the app at any time.
 ```
 
 **De video** (één opname van je scherm, ongeveer twee minuten; zet hem op YouTube als **Unlisted**). Google wil dit zien, in deze volgorde:
@@ -99,6 +99,7 @@ Protecturtle is an app blocker. The user picks the apps they want to use less an
 3. Je gaat terug **zonder** akkoord te geven. Laat zien dat er niets aanstaat.
 4. Je opent het scherm opnieuw, zet het vinkje, en zet Protecturtle aan in de instellingen van Android.
 5. Je opent Instagram. Nitro staat ervoor, jullie ademen, en je kiest **Do something else**.
+6. Je gaat naar **Deal**, dan **Rabbit holes**, en tikt op **Reddit**. Open reddit.com in Chrome: Nitro zit erop. Kies **New tab**.
 
 Zet je telefoon eerst op Engels. Doe dit pas met de app die naar Google gaat, niet met de testapp. Claude helpt met de knoppen als je zover bent.
 

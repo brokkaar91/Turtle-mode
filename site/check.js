@@ -2,7 +2,7 @@
  * Walks through the built website like a visitor, on three widths and in both languages.
  *   node site/build.js && NODE_PATH=$(npm root -g) node site/check.js [folder for pictures]
  * It looks for: sideways scrolling, script errors, requests to another server, cookies, dead links, small buttons, the same prices as the app, the shield,
- * the sentence and the key.
+ * the sentence, the rabbit holes and the key.
  */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const { lockCode } = require('./key-code.js'), PRICES = require('../src/data/prices.json');
@@ -46,6 +46,12 @@ const SALT = 'AbCdEfGhIjKlMnOpQrSt_-';
     // The shield, for real: eight seconds, then both ways out.
     await p.goto(`${at}${l}/`); await p.click('.demo .app'); const t0 = Date.now(); ok(`${name}: ademen`, await p.locator('[data-at=breathe]').isVisible());
     await p.click('.say .apps'); await p.click('.say .apps'); await p.click('.say .total'); const said = await p.locator('.say p').textContent(); ok(`${name}: zin "${said}"`, /TikTok 45/.test(said) && !/ in all|samen/.test(said));
+    // The rabbit holes: one is closed already, a tap closes the others, and another tap opens them.
+    const holes = p.locator('.hole'), shut = () => p.locator('.hole[aria-pressed=true]').count(), says = () => p.locator('.said').textContent();
+    ok(`${name}: zes holen, een dicht`, (await holes.count()) === 6 && (await shut()) === 1); const before = await says();
+    await holes.nth(0).click(); ok(`${name}: twee holen dicht: "${await says()}"`, (await shut()) === 2 && /2/.test(await says()));
+    for (const i of [1, 3, 4, 5]) await holes.nth(i).click(); ok(`${name}: alles dicht: "${await says()}"`, (await shut()) === 6 && !/\d/.test(await says()));
+    for (let i = 0; i < 6; i++) await holes.nth(i).click(); ok(`${name}: alles weer open: "${await says()}"`, (await shut()) === 0 && (await says()) !== before);
     await p.waitForSelector('[data-at=choose]', { state: 'visible' }); const took = Date.now() - t0; ok(`${name}: ademen duurde ${took} ms`, took > 7500 && took < 10500);
     await p.click('[data-go=won]'); ok(`${name}: weggelopen`, await p.locator('[data-at=won]').isVisible());
     await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(250);
