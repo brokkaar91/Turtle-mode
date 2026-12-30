@@ -8,7 +8,7 @@ Ziet je scherm er anders uit dan hier staat, stop dan even en stuur een screensh
 | 1 | GitHub-map privé | 1 minuut | niets |
 | 2 | De naam nakijken | 10 minuten | niets |
 | 3 | De testapp proberen | 15 minuten, en dan een paar dagen gebruiken | niets |
-| 4 | De prijs kiezen | 5 minuten lezen | niets |
+| 4 | Tien jongeren laten proberen | een week, en 10 minuten per persoon | niets |
 | 5 | Domein kopen | 10 minuten | zie je voor je betaalt |
 | 6 | Website online | 10 minuten | niets |
 | 7 | Mailadres | 10 minuten | niets |
@@ -39,13 +39,13 @@ De map staat nog op **openbaar**: iedereen kan de code en deze plannen lezen.
 
 ## 3. De testapp proberen
 
-De app heet **Protecturtle Test**. Alles van Premium staat erin open. Je kunt er niets mee kopen, dus ook niet per ongeluk.
+De app heet **Protecturtle Test**. Hij begint met de gratis maand, net als de echte. Kopen kan er ook in, maar er wordt nooit iets afgeschreven.
 
 **Erop zetten**
 
-1. Verwijder eerst de oude **Turtle Mode Test**: houd het icoon ingedrukt en kies **Verwijderen**. Anders staan er twee schildpadden voor je apps. Je begint één
-   keer opnieuw, zonder je oude schelpen.
-2. Open het bestand `Protecturtle-Test-1.apk` op je telefoon.
+1. Staat de oude **Turtle Mode Test** er nog op? Houd het icoon ingedrukt en kies **Verwijderen**. Anders staan er twee schildpadden voor je apps. Had je
+   `Protecturtle-Test-1` al, laat die dan staan: de nieuwe komt eroverheen, en je schelpen blijven.
+2. Open het bestand `Protecturtle-Test-2.apk` op je telefoon.
 3. Vraagt Android of je apps van deze bron mag installeren? Sta het toe. Zegt Play Protect dat het de app niet kent, kies dan **Meer details** en **Toch installeren**.
 4. Open de app en loop de start door. Bij **Maak zijn schild vol** zet je twee schakelaars aan.
 5. Staat Protecturtle Test daar grijs? Open de **app-info** van Protecturtle Test, tik rechtsboven op **⋮**, kies **Beperkte instellingen toestaan** en probeer het
@@ -61,17 +61,23 @@ De app heet **Protecturtle Test**. Alles van Premium staat erin open. Je kunt er
 - [ ] Zet je telefoon uit en weer aan. Staat Nitro er daarna nog steeds voor?
 - [ ] Open na half elf 's avonds een app. Nitro slaapt al.
 - [ ] **Meer** → **Test: vijf weken later**. Bekijk dan Race en Week. Zet hem daarna weer uit.
+- [ ] **Meer** → **Test: de gratis maand is voorbij**. Op Vandaag staat nu welke app gratis blijft. Open de andere: daar staat Nitro niet meer voor.
+- [ ] Tik op Vandaag op **Bewaak al mijn apps**, kies **Eén keer betalen** en tik op de groene knop. Er wordt niets afgeschreven, en Nitro staat weer voor al je apps.
 
 **Stuur daarna:** het merk en type van je telefoon, de Android-versie (Instellingen → Over de telefoon), wat je irriteerde, en een screenshot van alles wat raar is.
 Dit is het belangrijkste van de hele lijst: op een echte telefoon is de app nog nooit getest.
 
-## 4. De prijs kiezen
+## 4. Tien jongeren laten proberen
 
-In de app staan nu € 39,99 per jaar, € 6,99 per maand en € 59,99 voor altijd, met 31 maart 2027 als voorbeeld van een einddatum. Dat past niet bij deze groep.
+De prijzen staan in de app: de eerste maand zijn al je apps gratis, daarna blijft één app gratis. Wie ze allemaal wil houden, betaalt één keer € 24,99 of € 2,99 per
+maand. Of dat klopt, kunnen alleen de mensen zeggen voor wie de app is. Begin hiermee als je stap 3 zelf hebt gedaan.
 
-1. Lees het **Prijsplan Protecturtle**. De link staat in je gesprek met Claude, en alleen jij kunt het openen. Daar staan het onderzoek naar je doelgroep, het advies
-   en de berekening in.
-2. Zeg "ja" of noem je eigen bedragen, dan past Claude ze overal aan.
+1. Vraag tien mensen van 16 tot 25 met een Android-telefoon. Liever geen familie: die is te aardig. Is iemand nog geen 18, vraag het dan ook aan de ouders.
+2. Stuur ze het bestand van de testapp, met de stappen van "Erop zetten" hierboven. Laat ze hem een week gebruiken.
+3. Stel daarna de vijf vragen onderaan het **Prijsplan Protecturtle**. De link staat in je gesprek met Claude.
+4. Schrijf op wat ze letterlijk zeggen, ook als het tegenvalt.
+
+**Laat weten:** wat ze antwoordden. Claude past de prijs of de app dan overal aan. Deze tien kunnen later ook meedoen met stap 11.
 
 ## 5. Het domein kopen
 
@@ -192,7 +198,10 @@ RevenueCat houdt bij wie Premium heeft. Je hebt er al een account. De producten 
 |---|---|
 | Entitlement | `premium`, met alle producten eraan |
 | Offering | `default` |
-| Packages daarin | Annual → `turtle_premium:yearly` · Monthly → `turtle_premium:monthly` · Lifetime → `turtle_lifetime` |
+| Packages daarin | Lifetime → `turtle_lifetime` · Monthly → `turtle_premium:monthly` |
+
+**Let op bij `turtle_lifetime`:** RevenueCat vraagt wat voor soort product het is. Kies **Non-consumable**. Kies je iets anders, dan kan iemand die al betaalde nog een keer
+betalen, en is de aankoop niet terug te halen op een nieuwe telefoon.
 
 **e. De sleutel voor de app:** ga naar **API keys** en kopieer de sleutel die met `goog_` begint. Die is niet geheim en mag in de chat. Een sleutel die met `sk_` begint wel:
 die stuur je nooit.

@@ -21,6 +21,10 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 - **De betaaldienst** hoort pas iets van de app als het scherm met de prijzen opengaat, of als je iets kocht. Tot 2026-12-29 vroeg de app het bij elke start, en dat klopte
   niet met de privacytekst. In de testapps speelde dat niet: daar staat betalen uit.
 
+- **De prijzen en de gratis maand** (2026-12-29, na het onderzoek naar de doelgroep). De eerste maand zijn al je apps gratis, in de app zelf en zonder betaalgegevens.
+  Daarna blijft één app gratis, en betaal je één keer € 24,99 of € 2,99 per maand. Overal omgezet: app, voorwaarden, privacytekst, website, winkeltekst en de antwoorden voor
+  Google. Het onderzoek zelf staat in het Prijsplan, dat alleen Geoff kan openen (niet hier, want deze map is openbaar).
+
 ## Nu, door Claude
 
 - [ ] **De sleutel voor de echte app** (`app.protecturtle`) maken bij Expo, vóór de eerste bouw voor Google Play.
@@ -31,12 +35,10 @@ Bijgewerkt op 2026-12-29. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
 
 ## Keuzes voor Geoff
 
-- **De prijs.** In de code staan die van ScreenLimit: € 39,99 per jaar, € 6,99 per maand, € 59,99 voor altijd. Voor deze groep is dat veel. Het onderzoek en het advies
-  staan in het Prijsplan, een document dat alleen Geoff kan openen (niet hier, want deze map is openbaar). Na zijn ja veranderen: `src/config/billing.ts`, de gratis maand
-  (`src/lib/trial.ts`), het prijsscherm, `src/data/legal.json`, `store/GOOGLE-PLAY.md`, `docs/TURTLE.md` en de stappenlijst.
 - **Racen tegen vrienden.** De sterkste volgende stap, want jongeren willen het samen doen. Daarvoor gaat er voor het eerst iets van de telefoon af (een bijnaam en je schelpen,
   nooit je apps), dus eerst een ja.
-- **De einddatum** van het aanbod "Voor altijd". Nu staat er een voorbeeld: 31 maart 2027. In het prijsplan vervalt hij.
+- **De prijzen opnieuw bekijken:** na de antwoorden van de tien jongeren (stap 4), na de eerste duizend downloads, en eind 2027. iDEAL gaat dan over in Wero, en
+  daarmee moeten ook abonnementen kunnen. Nu werkt iDEAL in Google Play alleen als je één keer betaalt.
 - **Een iPhone-versie.** Veel jongeren hebben een iPhone. Pas als dit aanslaat op Android.
 
 ## Nagekeken

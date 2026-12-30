@@ -1,10 +1,11 @@
 /**
  * Walks through the built website like a visitor, on three widths and in both languages.
  *   node site/build.js && NODE_PATH=$(npm root -g) node site/check.js [folder for pictures]
- * It looks for: sideways scrolling, script errors, requests to another server, cookies, dead links, small buttons, the shield, the sentence and the key.
+ * It looks for: sideways scrolling, script errors, requests to another server, cookies, dead links, small buttons, the same prices as the app, the shield,
+ * the sentence and the key.
  */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const { lockCode } = require('./key-code.js');
+const { lockCode } = require('./key-code.js'), PRICES = require('../src/data/prices.json');
 const DIST = path.join(__dirname, 'dist'), SHOTS = process.argv[2], bad = []; let good = 0;
 const ok = (what, yes) => { if (yes) good++; else { bad.push(what); console.log('FOUT', what); } };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
@@ -29,6 +30,7 @@ const SALT = 'AbCdEfGhIjKlMnOpQrSt_-';
         small: [...document.querySelectorAll('button,summary,header a,footer a')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 48).map((e) => e.textContent.trim()),
         out: [...document.querySelectorAll('h1,h2,h3,p,li,button,dt,dd')].filter((e) => { const r = e.getBoundingClientRect(); return e.offsetParent && !e.closest('.sr') && !e.matches('.app') && (r.right > innerWidth + 1 || r.left < -1 || e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.textContent.trim().slice(0, 40)) }));
       ok(`${name}${page}: schuift opzij (${see.wide})`, see.wide <= 0); ok(`${name}${page}: ${see.h1} koppen h1`, page.startsWith('/key') || see.h1 === 1);
+      if (page === '/') { const t = await p.evaluate(() => document.body.textContent.replace(/\u00a0/g, ' ')); for (const n of Object.values(PRICES)) { const price = l ? `€ ${n.toFixed(2).replace('.', ',')}` : `€${n.toFixed(2)}`; ok(`${name}: de prijs ${price} ontbreekt`, t.includes(price)); } ok(`${name}: een gat in de tekst`, !/\{(once|monthly)\}/.test(t)); }
       ok(`${name}${page}: te kleine knop ${see.small}`, !see.small.length); ok(`${name}${page}: valt buiten beeld ${see.out}`, !see.out.length);
       for (const link of new Set(see.links)) ok(`${name}${page}: dode link ${link}`, (await p.request.get(at + link)).status() === 200);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode(); } }); await p.screenshot({ path: path.join(SHOTS, `${name}${page.split('#')[0].replace('/', '-')}.png`), fullPage: true }); }

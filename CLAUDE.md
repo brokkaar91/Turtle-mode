@@ -22,6 +22,9 @@ Name: **Protecturtle** (protector + turtle), one word, only the P a capital. In 
 the button, never the app. Slogan: **"Slow wins."**, in Dutch **"Traag wint."** The turtle is called **Nitro** until you rename him:
 "This is Nitro. He's not fast." / "Dit is Nitro. Hij is niet snel." All of it sits in `src/config/brand.ts`.
 
+**What it costs** (Geoff, 2026-12-29): the first month he guards all your apps for free, inside the app and without payment details. After that one app of your
+choice stays free, with the whole game. All of them: pay once, or per month (`src/data/prices.json`). No yearly plan, no trial at Google, no end date, no discount.
+
 ## Never like ScreenLimit
 Google does not allow one maker to publish apps with "highly similar functionality, content, and user experience", and it can cost
 the whole account. So: no shared sentences, pictures, titles, slogans, colors or logo. ScreenLimit is calm, dark and for everyone;

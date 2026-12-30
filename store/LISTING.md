@@ -53,7 +53,7 @@ NIEMAND KIJKT MEE
 Geen account. Geen reclame. Geen trackers. Je schermtijd blijft op je telefoon.
 
 GRATIS EN PREMIUM
-Alles is gratis voor één app, met het hele spel erbij. Premium bewaakt al je apps samen.
+De eerste maand bewaakt Nitro al je apps gratis. Je vult geen betaalgegevens in, en er begint niets vanzelf. Daarna blijft één app naar keuze gratis, met het hele spel erbij. Wil je dat hij ze allemaal blijft bewaken? Dan betaal je één keer, of per maand.
 
 WAAROM DEZE TOESTEMMINGEN
 • Gebruiksgegevens: om te zien hoelang je apps open zijn.
@@ -103,7 +103,7 @@ NOBODY IS WATCHING
 No account. No ads. No trackers. Your screen time stays on your phone.
 
 FREE AND PREMIUM
-Everything is free for one app, the whole game included. Premium guards all your apps together.
+The first month, Nitro guards all your apps for free. No payment details, and nothing starts by itself. After that, one app of your choice stays free, the whole game included. Want him to keep guarding them all? Pay once, or per month.
 
 WHY IT ASKS FOR THIS
 • Usage access: to see how long your apps are open.

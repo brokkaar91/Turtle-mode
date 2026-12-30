@@ -6,7 +6,7 @@
  */
 const fs = require('fs'), path = require('path');
 const { ROOT, load, SKINS, pose, thing, slab, cloud, COLORS: C } = require('../marketing/kit.js');
-const WORDS = require('./words.js'), LEGAL = require('../src/data/legal.json'), NL = require('../src/i18n/nl.json');
+const WORDS = require('./words.js'), LEGAL = require('../src/data/legal.json'), PRICES = require('../src/data/prices.json'), NL = require('../src/i18n/nl.json');
 const { WEBSITE, CONTACT_EMAIL, APP_DOWNLOAD_URL } = load(path.join(ROOT, 'src/config/contact.ts'));
 const PREVIEW = process.argv.includes('--preview'), OUT = path.join(__dirname, 'dist');
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
@@ -35,7 +35,8 @@ const screen = (lang, name, alt, dark = false) => `<div class="phone${dark ? ' d
 function home(t) {
   const d = t.demo, m = t.money, go = (step, cls, label) => `<button type="button" class="${cls}" data-go="${step}">${label}</button>`;
   const at = (step, inner) => `<div data-at="${step}" tabindex="-1"${step === 'home' ? '' : ' hidden'}>${inner}</div>`;
-  const card = ([name, forWhat, list], cls) => `<div class="card ${cls}"><h3>${name}</h3><p>${forWhat}</p><ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+  const euro = (n) => (t.lang === 'nl' ? `€&nbsp;${n.toFixed(2).replace('.', ',')}` : `€${n.toFixed(2)}`);
+  const card = ([name, forWhat, list], cls) => `<div class="card ${cls}"><h3>${name}</h3><p>${forWhat}</p><ul>${list.map((x) => `<li>${x.replace('{once}', euro(PRICES.lifetime)).replace('{monthly}', euro(PRICES.monthly))}</li>`).join('')}</ul></div>`;
   return `
 <section class="hero">
   <div class="sky" aria-hidden="true">${cloud(300, '#fff')}${cloud(210, '#fff')}${cloud(260, '#fff')}</div>

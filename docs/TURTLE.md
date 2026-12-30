@@ -137,8 +137,18 @@ toestemmingen), de widget, en hem een naam geven.
 
 ## Gratis en Premium
 
-Gratis is alles, voor één app. Premium is al je apps samen (prijzen zoals op 2026-12-25: € 6,99 per maand, € 39,99 per jaar met 30 dagen gratis,
-€ 59,99 voor altijd). Het hele spel zit in allebei: niemand koopt schelpen, en betalen maakt je schildpad niet sneller.
+Gratis is alles, voor één app naar keuze, zo lang je wilt. Premium is al je apps samen. Het hele spel zit in allebei: niemand koopt schelpen, en betalen maakt je
+schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
+
+- **De eerste maand zijn al je apps gratis**, in de app zelf (`src/lib/freeMonth.ts`). Niemand vult een betaalmiddel in, dus het kan ook nooit vanzelf een betaling
+  worden. Dat staat er al bij het kiezen van je apps, en op dag één op Vandaag.
+- **Twee dagen voor het einde** komt er één bericht: wat er verandert, en dat je niets hoeft te doen. Daarna laat Vandaag één keer zien welke app gratis blijft.
+- **Daarna betaal je één keer € 24,99, of € 2,99 per maand.** De bedragen staan in `src/data/prices.json`, ook voor de website. Geen jaarabonnement, geen einddatum en geen
+  korting. Bij "per maand" staat tot wanneer dat voordeliger is.
+- **Het prijsscherm gaat alleen open als iemand erom vraagt.** In de gratis maand staat er dat eerder kopen niets extra oplevert. Na de maand staan de drie keuzes onder
+  elkaar: één keer, per maand, gratis.
+- **Nooit dubbel betalen.** Wie per maand betaalt, kan pas één keer betalen als het maandabonnement is opgezegd. Google stopt dat namelijk niet vanzelf.
+- **Opnieuw installeren geeft weer een gratis maand.** Dat is alleen te voorkomen met een account, en dat willen we niet. "Alles verwijderen" in de app geeft er geen.
 
 ## Nagekeken
 

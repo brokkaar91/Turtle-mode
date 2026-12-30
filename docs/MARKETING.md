@@ -5,7 +5,7 @@ ScreenLimit."
 
 ## Voor wie
 
-**16 tot 25 jaar**, eerst in Nederland en Vlaanderen. Scholieren vanaf 16, studenten en wie net werkt.
+**16 tot 25 jaar**, eerst in Nederland, daarna Vlaanderen en de Engelstalige landen. Scholieren vanaf 16, studenten en wie net werkt.
 
 Wat we weten:
 - Jongeren van 15 tot 35 zitten 3,9 uur per dag op sociale media en ruim 5 uur op hun telefoon. Bijna twee derde vindt dat te veel, en 39% wilde dat sociale
@@ -92,6 +92,13 @@ Elke clip eindigt met de naam, "Android" en de slogan. Geen downloadknop zolang 
 - Nooit iemand uitlachen om zijn schermtijd, en geen beloftes over cijfers, slaap of gezondheid.
 - Betaalde samenwerking staat er altijd bij: "Advertentie".
 - Een figuur is geen mens: Nitro doet nooit alsof hij een echte gebruiker is, en we verzinnen geen ervaringen.
+
+## Vraagt iemand wat het kost?
+
+Zeg het meteen, met het bedrag erbij. Nooit alleen "gratis" roepen.
+
+- "De eerste maand bewaakt hij al je apps gratis, zonder betaalgegevens. Daarna blijft één app gratis. Wil je ze allemaal houden? Eén keer € 24,99, of € 2,99 per maand."
+- "The first month he guards all your apps for free, no payment details. After that, one app stays free. Want to keep them all? €24.99 once, or €2.99 a month."
 
 ## Waar we op letten
 

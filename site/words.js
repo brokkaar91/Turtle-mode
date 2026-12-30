@@ -1,6 +1,7 @@
 /**
  * Every word of the website, in both languages. Dutch is written, not translated (CLAUDE.md, Voice).
  * Privacy and terms are not here: they come from src/data/legal.json, the same text as in the app.
+ * {once} and {monthly} are the prices, from src/data/prices.json, also the same as in the app.
  */
 module.exports = {
   nl: {
@@ -47,14 +48,15 @@ module.exports = {
     money: {
       h: 'Wat kost dat?',
       free: ['Gratis', 'Voor één app', ['Het hele spel', 'Turtle mode en de nacht', 'Websites dichtzetten', 'Zo lang je wilt']],
-      paid: ['Premium', 'Voor al je apps samen', ['Eén afspraak voor alles', 'Per maand, per jaar of één keer', 'De prijs zie je in Google Play, voordat je iets koopt']],
-      note: 'Nog geen 18? Vraag het eerst aan je ouders.',
+      paid: ['Premium', 'Voor al je apps samen', ['De eerste maand gratis, zonder betaalgegevens', 'Daarna één keer {once}, en klaar', 'Of {monthly} per maand, en je stopt wanneer je wilt', 'Doe je niets? Dan betaal je niets']],
+      note: 'De prijs die je in Google Play ziet, is de prijs die telt. Nog geen 18? Vraag het eerst aan je ouders.',
     },
     faq: {
       h: 'Vragen die Nitro vaak krijgt',
       list: [
         ['Kan ik er ook omheen?', 'Ja. Je kunt de app altijd uitzetten of verwijderen. Het is jouw telefoon. Nitro staat er alleen voor als jij dat hebt afgesproken.'],
         ['En als ik een app echt nodig heb?', 'Op elk schild voor een app zit een noodknop, één keer per dag. Kies geen apps die voor je veiligheid of gezondheid meteen open moeten.'],
+        ['Wat gebeurt er na de gratis maand?', 'Dan bewaakt hij nog één app, en jij kiest welke. Zo lang je wilt, voor niets. Er wordt niets afgeschreven, want we hebben je betaalgegevens niet eens.'],
         ['Is er een iPhone-versie?', 'Nog niet. Eerst Android. Eén ding tegelijk, daar is hij goed in.'],
         ['Vanaf welke leeftijd is het?', 'Vanaf 16 jaar.'],
         ['Werkt het op elke telefoon?', 'Op Android 9 en nieuwer. Sommige telefoons zetten apps stil om de batterij te sparen. De app laat zien wat je dan moet doen, maar beloven dat hij altijd op tijd is kunnen we niet.'],
@@ -118,14 +120,15 @@ module.exports = {
     money: {
       h: 'What does it cost?',
       free: ['Free', 'For one app', ['The whole game', 'Turtle mode and nights', 'Closing websites', 'For as long as you like']],
-      paid: ['Premium', 'For all your apps together', ['One deal for everything', 'Monthly, yearly or once', 'You see the price in Google Play before you buy']],
-      note: 'Not 18 yet? Ask your parents first.',
+      paid: ['Premium', 'For all your apps together', ['The first month is free, no payment details', 'Then {once} once, and that’s it', 'Or {monthly} a month, and stop when you like', 'Do nothing? Then you pay nothing']],
+      note: 'The price you see in Google Play is the one that counts. Not 18 yet? Ask your parents first.',
     },
     faq: {
       h: 'Things people ask Nitro',
       list: [
         ['Can I get around it?', 'Yes. You can always switch the app off or remove it. It’s your phone. Nitro only stands there because you asked him to.'],
         ['What if I really need an app?', 'Every shield on an app has an emergency button, once a day. Don’t pick apps that have to open at once for your safety or your health.'],
+        ['What happens after the free month?', 'He keeps guarding one app, and you pick which. For as long as you like, for nothing. Nothing is charged. We don’t even have your payment details.'],
         ['Is there an iPhone version?', 'Not yet. Android first. One thing at a time, he’s good at that.'],
         ['How old do I have to be?', '16 or older.'],
         ['Does it work on every phone?', 'On Android 9 and up. Some phones stop apps to save battery. The app shows you what to do about it, but we can’t promise he’s always on time.'],

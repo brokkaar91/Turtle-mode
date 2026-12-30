@@ -114,24 +114,35 @@ Google noemt dit **Foreground service permissions**, soort **Special use**.
 
 ## 5. Producten
 
-**Monetize with Play → Products.** Kan pas als er een app-bestand is geüpload. De ID's moeten **precies** zo heten, anders vindt de app ze niet. De prijzen zijn die van stap 4.
+**Monetize with Play → Products.** Kan pas als er een app-bestand is geüpload. De ID's moeten **precies** zo heten, anders vindt de app ze niet. Het zijn er twee. Een
+jaarabonnement en een aanbieding horen er niet bij, en ook geen gratis proefperiode: de gratis maand zit in de app zelf, en Google hoeft er niets van te weten.
 
-**Subscriptions → Create subscription**
+**One-time products → Create one-time product** (één keer betalen)
+
+| Vak | Invullen |
+|---|---|
+| Product ID | `turtle_lifetime` |
+| Name | `Protecturtle Premium, paid once` |
+| Description | `Nitro guards all your apps. No subscription, nothing renews.` |
+| Purchase option | ID `once`, soort **Buy** |
+| Price | Netherlands **€ 24,99**, daarna **Activate** |
+
+**Subscriptions → Create subscription** (per maand)
 
 | Vak | Invullen |
 |---|---|
 | Product ID | `turtle_premium` |
 | Name | `Protecturtle Premium` |
 | Benefits | `Nitro guards all your apps` · `One deal for all your apps` · `Turtle mode for everything at once` (geen prijs en geen "gratis maand": dat mag daar niet) |
-| Base plan 1 | ID `yearly`, Auto-renewing, 1 jaar, prijs per jaar, daarna **Activate** |
-| Base plan 2 | ID `monthly`, Auto-renewing, 1 maand, prijs per maand, daarna **Activate** |
-| Add offer, bij `yearly` | ID `first-month`, **New customer acquisition**, fase **Free trial** van **30 days**, daarna **Activate** |
+| Base plan | ID `monthly`, **Auto-renewing**, 1 maand, Netherlands **€ 2,99**, daarna **Activate** |
+| Offer | geen |
 
-**One-time products → Create product**
+**Kijk de prijs na.** Vul je bij Google één bedrag in voor alle landen tegelijk, dan rekent hij dat als bedrag zonder btw en komt de btw er nog bij. Bij **Netherlands** moet de
+klant € 24,99 en € 2,99 zien. Staat er iets anders, tik dan op het potloodje naast Netherlands en vul het bedrag daar in.
 
-| Vak | Invullen |
-|---|---|
-| Product ID | `turtle_lifetime` |
-| Title | `Premium for life` |
-| Description | `All your apps guarded, for good. Paid once.` |
-| Price | de prijs voor altijd, daarna **Activate** |
+Zet de Nederlandse naam en beschrijving er als vertaling bij: `Protecturtle Premium, één keer betaald` met `Nitro bewaakt al je apps. Geen abonnement, er wordt niets verlengd.`
+
+## 6. De landen
+
+**Test and release → Production → Countries / regions.** Kies voor de start alleen **Netherlands**. Zo zien we eerst of de app en de prijs kloppen. Andere landen zet je er later in
+één tik bij.
