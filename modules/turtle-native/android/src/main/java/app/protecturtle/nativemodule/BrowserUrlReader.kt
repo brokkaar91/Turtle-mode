@@ -3,12 +3,12 @@ package app.protecturtle.nativemodule
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
- * Browser AI (SPEC.md §3, module, default OFF).
+ * Closed websites: the rabbit holes, the back door, gambling and 18+ sites, and
+ * Browser AI.
  *
- * Reads the HOST out of the browser's URL bar, and nothing else — not the page,
- * not the tab list, not what the user types beyond the address itself. Only the
- * browser packages listed here are ever inspected, and only while the module is
- * on.
+ * Reads the HOST out of the browser's address bar, and nothing else: not the
+ * page, not the tab list, and not what someone is typing there. Only the
+ * browsers listed here are ever looked at, and only while a website is closed.
  */
 object BrowserUrlReader {
 
@@ -26,23 +26,31 @@ object BrowserUrlReader {
 
   fun isBrowser(packageName: String): Boolean = URL_BAR_IDS.containsKey(packageName)
 
-  /** The host shown in the URL bar, or null when it cannot be read. */
+  /** Chrome's page for a new tab has a search box instead of an address bar. */
+  private const val NEW_TAB_BOX = ":id/search_box_text"
+
+  /**
+   * The host in the address bar. Empty when there is none: a new tab, a search.
+   * Null when nothing can be said: no bar on screen (a video over the whole
+   * screen), or someone is typing in it. That is not a page they are on yet, and
+   * a browser fills in "reddit.com" after three letters.
+   */
   fun readHost(root: AccessibilityNodeInfo, packageName: String): String? {
     val ids = URL_BAR_IDS[packageName] ?: return null
     for (id in ids) {
       val nodes = root.findAccessibilityNodeInfosByViewId(id)
       try {
-        for (node in nodes) {
-          val text = node.text?.toString()?.trim().orEmpty()
-          if (text.isEmpty()) continue
-          hostOf(text)?.let { return it }
-        }
+        if (nodes.any { it.isFocused }) return null
+        if (nodes.isNotEmpty()) return nodes.firstNotNullOfOrNull { hostOf(it.text?.toString().orEmpty()) }.orEmpty()
       } finally {
         @Suppress("DEPRECATION")
         nodes.forEach { it.recycle() }
       }
     }
-    return null
+    val box = root.findAccessibilityNodeInfosByViewId(packageName + NEW_TAB_BOX)
+    @Suppress("DEPRECATION")
+    box.forEach { it.recycle() }
+    return if (box.isEmpty()) null else ""
   }
 
   /**

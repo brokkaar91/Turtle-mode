@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "privacy": {
   "title": { "en": "Privacy", "nl": "Privacy" },
   "intro": {
@@ -23,14 +23,14 @@
     "list": {
      "en": [
       "Usage access: Android’s own count of how long each app was open.",
-      "Accessibility: which app is in front, so that your shield can come up. Never what you read or type, and it never taps for you. Only if you close a website yourself does it also read the address in your browser’s address bar. It compares that on your phone, and does not keep it.",
+      "Accessibility: which app is in front, so that your shield can come up. Never what you read or type, and it never taps for you. Only if you close websites yourself, or the back door (the website of an app in your agreement, like tiktok.com), does it also read the address in your browser’s address bar. It compares that on your phone. All it remembers is that a shield came up, and for which site on your own list. It does not keep any other address.",
       "Show on top of other apps: only as a backup, for when accessibility is off.",
       "The list of apps on your phone: so that you can choose from it.",
       "Notifications: only if you say yes."
      ],
      "nl": [
       "Gebruiksgegevens: de telling van Android zelf, hoelang elke app open was.",
-      "Toegankelijkheid: welke app er open is, zodat je schild op tijd komt. Nooit wat je leest of typt, en de app tikt nooit voor je. Alleen als je zelf een website dichtzet, leest hij ook het adres in de adresbalk van je browser. Dat vergelijkt hij op je telefoon, en hij bewaart het niet.",
+      "Toegankelijkheid: welke app er open is, zodat je schild op tijd komt. Nooit wat je leest of typt, en de app tikt nooit voor je. Alleen als je zelf websites dichtzet, of de achterdeur (de website van een app uit je afspraak, zoals tiktok.com), leest hij ook het adres in de adresbalk van je browser. Dat vergelijkt hij op je telefoon. Hij onthoudt alleen dat er een schild kwam, en voor welke site van je eigen lijst. Andere adressen bewaart hij niet.",
       "Over andere apps heen verschijnen: alleen als reserve, voor als toegankelijkheid uit staat.",
       "De lijst met apps op je telefoon: zodat je er een paar kunt kiezen.",
       "Meldingen: alleen als je ja zegt."

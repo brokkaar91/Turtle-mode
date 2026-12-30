@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassButton, Icon, PrimaryButton, Reveal, ScreenBackground, TalkSheet, TextButton, guardDate } from '@/components';
+import { useTurtleName } from '@/game/store';
 import { tr, trCount } from '@/i18n';
 import { formatClock } from '@/lib/format';
 import { KEY_LENGTH, keyWaitUntil, offAt, requestOff, settle, tryKey } from '@/lib/siteGuard';
@@ -20,6 +21,7 @@ import { Turtle } from '@/turtle';
 export default function SiteKeyScreen() {
   const { c, t } = useTheme();
   const insets = useSafeAreaInsets();
+  const turtle = useTurtleName();
   const params = useLocalSearchParams<{ demo?: string }>();
   const stored = useSiteGuard((s) => s.guard);
   const loaded = useSiteGuard((s) => s.loaded);
@@ -67,9 +69,9 @@ export default function SiteKeyScreen() {
   }
 
   function switchOffLater() {
-    Alert.alert(tr('Switch off in 24 hours?'), tr('The lock ends 24 hours from now. Until then you can still change your mind.'), [
-      { text: tr('Keep it locked'), style: 'cancel' },
-      { text: tr('Switch off in 24 hours'), onPress: () => void save(requestOff(guard, Date.now())) },
+    Alert.alert(tr('Ask {turtle} to get up?', { turtle }), tr('That takes him 24 hours. He is a turtle. Until then you can still change your mind.'), [
+      { text: tr('Stay put'), style: 'cancel' },
+      { text: tr('Get up'), onPress: () => void save(requestOff(guard, Date.now())) },
     ]);
   }
 
@@ -83,12 +85,12 @@ export default function SiteKeyScreen() {
             </View>
             <Reveal play={done} delay={900} style={styles.top}>
               <Text accessibilityRole="header" style={[t.display, styles.title, { color: c.textPrimary }]}>{tr('The lock is off.')}</Text>
-              <Text style={[t.body, { color: c.textSecondary }]}>{tr('The switches stay on until you switch them off yourself, in Websites.')}</Text>
+              <Text style={[t.body, { color: c.textSecondary }]}>{tr('{turtle} stays put until you send him away yourself, at your rabbit holes.', { turtle })}</Text>
             </Reveal>
           </View>
           <Reveal play={done} delay={1300} style={styles.actions}>
             <PrimaryButton label={tr('Leave this site')} onPress={() => void (params.demo ? router.back() : leavePause('home'))} />
-            <TextButton label={tr('Go to Websites')} onPress={() => (params.demo ? router.back() : leavePauseTo('/settings/sites'))} />
+            <TextButton label={tr('To my rabbit holes')} onPress={() => (params.demo ? router.back() : leavePauseTo('/settings/sites'))} />
           </Reveal>
         </View>
       </ScreenBackground>
@@ -102,7 +104,7 @@ export default function SiteKeyScreen() {
           <TextButton label={tr('‹ Back')} onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
           <Text accessibilityRole="header" style={[t.display, styles.title, { color: c.textPrimary }]}>{tr('Really need it?')}</Text>
           <Text style={[t.body, { color: c.textSecondary }]}>
-            {friend ? tr('Then ask {name} for your key. You can still decide not to.', { name: friend }) : tr('No one holds a key. Switching off takes 24 hours.')}
+            {friend ? tr('Then ask {name} for your key. You can still decide not to.', { name: friend }) : tr('Nobody has a key. You can still ask {turtle} to get up. That takes him 24 hours.', { turtle })}
           </Text>
         </View>
 
@@ -161,9 +163,9 @@ export default function SiteKeyScreen() {
             </View>
           </Pressable>
           {switchOffAt ? (
-            <Text style={[t.caption, { color: c.amber, textAlign: 'center' }]}>{tr('Switches off on {date}.', { date: guardDate(switchOffAt, true) })}</Text>
+            <Text style={[t.caption, { color: c.amber, textAlign: 'center' }]}>{tr('{turtle} is getting up. Done on {date}.', { turtle, date: guardDate(switchOffAt, true) })}</Text>
           ) : (
-            <TextButton label={friend ? tr('Can’t reach {name}? Switch off takes 24 hours', { name: friend }) : tr('Switch off · takes 24 hours')} onPress={switchOffLater} />
+            <TextButton label={friend ? tr('Can’t reach {name}? Ask {turtle} to get up · 24 hours', { name: friend, turtle }) : tr('Ask him to get up · takes 24 hours')} onPress={switchOffLater} />
           )}
         </View>
       </ScrollView>

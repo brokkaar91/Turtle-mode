@@ -21,7 +21,7 @@ import android.view.accessibility.AccessibilityEvent
  * TYPE_WINDOW_STATE_CHANGED tells us which package came to the front, which is
  * all Protecturtle needs for the shield. Window CONTENT is only looked at for the
  * handful of packages in ForegroundBus.contentReadingPackages, which is empty
- * unless the user blocks a website or switched on Browser AI (CLAUDE.md rule 2).
+ * unless the user closed a website or the back door (CLAUDE.md rule 2).
  *
  * What this service never does: read text the user types, read messages, look at
  * how someone scrolls, tap, scroll or type in another app, or send anything anywhere.
@@ -105,6 +105,7 @@ class TurtleAccessibilityService : AccessibilityService() {
     ForegroundBus.reset()
     registerScreenOff()
     StoppedNotice.clear(this)
+    ForegroundBus.lookAtAddress = { browser -> inspectContent(browser) }
     if (SettingsLauncher.shouldComeBack()) comeBack()
     ForegroundBus.publishServiceChange()
     lookAtWhatIsOpen()
@@ -236,9 +237,8 @@ class TurtleAccessibilityService : AccessibilityService() {
   /**
    * Look at the open screen of an app the user asked us to watch closely.
    *
-   * One thing is read and nothing else: the host in a browser's URL bar (Site
-   * block, Browser AI). The node tree is walked to a bounded depth and every
-   * node is recycled.
+   * One thing is read and nothing else: the host in a browser's address bar.
+   * Every node is recycled.
    */
   private fun inspectContent(packageName: String) {
     val root = rootInActiveWindow ?: return
@@ -293,6 +293,7 @@ class TurtleAccessibilityService : AccessibilityService() {
 
   override fun onUnbind(intent: android.content.Intent?): Boolean {
     isRunning = false
+    ForegroundBus.lookAtAddress = null
     dropPill()
     unregisterScreenOff()
     ForegroundBus.publishServiceChange()

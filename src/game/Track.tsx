@@ -32,7 +32,7 @@ export default function Track({ play }: { play: PlayNow }) {
   // The finish is what the hare will have on Sunday night; past it there is more beach.
   const goal = Math.max(play.game.hare, play.mine, hare, 1);
   const label = tr('You have {mine} shells, {name} has {his}', { mine: play.mine, name: runnerName('hare', play.name), his: hare });
-  const [sky, sea, wave, sand, wet] = isNight ? ['#12324C', '#0F4B63', '#1A6B80', '#5A4A37', '#6C5A44'] : ['#DDF5FF', '#8FE0EA', '#BFF0F2', '#FBE5B4', '#F3D596'];
+  const sky = isNight ? '#12324C' : '#DDF5FF';
   return (
     <View accessible accessibilityLabel={label} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.frame, { borderColor: c.glassBorder, height: width > 0 ? H * k : undefined, aspectRatio: width > 0 ? undefined : W / H }]}>
       {width > 0 ? (
@@ -40,16 +40,16 @@ export default function Track({ play }: { play: PlayNow }) {
           <Svg width={width} height={H * k} viewBox={`0 0 ${W} ${H}`}>
             <Rect width={W} height={H} fill={sky} />
             {isNight ? <Circle cx={306} cy={26} r={13} fill="#FFE38A" /> : <Circle cx={306} cy={26} r={15} fill="#F8CB3A" />}
-            <Path d="M0 46C40 38 70 54 110 46C150 38 180 54 220 46C260 38 300 54 360 44V90H0Z" fill={sea} />
-            <Path d="M0 62C40 56 70 68 110 62C150 56 180 68 220 62C260 56 300 68 360 60V78C300 84 260 74 220 78C180 84 150 72 110 78C70 84 40 72 0 78Z" fill={wave} />
-            <Path d="M0 76C50 66 90 82 140 74C200 66 250 82 360 70V210H0Z" fill={sand} />
-            <Path d="M0 134C90 124 180 140 360 126V134C200 146 90 134 0 143Z" fill={wet} />
+            <Path d="M0 46C40 38 70 54 110 46C150 38 180 54 220 46C260 38 300 54 360 44V90H0Z" fill={c.sea} />
+            <Path d="M0 62C40 56 70 68 110 62C150 56 180 68 220 62C260 56 300 68 360 60V78C300 84 260 74 220 78C180 84 150 72 110 78C70 84 40 72 0 78Z" fill={c.foam} />
+            <Path d="M0 76C50 66 90 82 140 74C200 66 250 82 360 70V210H0Z" fill={c.sand} />
+            <Path d="M0 134C90 124 180 140 360 126V134C200 146 90 134 0 143Z" fill={c.wetSand} />
             {Array.from({ length: 7 }, (_, i) => {
               const x = START + ((FINISH - START) * (i + 1)) / 7;
-              return <Circle key={i} cx={x} cy={LANES.me + 14} r={3.4} fill={i < play.weekday ? '#8FDB12' : wet} />;
+              return <Circle key={i} cx={x} cy={LANES.me + 14} r={3.4} fill={i < play.weekday ? '#8FDB12' : c.wetSand} />;
             })}
-            <Ellipse cx={20} cy={194} rx={9} ry={3} fill={wet} />
-            <Ellipse cx={338} cy={150} rx={8} ry={2.6} fill={wet} />
+            <Ellipse cx={20} cy={194} rx={9} ry={3} fill={c.wetSand} />
+            <Ellipse cx={338} cy={150} rx={8} ry={2.6} fill={c.wetSand} />
             <Path d="M314 60V192" stroke="#10243E" strokeWidth={6.5} strokeLinecap="round" />
             <Path d="M314 60V192" stroke="#C98A4B" strokeWidth={3} strokeLinecap="round" />
             {Array.from({ length: 12 }, (_, i) => <Rect key={i} x={318 + (i % 2) * 7} y={62 + Math.floor(i / 2) * 7} width={7} height={7} fill={(Math.floor(i / 2) + i) % 2 ? '#FFFFFF' : '#10243E'} />)}

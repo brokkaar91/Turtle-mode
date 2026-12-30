@@ -3,7 +3,9 @@ package app.protecturtle.nativemodule
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Browser
 import android.util.Log
 
 /**
@@ -59,6 +61,35 @@ class PauseActivity : Activity() {
       }
       context.startActivity(home)
     }
+
+    /**
+     * "New tab" on the shield over a website: an empty page in that browser. The
+     * closed site stays behind in its own tab, untouched; without this it is the
+     * first thing there again with every opening of the browser. Our own id goes
+     * along, so the browser uses the same empty tab the next time. False when
+     * this browser will not open one.
+     */
+    fun openEmptyTab(context: Context, browser: String): Boolean {
+      val page = if (browser == FIREFOX) FIREFOX_HOME else "about:blank"
+      val intent = Intent(Intent.ACTION_VIEW, Uri.parse(page)).apply {
+        setPackage(browser)
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        putExtra(Browser.EXTRA_APPLICATION_ID, context.packageName)
+      }
+      return try {
+        context.startActivity(intent)
+        isShowing = false
+        true
+      } catch (t: Throwable) {
+        Log.w(ForegroundBus.TAG, "No empty tab in $browser: ${t.message}")
+        false
+      }
+    }
+
+    private const val FIREFOX = "org.mozilla.firefox"
+
+    /** Firefox does not take an empty page from another app; this is its own address for its start page. */
+    private const val FIREFOX_HOME = "fenix://home"
 
     /**
      * Close the pause and leave the user where they were — which, since we

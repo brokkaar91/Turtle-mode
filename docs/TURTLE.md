@@ -82,8 +82,26 @@ Dat heeft iedereen. Elk gekleurd woord is een knop. Met de **+** kies je regels 
 - Een eigen limiet zit altijd **binnen** het totaal. Is het totaal op, dan is alles dicht.
 - Strenger geldt meteen, ruimer pas de volgende dag. Een dag begint om 06:00.
 - Alleen de tijd die je echt in een app zit telt. Ben je binnen een minuut terug, dan komt er geen nieuw schild.
-- Los daarvan: **turtle mode** (alles even dicht), **vaste tijden** (Studeren op werkdagen van 9 tot 12) en **websites**.
+- Los daarvan: **turtle mode** (alles even dicht), **vaste tijden** (Studeren op werkdagen van 9 tot 12), en **konijnenholen en de achterdeur** voor websites (hieronder).
 - De noodknop staat op elk schild, één keer per dag voor alles samen. Niet op gok- en 18+ sites.
+
+## Konijnenholen en de achterdeur
+
+Geoff, 2026-12-30: "Die websites blokkeren moet anders het moet voor jongeren zijn.. kom met iets wat met deze nieuwe app klopt." Daarvoor was het een lijst met
+adressen en schakelaars. Nu is het een stukje strand, onder **Afspraak**.
+
+- **Een konijnenhol** is een site waar je even in kijkt, en waar je twee uur later weer uit kruipt. Hugo de haas graaft ze ("Hazen graven geen holen. Hugo wel."). Tik op een
+  hol en je schildpad gaat erop zitten: die site is dicht. Nog een tik en hij stapt eraf. De bekendste liggen er al (`src/data/sites.ts`), en met de **+** maak je er
+  zelf een.
+- **De achterdeur.** Wie TikTok dichtzet, gaat naar tiktok.com. Met de achterdeur dicht telt de website van een app gewoon mee met die app: hetzelfde schild, dezelfde
+  minuten. YouTube Music en YouTube Studio blijven open.
+- **Twee diepe holen:** gokken en 18+, in één tik. Daar kan een slot op, voor 7, 30 of 90 dagen of voor altijd. Er weer af gaat alleen met de sleutel van een vriend, of na
+  24 uur wachten. En er staat altijd bij met wie je kunt praten.
+- Op het schild van een konijnenhol staan twee uitwegen: **Nieuw tabblad** (je browser gaat verder zonder die site) en na het ademen **Toch openen**, tien minuten lang.
+- **Hoe hij het weet:** hij leest alleen het adres in de adresbalk, en alleen zolang er iets dicht is. Nooit de pagina. Het werkt in Chrome, Samsung Internet, Firefox,
+  Brave en Edge. Zonder "Zie welke app opent" kan het niet, en dat zegt het scherm er dan bij.
+- Heeft Android de app gesloten, dan let het deel in Kotlin zelf op de adressen (`ForegroundBus.kt`) en roept het de app erbij.
+- Alles hiervan is gratis (`src/lib/premium.ts`).
 
 ## Wat de schildpad laat zien
 
@@ -94,7 +112,10 @@ Dat heeft iedereen. Elk gekleurd woord is een knop. Met de **+** kies je regels 
 | Op voor vandaag | Hij kruipt in zijn schild, bordje "Dicht" | Goud |
 | Nacht | Hij slaapt met een slaapmuts | Blauw |
 | Turtle mode of een vaste tijd | Hij houdt de wacht | Blauw |
-| Een app of site die altijd dicht blijft | Hij houdt de wacht, met een slot | Koraal |
+| Een app die altijd dicht blijft | Hij houdt de wacht, met een slot | Koraal |
+| Een konijnenhol | Hij zit erop, met Hugo's oren er nog uit | Goud |
+| Gokken of 18+ | Hij zit erop, met een slot als jij dat koos | Koraal |
+| De website van een app (de achterdeur) | Hetzelfde als bij die app, met de deur achter hem | Zoals bij de app |
 
 Elke situatie heeft één vast beeld, dat nooit wisselt (Geoff, 2026-12-24).
 
@@ -165,6 +186,7 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 ## Waar het staat
 
 - `src/lib/deal.ts`: de regels van de afspraak. `src/deal/`: de zinnen, hun woorden en de vensters.
+- `src/holes/`: het strand met de konijnenholen en de achterdeur. `src/lib/sites.ts`: welk adres bij welk hol of welke app hoort.
 - `src/game/`: het spel. `rules.ts` rekent, `store.ts` bewaart, `words.ts` heeft de namen, `Track.tsx` tekent de race.
 - `src/turtle/`: de schildpad en alle kleine tekeningen als vormen, met tien schilden (`skins.ts`). `<Turtle pose="guard" drain={0.4} />` laat
   zijn schild leeglopen.

@@ -249,10 +249,39 @@ let bad = 0, n = 0, turn = 0;
       await m.go('/week'); await m.see('op dag één nog geen schildje', /Je eerste schildje komt (morgen|na)/);
       await m.go('/more'); await m.tap(/Test: vijf weken later/, 'switch'); await m.go('/week'); await m.see('met de schakelaar een volle maand', [/dagen gelukt/, /koos je voor iets anders/]); await m.go('/race'); await m.see('en een race met prijzen', [/Rang \d+ van 10/, /Eerdere races/]);
     }),
-    walk('Een website', `${day}14:30:00+01:00`, '', async (m) => {
-      await m.go('/settings/sites'); await m.p.getByPlaceholder('reddit.com').fill('reddit.com'); await m.tap(/Website toevoegen/); await m.see('hij staat op de lijst', /reddit\.com \| De hele dag dicht/);
-      await m.open('com.android.chrome'); await m.p.evaluate(() => window.phone.browse('www.reddit.com')); await m.settle(); await m.see('schild voor de site', [/reddit\.com/, /Haal even adem/, /Noodgeval/]);
-      await m.leave(/Iets anders doen/); await m.go('/settings/sites'); await m.tap(/reddit\.com weer openen/); await m.open('com.android.chrome'); await m.p.evaluate(() => window.phone.browse('www.reddit.com')); await m.settle(); await m.see('van de lijst: geen schild', /Een website dichtzetten/, /Haal even adem/);
+    walk('Een konijnenhol', `${day}14:30:00+01:00`, '&holes=0', async (m) => {
+      const site = async (host) => { await m.p.evaluate((h) => window.phone.browse(h), host); await m.settle(); }, hole = (name) => m.tap(name, 'switch');
+      await m.go('/deal'); await m.see('Afspraak wijst de weg', [/Websites/, /De achterdeur staat nog open/]); await m.tap(/Websites/);
+      await m.see('het strand met de holen', [/Konijnenholen/, /Tik op een hol\. Nitro gaat erop zitten/, /Hazen graven geen holen\. Hugo wel/, /Reddit/, /Twee diepe holen/]);
+      await hole(/^Reddit dichtzetten/); await hole(/^Pinterest dichtzetten/); await m.see('twee tegelijk', /Nitro zit op 2 holen tegelijk/);
+      await m.open('com.android.chrome'); await site('www.nu.nl'); await m.see('een andere site: niets', /Konijnenholen/, /Haal even adem|Nitro zit erop\./);
+      await site('www.reddit.com'); await m.see('daar zit hij', [/reddit\.com/, /Konijnenhol, dicht/, /Nitro zit erop\./, /En Hugo zit er nog in/, /Noodgeval/, /Nieuw tabblad/]);
+      m.ok('toch openen kan nog niet', await m.p.getByRole('button', { name: /Toch openen/ }).last().isDisabled(), 'al te tikken');
+      await m.tap(/Nieuw tabblad/); await m.go('/settings/sites'); await m.see('een leeg tabblad: hij is weg', /Hugo wel|holen tegelijk/, /Nitro zit erop\./);
+      await m.wait(1); await site('old.reddit.com'); await m.see('ook op een ander adres van die site', [/reddit\.com/, /Nitro zit erop\./]); await m.wait(0.3); await m.tap(/Toch openen/);
+      await m.wait(1); await site('www.nu.nl'); await site('www.reddit.com'); await m.see('tien minuten lang open', /./, /Nitro zit erop\./); await site('www.nu.nl'); await m.wait(10); await site('www.reddit.com'); await m.see('en dan zit hij er weer', /Nitro zit erop\./); await m.leave(/Iets anders doen/);
+      await m.go('/settings/sites'); await hole(/^Reddit dichtzetten/); await m.wait(1); await m.open('com.android.chrome'); await site('www.reddit.com'); await m.see('hij is opgestaan: geen schild', /./, /Nitro zit erop\./);
+      await m.go('/settings/sites'); await m.tap(/Zelf een site dichtzetten/); await m.see('een eigen hol', /Waar blijf jij altijd hangen\?/); await m.p.getByPlaceholder('voorbeeld.nl').fill('hallo'); await m.tap(/Zet deze site dicht/); await m.see('dat is geen adres', /Dat is nog geen adres/);
+      await m.p.getByPlaceholder('voorbeeld.nl').fill('https://www.marktplaats.nl/q/fiets'); await m.tap(/Zet deze site dicht/); await m.see('hij zit erop', [/marktplaats\.nl/, /Nitro zit op 2 holen tegelijk/]);
+      await m.open('com.android.chrome'); await site('www.marktplaats.nl'); await m.see('en hij doet het', [/marktplaats\.nl/, /Nitro zit erop\./]);
+    }),
+    walk('De achterdeur', `${day}14:30:00+01:00`, '&plans=0', async (m) => {
+      const site = async (host) => { await m.p.evaluate((h) => window.phone.browse(h), host); await m.settle(); };
+      await m.open('com.android.chrome'); await site('www.tiktok.com'); await m.see('hij staat nog open: geen schild', /./, /Haal even adem/);
+      await m.go('/settings/sites'); await m.see('het aanbod', /tiktok\.com|instagram\.com/); await m.tap(/Achterdeur dicht/, 'switch'); await m.see('dicht, met uitleg', /In je browser geldt nu dezelfde afspraak, met dezelfde minuten/);
+      await m.wait(1); await site('www.nu.nl'); await site('www.tiktok.com'); await m.see('hetzelfde schild als bij de app', [/tiktok\.com/, /Haal even adem/, /Nog 37 minuten vandaag/, /Dit is de achterdeur\. Nitro was er eerder\./, /Nieuw tabblad/]);
+      await m.wait(0.15); await m.tap(/Open voor 10 min/); await m.wait(5); await m.open(TT); await m.go('/today'); await m.see('van de site naar de app: geen nieuw schild', /Nog over vandaag/, /Haal even adem/);
+      await m.home(); await m.see('de minuten op de site tellen mee', [/TikTok \| (21|22) min/, /3[12] min \| van je 90/]);
+      await m.wait(2); await m.open('com.android.chrome'); await site('www.instagram.com'); await m.see('de site van een andere app heeft zijn eigen schild', [/instagram\.com/, /Haal even adem/]); await m.wait(0.15); await m.tap(/Open voor 10 min/); await m.wait(10.1);
+      await m.see('ook daar komt hij na tien minuten', [/10 minuten achter elkaar/, /Nog 2[12] minuten vandaag/]); await m.tap(/Nieuw tabblad/); await m.go('/today'); await m.wait(5); await m.see('op een nieuw tabblad telt niets', /2[12] min \| van je 90/);
+    }),
+    walk('Een diep hol, met een slot', `${day}14:30:00+01:00`, '&holes=0', async (m) => {
+      const site = async (host) => { await m.p.evaluate((h) => window.phone.browse(h), host); await m.settle(); };
+      await m.go('/settings/sites'); await m.tap(/Goksites dichtzetten/, 'switch'); await m.see('hij zit erop, en er kan een slot op', [/Slot erop\?/, /Om twee uur ’s nachts misschien niet/, /Praat met iemand/]);
+      await m.tap(/Zet 30 dagen vast/); await m.see('het slot zit erop', [/Op slot tot/, /Nitro blijft zitten, wat je ook tikt/]);
+      await m.tap(/Goksites dichtzetten/, 'switch'); await m.see('een tik doet nu niets', [/Op slot tot/, /Nitro blijft zitten/]);
+      await m.open('com.android.chrome'); await site('www.bet365.com'); await m.see('het schild noemt de site niet', [/Nitro zit erop\./, /Op slot tot/, /Praat met iemand/, /Nieuw tabblad/], /bet365|Noodgeval|Toch openen/i); await m.leave(/Iets anders doen/);
+      await m.go('/settings/sites'); await m.tap(/Vraag of hij opstaat/); await m.see('dat duurt een dag', [/Nitro staat op\. Hij is klaar op/, /Blijf toch maar zitten/]); await m.wait(60 * 24 + 1); await m.go('/deal'); await m.go('/settings/sites'); await m.see('en dan is hij eraf', /Twee diepe holen/, /Op slot tot/);
     }),
     walk('Alles verwijderen', `${day}14:30:00+01:00`, '&name=Flash&skin=coral', async (m) => {
       await m.go('/more'); await m.tap(/Alles verwijderen/); await m.settle(); const t = await m.text(); m.ok('weer bij het begin', /Traag wint\.|Alles verwijderen/.test(t), t);

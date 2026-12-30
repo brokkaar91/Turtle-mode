@@ -1,3 +1,5 @@
+import { Alert } from 'react-native';
+
 // A made-up phone: apps, a usage log that goes back ten days (as Android's does), and permissions from the URL.
 const q = new URLSearchParams(window.location.search);
 const get = (k, d) => q.get(k) ?? window.sessionStorage.getItem('p_' + k) ?? d;
@@ -20,6 +22,9 @@ export const cfg = {
   empty: get('empty', '0') === '1',
   done: get('done', '0') === '1',
   friend: get('friend', ''),
+  // holes=reddit.com,nu.nl: which sites are closed ('0' for none). door=1: the back door is closed too.
+  holes: get('holes', 'reddit.com,9gag.com'),
+  door: get('door', '0') === '1',
   // used=0 for a fresh day. plans: 0 for none, now for one that runs (nowlocked: locked). quiet: minutes of "Quiet time" that runs.
   used: get('used', '1') !== '0',
   // used=all: every time of today is used up.
@@ -116,8 +121,10 @@ window.phone = {
   open(pkg) { front = pkg; report(pkg, 'accessibility'); },
   home() { front = null; report('home.screen', 'home'); },
   off() { front = null; report('screen.off', 'screen'); },
-  browse(host) { tell('onBrowserUrl', { packageName: 'com.android.chrome', host, timestamp: Date.now() }); },
+  browse(host) { front = 'com.android.chrome'; tell('onBrowserUrl', { packageName: 'com.android.chrome', host, timestamp: Date.now() }); },
 };
+// A browser knows no such question; the last button is the one that goes on (walk.js always says yes).
+Alert.alert = (title, message, buttons = []) => { if (window.confirm([title, message].filter(Boolean).join('\n'))) buttons[buttons.length - 1]?.onPress?.(); };
 export const phone = {
   async start() {}, async stop() {},
   async getPermissionStatus() { return perms(); },
@@ -130,7 +137,8 @@ export const phone = {
   // The app was still open behind the shield, and says so.
   async closePause() { const pkg = front; setTimeout(() => { if (pkg && front === pkg) report(pkg, 'accessibility'); }, 50); },
   async consumePendingPause() { return null; },
-  async setWatchedPackages(packages) { watched = packages; }, async setWakeRules() {}, async setQuietUntil() {}, async setGuardRules() {}, async setContentReadingPackages() {},
+  async setWatchedPackages(packages) { watched = packages; }, async setWakeRules() {}, async setQuietUntil() {}, async setGuardRules() {}, async setContentReadingPackages() {}, async consumeDoorLeft() { return null; },
+  async openEmptyTab() { setTimeout(() => window.phone.browse(''), 50); return true; },
   async scheduleDeepPause() {}, async cancelDeepPause() {}, 
   async scheduleCheck(pkg, at) { clearTimeout(check); check = setTimeout(() => { if (front === pkg) report(pkg, 'timer'); }, Math.max(0, at - Date.now())); }, async cancelCheck() { clearTimeout(check); },
   async getOemName() { return get('maker', 'samsung'); },

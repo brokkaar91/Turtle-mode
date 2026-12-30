@@ -4,6 +4,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { BRAND_ICONS } from '@/data/brandIcons';
+import { siteLogo } from '@/lib/sites';
 import { useAppIcons } from '@/store/icons';
 import { useTheme } from '@/theme';
 import Icon from './Icon';
@@ -11,8 +12,10 @@ import Icon from './Icon';
 /**
  * An app's own icon from the phone; for well-known apps the phone has no icon
  * for (not installed, or still loading), the built-in one; otherwise its
- * first letter, once the phone's icons are in. A website gets a globe. Decorative: the row or
- * button around it carries the name for screen readers.
+ * first letter, once the phone's icons are in. A website (`label` is its address)
+ * gets its own logo or its first letter; without an address, a globe: then it is
+ * nobody's business which one it is. Decorative: the row or button around it
+ * carries the name for screen readers.
  */
 export default function AppIcon({
   packageName,
@@ -45,7 +48,9 @@ export default function AppIcon({
       />
     );
   }
-  const brand = site ? undefined : BRAND_ICONS[packageName];
+  const known = site && label ? siteLogo(label) : null;
+  const logo = site ? known?.apps.find((p) => BRAND_ICONS[p]) : packageName;
+  const brand = logo ? BRAND_ICONS[logo] : undefined;
   if (brand) {
     const glyph = Math.round(size * 0.58);
     return (
@@ -80,13 +85,13 @@ export default function AppIcon({
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.fallback,
-        { width: size, height: size, borderRadius: radius, backgroundColor: c.accentTint, borderColor: c.glassBorder },
+        { width: size, height: size, borderRadius: radius, backgroundColor: known?.colors?.bg ?? c.accentTint, borderColor: known?.colors ? 'transparent' : c.glassBorder },
       ]}
     >
-      {site ? (
+      {site && !label ? (
         <Icon name="globe" size={Math.round(size * 0.5)} color={c.link} />
-      ) : !loaded ? null : (
-        <Text style={[t.heading, { fontSize: Math.round(size * 0.42), lineHeight: Math.round(size * 0.5), color: c.textPrimary }]}>
+      ) : !loaded && !site ? null : (
+        <Text allowFontScaling={false} style={[t.heading, { fontSize: Math.round(size * 0.42), lineHeight: Math.round(size * 0.5), color: known?.colors?.fg ?? c.textPrimary }]}>
           {label.charAt(0).toUpperCase()}
         </Text>
       )}

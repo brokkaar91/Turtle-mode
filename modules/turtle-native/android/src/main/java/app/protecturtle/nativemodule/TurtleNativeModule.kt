@@ -189,6 +189,9 @@ class TurtleNativeModule : Module() {
     /** "Let it go": send the user home. The other app is never force-stopped. */
     AsyncFunction("goHome") { PauseActivity.goHome(context) }
 
+    /** "New tab" on the shield over a website. False when that browser will not open an empty one. */
+    AsyncFunction("openEmptyTab") { browser: String -> PauseActivity.openEmptyTab(context, browser) }
+
     /**
      * "Open anyway" and every other way of choosing the app: step our task back
      * so the app the user opened, still running behind us, is in front again.
@@ -201,6 +204,9 @@ class TurtleNativeModule : Module() {
     AsyncFunction("consumePendingPause") { ForegroundBus.consumePendingPause() }
 
     AsyncFunction("hasPendingPause") { ForegroundBus.hasPendingPause() }
+
+    /** When a browser went on to another address than the website of an app, while no JavaScript was running (ms), or null. */
+    AsyncFunction("consumeDoorLeft") { ForegroundBus.consumeDoorLeft(context)?.toDouble() }
 
     /**
      * The packages the user selected. Anything else is not reported at all, so
@@ -222,14 +228,14 @@ class TurtleNativeModule : Module() {
       ForegroundBus.setQuietUntil(context, packageName, untilMs.toLong())
     }
 
-    /** Gambling and adult site rules (src/lib/siteCategories.ts), kept for when JavaScript is not running. */
+    /** Which websites are closed (src/lib/siteCategories.ts, src/lib/sites.ts), kept for when JavaScript is not running. */
     AsyncFunction("setGuardRules") { rules: List<String> ->
       ForegroundBus.saveGuardRules(context, rules)
     }
 
     /**
      * The ONLY packages whose window content may be inspected, and only while
-     * Site block or Browser AI is on (CLAUDE.md rule 2). An empty list means the
+     * a website or the back door is closed (CLAUDE.md rule 2). An empty list means the
      * service reads nothing but the foreground package name.
      */
     AsyncFunction("setContentReadingPackages") { packages: List<String> ->

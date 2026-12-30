@@ -16,6 +16,8 @@ play the only game you win by putting your phone away.
   with a **+**.
 - **The turtle stands in front of the app.** You breathe together for 8 seconds, and then you choose.
 - **Walk away and you win shells.** They run your race of the week, raise your rank and earn new shells to wear.
+- **Rabbit holes** are the sites you fall into. Hugo the hare digs them; tap one and the turtle sits on it. **The back door** is the website of a guarded app: it
+  counts as that app, with the same shield and the same minutes.
 - **Turtle mode** closes all your apps for a while. It is also the phrase people should start using: "I'm in turtle mode."
 
 Name: **Protecturtle** (protector + turtle), one word, only the P a capital. In the logo "Protec" is ink and "turtle" sea green. **Turtle mode** is
@@ -55,7 +57,7 @@ Slow, dry, loyal. Nitro is never angry, never cute on purpose, never a coach. Sh
 ## Hard rules
 1. **Privacy first.** No analytics, no ads, no trackers, no account. The only network traffic is buying Premium. `src/data/legal.json` is
    the privacy text and the terms, for the app and the website: when the app changes, that text changes in the same commit.
-2. The accessibility service reads which app is in front, and the address bar of a browser only when someone closed a website. Never
+2. The accessibility service reads which app is in front, and the address bar of a browser only when someone closed a website or the back door. Never
    messages, never typing, tapping or scrolling in another app. `isAccessibilityTool` is never true.
 3. **Always a fallback:** without the service, usage stats from a foreground service. Slower, but it works.
 4. Never `QUERY_ALL_PACKAGES`, Device Admin, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` or anything that blocks uninstalling.

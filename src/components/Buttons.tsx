@@ -151,7 +151,7 @@ export function HoldButton({
 export function TextButton({ label, style, ...rest }: Base) {
   const { c, t } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.textBtn, style, { opacity: pressed ? 0.6 : 1 }]} {...rest}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.textBtn, style, pressed && { opacity: 0.6 }]} {...rest}>
       <Text style={[t.bodyMedium, styles.label, { color: c.link }]}>{label}</Text>
     </Pressable>
   );

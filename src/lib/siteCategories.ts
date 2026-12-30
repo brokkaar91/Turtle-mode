@@ -39,6 +39,9 @@ export const CATEGORY_RULES: Record<SiteCategory, CategoryRules> = {
       '888sport.com', 'betway.com', 'williamhill.com', 'paddypower.com', 'skybet.com', 'betfair.com', 'draftkings.com',
       'fanduel.com', '1xbet.com', 'mrgreen.com', 'casumo.com', 'betsson.com', 'stake.com', 'stake.us', 'roobet.com',
       'rollbit.com', 'bc.game', 'betano.com', 'bet-at-home.com', 'tipico.com', 'pinnacle.com', 'ggpoker.com',
+      // Skins and cases: gambling with things from a game
+      'csgoroll.com', 'csgoempire.com', 'hellcase.com', 'key-drop.com', 'daddyskins.com', 'skin.club', 'gamdom.com', 'csgofast.com',
+      'clash.gg', 'duelbits.com', 'packdraw.com', 'hypedrop.com', 'datdrop.com', 'farmskins.com', 'csgoluck.com', 'csgobig.com', 'bloodycase.com',
     ],
     tlds: ['casino', 'bet', 'poker', 'bingo', 'lotto'],
     contains: ['casino', 'poker', 'roulette', 'blackjack', 'sportsbook', 'betting', 'gokken', 'gokkast', 'slotmachine', 'jackpot'],

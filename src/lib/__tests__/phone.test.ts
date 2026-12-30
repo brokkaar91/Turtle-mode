@@ -40,12 +40,21 @@ const mockState = {
   accessibility: true,
   /** "Display over other apps": only the backup needs it. */
   overlay: true,
+  /** The back door is closed: the website of an app counts as that app. */
+  door: false,
 };
 
 /** The phone itself: what is in front, how long, and what Android would tell us. */
 const mockPhone = {
   /** The app (or home screen) the user is in, under any pause of ours. */
   under: 'home.screen' as string,
+  /** The address that is open in the browser; empty is a new tab. */
+  tab: '',
+  /** On another address than the website of an app, while Protecturtle is closed: since when. */
+  elsewhere: null as number | null,
+  /** What Android may read the address bar of, and the closed websites it was told about. */
+  reads: [] as string[],
+  rules: [] as string[],
   /** A pause of ours, or Protecturtle itself, is in front. */
   ours: false,
   screenOn: true,
@@ -122,8 +131,24 @@ jest.mock('../../native/TurtleNative', () => ({
     setWakeRules: async (rules: string[]) => {
       mockPhone.wake = rules;
     },
-    setGuardRules: async () => undefined,
-    setContentReadingPackages: async () => undefined,
+    setGuardRules: async (rules: string[]) => {
+      mockPhone.rules = rules;
+    },
+    setContentReadingPackages: async (p: string[]) => {
+      mockPhone.reads = p;
+    },
+    consumeDoorLeft: async () => {
+      const at = mockPhone.elsewhere;
+      mockPhone.elsewhere = null;
+      return at;
+    },
+    openEmptyTab: async (browser: string) => {
+      Object.assign(mockPhone, { ours: false, under: browser, tab: '' });
+      mockSee(browser);
+      mockTell(browser);
+      mockAddress();
+      return true;
+    },
     setQuietUntil: async (p: string, until: Date) => {
       mockPhone.quiet[p] = until.getTime();
     },
@@ -137,6 +162,7 @@ jest.mock('../../native/TurtleNative', () => ({
       mockSee(mockPhone.under);
       // Android tells us the app underneath is in front again.
       if (mockPhone.under !== 'home.screen') mockTell(mockPhone.under);
+      mockAddress();
     },
     goHome: async () => {
       mockPhone.ours = false;
@@ -164,6 +190,12 @@ jest.mock('../../native/TurtleNative', () => ({
 
 function mockTell(pkg: string, source = pkg === 'home.screen' ? 'home' : pkg === 'screen.off' ? 'screen' : 'accessibility') {
   mockPhone.listener?.({ packageName: pkg, source, timestamp: Date.now(), watched: mockPhone.watched.has(pkg) });
+}
+
+/** The browser's address bar, read with every new window and every change on the page (TurtleAccessibilityService). */
+function mockAddress() {
+  if (mockPhone.under !== 'com.android.chrome' || mockPhone.ours || !mockPhone.screenOn || !mockPhone.reads.includes('com.android.chrome')) return;
+  mockPhone.urlListener?.({ packageName: 'com.android.chrome', host: mockPhone.tab, timestamp: Date.now() });
 }
 
 /** What Android writes down itself, also while Protecturtle is not running. */
@@ -259,7 +291,7 @@ jest.mock('../../store/settings', () => ({
       startedAt: 0,
       headsUp: mockState.headsUp,
       turnClock: mockState.turnClock,
-      isModuleOn: (k: string) => k === 'websites',
+      isModuleOn: (k: string) => k === 'websites' || (k === 'backDoor' && mockState.door),
     }),
   },
 }));
@@ -303,15 +335,34 @@ async function androidAlone(pkg: string): Promise<void> {
   await turtleStarts();
 }
 
+/** The same for the address in the browser (ForegroundBus.publishBrowserUrl): the first rule that covers it and is not quiet now. */
+async function androidAloneOnSite(): Promise<void> {
+  const { under, ours, screenOn, tab, rules, quiet, listener } = mockPhone;
+  if (listener || under !== CHROME || ours || !screenOn || rules.length === 0) return;
+  const covers = (list: string) => list.split(',').some((d) => d !== '' && (tab === d || tab.endsWith(`.${d}`)));
+  const found = rules.map((x) => x.split('|')).filter((x) => covers(x[1]!) && !covers(x[5]!));
+  if (!found.some((x) => x[0]!.startsWith('door:'))) mockPhone.elsewhere ??= Date.now();
+  const rule = found.find((x) => (quiet[x[0]!.replace(/^door:/, '')] ?? 0) <= Date.now());
+  if (!rule) return;
+  mockPhone.pending = `site|${rule[0]}|${CHROME}|${tab}`;
+  mockPhone.ours = true;
+  mockSee(null);
+  await turtleStarts();
+}
+
 /** What a person does with the phone. */
 const user = {
-  async opens(pkg: string) {
+  /** `tab`: the address that is open in the browser. */
+  async opens(pkg: string, tab?: string) {
     mockPhone.ours = false;
     mockPhone.under = pkg;
+    if (tab !== undefined) mockPhone.tab = tab;
     mockSee(pkg);
     mockTell(pkg);
+    mockAddress();
     await settle();
     if (!mockPhone.listener) await androidAlone(pkg);
+    await androidAloneOnSite();
   },
   /** A Reel, a profile, the comments: another window of the same app. */
   async tapsAround(pkg: string) {
@@ -338,6 +389,7 @@ const user = {
       mockTell(mockPhone.under);
       await settle();
       if (!mockPhone.listener) await androidAlone(mockPhone.under);
+      await androidAloneOnSite();
     }
     await settle();
   },
@@ -361,6 +413,12 @@ const user = {
   async doesSomethingElse() {
     await pause.usePause.getState().resolve('let-go');
     await watcher.leavePause('home');
+    await settle();
+  },
+  /** "New tab", on a shield over a website. */
+  async opensNewTab() {
+    await pause.usePause.getState().resolve('let-go');
+    await watcher.leavePause('tab');
     await settle();
   },
   /** The purple button, as the pause itself does it. */
@@ -399,13 +457,22 @@ const user = {
         }
         await settle();
       }
+      // A page with a feed changes all the time, and every change is a look at the address bar.
+      if (mockPhone.under === CHROME && mockPhone.tab !== '') {
+        mockAddress();
+        await settle();
+        await androidAloneOnSite();
+      }
       if (tick) await tick();
     }
     await settle();
   },
+  /** Another address in the browser they are in. */
   async visits(host: string) {
-    mockPhone.urlListener?.({ packageName: CHROME, host, timestamp: Date.now() });
+    mockPhone.tab = host;
+    mockAddress();
     await settle();
+    await androidAloneOnSite();
   },
 };
 
@@ -464,9 +531,13 @@ beforeEach(() => {
     settings: {},
     pauses: [],
   });
-  Object.assign(mockState, { premium: true, headsUp: true, turnClock: true, freeApp: null, accessibility: true, overlay: true });
+  Object.assign(mockState, { premium: true, headsUp: true, turnClock: true, freeApp: null, accessibility: true, overlay: true, door: false });
   Object.assign(mockPhone, {
     under: 'home.screen',
+    tab: '',
+    elsewhere: null,
+    reads: [],
+    rules: [],
     ours: false,
     screenOn: true,
     timer: null,
@@ -1534,6 +1605,287 @@ describe('a website that stays closed', () => {
   });
 });
 
+describe('a website that stays closed, while Protecturtle is not running', () => {
+  beforeEach(() => {
+    mockDb.settings.blockedSites = ['reddit.com'];
+  });
+
+  it('wakes it for its shield, and leaves other sites alone', async () => {
+    await start(clock(14));
+    user.androidClosesTurtle();
+    await user.opens(CHROME, 'www.nu.nl');
+    expect(count()).toBe(0);
+    await user.visits('old.reddit.com');
+    expect(onScreen()).toMatchObject({ route: 'site' });
+    expect(pause.usePause.getState().active).toMatchObject({ site: 'reddit.com', appLabel: 'reddit.com' });
+  });
+
+  it('keeps the ten minutes of "Open anyway"', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.reddit.com');
+    await user.opensAnyway();
+    user.androidClosesTurtle();
+    await user.waits(9.8);
+    expect(count()).toBe(1);
+    await user.waits(0.4);
+    expect(count()).toBe(2);
+    expect(onScreen()?.route).toBe('site');
+  });
+});
+
+describe('a new tab', () => {
+  beforeEach(() => {
+    mockDb.settings.blockedSites = ['reddit.com'];
+  });
+
+  it('leaves the closed site behind: the browser opens without a shield after that', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.reddit.com');
+    expect(onScreen()?.route).toBe('site');
+    await user.opensNewTab();
+    expect(onScreen()).toBeNull();
+    expect(mockPhone).toMatchObject({ under: CHROME, tab: '' });
+    expect(mockDb.pauses.map((p) => p.outcome)).toEqual(['let-go']);
+    await user.goesHome();
+    await user.waits(3);
+    await user.opens(CHROME);
+    expect(count()).toBe(1);
+  });
+
+  it('without one the site is still open in the browser, and so the shield is back', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.reddit.com');
+    await user.doesSomethingElse();
+    await user.waits(3);
+    await user.opens(CHROME);
+    expect(count()).toBe(2);
+    expect(onScreen()?.route).toBe('site');
+  });
+
+  it('is not disturbed by the old address, that some browsers still say for a moment', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.reddit.com');
+    await user.opensNewTab();
+    jest.setSystemTime(Date.now() + 1000);
+    mockPhone.urlListener?.({ packageName: CHROME, host: 'www.reddit.com', timestamp: Date.now() });
+    await settle();
+    expect(count()).toBe(1);
+    // Going there again on purpose is something else.
+    await user.waits(0.2);
+    await user.visits('www.reddit.com');
+    expect(count()).toBe(2);
+  });
+});
+
+describe('the back door', () => {
+  beforeEach(() => {
+    mockState.door = true;
+  });
+
+  it('open: nobody looks at the address, and nothing happens on tiktok.com', async () => {
+    mockState.door = false;
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.waits(20);
+    expect(mockPhone.reads).toEqual([]);
+    expect(count()).toBe(0);
+  });
+
+  it('closed: tiktok.com gets the shield of TikTok, and the same minutes', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.nu.nl');
+    expect(count()).toBe(0);
+    await user.visits('www.tiktok.com');
+    expect(onScreen()).toMatchObject({ route: 'deal', params: { package: TT, label: 'TikTok', over: '0', site: 'tiktok.com' } });
+    expect(await state(TT)).toEqual(ask(30));
+    await user.uses(TT);
+    expect(onScreen()).toBeNull();
+    // Android looks which app is in front, and that is the browser.
+    expect(mockPhone.clock).toMatchObject({ pkg: CHROME, until: clock(14, 10) });
+    expect(mockPhone.timer?.pkg).toBe(CHROME);
+    await user.waits(4);
+    await user.visits('www.nu.nl');
+    expect(kept(TT)).toMatchObject({ spent: 4 * MIN, opens: 1 });
+    expect(mockPhone.clock).toBeNull();
+    await user.waits(15);
+    expect(count()).toBe(1);
+    await user.opens(TT);
+    expect(onScreen()).toMatchObject({ params: { package: TT, over: '0' } });
+    expect(onScreen()?.params.site).toBeUndefined();
+    expect(await state(TT)).toEqual(ask(26));
+  });
+
+  it('brings the shield back when the minutes in one go are over', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(10.1);
+    expect(onScreen()).toMatchObject({ route: 'deal', params: { package: TT, over: '1', site: 'tiktok.com' }, at: clock(14, 10) });
+    expect(mockPhone.messages).toEqual([{ app: 'TikTok', at: clock(14, 9) }]);
+    await user.uses(TT);
+    await user.waits(3);
+    expect(onScreen()).toBeNull();
+    expect(kept(TT).spent).toBe(10 * MIN);
+  });
+
+  it('asks nothing while you look around on it, or are back within a minute', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(1);
+    await user.visits('m.tiktok.com');
+    await user.tapsAround(CHROME);
+    await user.visits('www.nu.nl');
+    await user.waits(0.5);
+    await user.visits('www.tiktok.com');
+    await user.goesHome();
+    await user.waits(0.5);
+    await user.opens(CHROME);
+    expect(count()).toBe(1);
+    await user.visits('www.nu.nl');
+    await user.waits(2);
+    await user.visits('www.tiktok.com');
+    expect(count()).toBe(2);
+  });
+
+  it('is the same visit from the app to its website, and back', async () => {
+    await start(clock(14));
+    await user.opens(TT);
+    await user.uses(TT);
+    await user.waits(4);
+    await user.opens(CHROME, 'www.tiktok.com');
+    expect(count()).toBe(1);
+    expect(mockPhone.clock?.pkg).toBe(CHROME);
+    await user.waits(3);
+    await user.opens(TT);
+    expect(count()).toBe(1);
+    expect(mockPhone.clock?.pkg).toBe(TT);
+    expect(mockPhone.timer?.pkg).toBe(TT);
+    await user.waits(3.1);
+    expect(onScreen()).toMatchObject({ params: { package: TT, over: '1' }, at: clock(14, 10) });
+    expect(onScreen()?.params.site).toBeUndefined();
+  });
+
+  it('is used up when the day is used up', async () => {
+    agree({ day: 10 });
+    await start(clock(14));
+    await user.opens(TT);
+    await user.uses(TT);
+    await user.waits(10.1);
+    await user.doesSomethingElse();
+    await user.waits(5);
+    await user.opens(CHROME, 'www.instagram.com');
+    expect(onScreen()).toMatchObject({ params: { package: IG, site: 'instagram.com' } });
+    expect(await state(IG)).toMatchObject({ kind: 'extra' });
+  });
+
+  it('comes from under a shield they left without choosing', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.waits(0.2);
+    // Through the recent apps, back to the browser.
+    await user.opens(CHROME);
+    expect(count()).toBe(2);
+    expect(onScreen()).toMatchObject({ params: { package: TT, site: 'tiktok.com' } });
+    // The app itself, from there.
+    await user.waits(0.2);
+    await user.opens(TT);
+    expect(count()).toBe(3);
+    expect(onScreen()?.params.site).toBeUndefined();
+  });
+
+  it('goes on after the screen was off, and counts nothing meanwhile', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(3);
+    await user.locks();
+    await user.waits(30);
+    expect(kept(TT).spent).toBe(3 * MIN);
+    await user.unlocks();
+    expect(onScreen()).toMatchObject({ params: { package: TT, site: 'tiktok.com' } });
+  });
+
+  it('a new tab leaves it behind', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.opensNewTab();
+    expect(onScreen()).toBeNull();
+    await user.waits(20);
+    await user.goesHome();
+    await user.opens(CHROME);
+    expect(count()).toBe(1);
+    expect(kept(TT).spent).toBe(0);
+  });
+
+  it('asks once when the browser is one of your apps too', async () => {
+    mockDb.apps.push(app(CHROME, 'Chrome'));
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    expect(mockPhone.screens.map((x) => x.params.package)).toEqual([TT]);
+    await user.uses(TT);
+    await user.waits(2);
+    await user.visits('www.nu.nl');
+    expect(onScreen()).toMatchObject({ params: { package: CHROME } });
+    expect(onScreen()?.params.site).toBeUndefined();
+    await user.uses(CHROME);
+    await user.waits(3);
+    expect(kept(TT).spent).toBe(2 * MIN);
+    await user.goesHome();
+    expect(kept(CHROME).spent).toBe(3 * MIN);
+  });
+
+  it('a site of your own list goes first', async () => {
+    mockDb.settings.blockedSites = ['tiktok.com'];
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    expect(mockPhone.screens.map((x) => x.route)).toEqual(['site']);
+  });
+
+  it('on the free version it is closed for the one app that counts', async () => {
+    Object.assign(mockState, { premium: false, freeApp: IG });
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    expect(count()).toBe(0);
+    await user.visits('www.instagram.com');
+    expect(onScreen()).toMatchObject({ params: { package: IG } });
+  });
+
+  it('counts no time on another site, also when Protecturtle was closed meanwhile', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(4);
+    user.androidClosesTurtle();
+    await user.waits(1);
+    await user.visits('www.nu.nl');
+    await user.waits(40);
+    expect(count()).toBe(1);
+    await user.opens(IG);
+    expect(onScreen()).toMatchObject({ params: { package: IG } });
+    expect(kept(TT).spent).toBe(5 * MIN);
+  });
+
+  it('stays closed while Protecturtle is not running, and the minutes go on', async () => {
+    await start(clock(14));
+    await user.opens(CHROME, 'www.tiktok.com');
+    await user.uses(TT);
+    await user.waits(4);
+    user.androidClosesTurtle();
+    await user.waits(5.8);
+    expect(count()).toBe(1);
+    await user.waits(0.4);
+    expect(onScreen()).toMatchObject({ params: { package: TT, site: 'tiktok.com' } });
+    expect(kept(TT).spent).toBeGreaterThan(9.9 * MIN);
+    expect(kept(TT).spent).toBeLessThan(10.2 * MIN);
+    await user.goesHome();
+    user.androidClosesTurtle();
+    await user.waits(30);
+    await user.opens(CHROME);
+    expect(onScreen()).toMatchObject({ params: { package: TT, over: '0', site: 'tiktok.com' } });
+  });
+});
+
 describe('when Android does not let our screen come up', () => {
   // No accessibility service and no "Display over other apps": the shield would only
   // stand waiting behind the app.
@@ -1572,6 +1924,9 @@ describe('whole days, at random', () => {
   const FROM = Number(process.env.RANDOM_FROM ?? 1);
   const DAYS = Number(process.env.RANDOM_DAYS ?? 25);
   const AGREED = [IG, TT, YT];
+  /** What they look at in the browser. With the back door closed the website of an app is that app. */
+  const TABS: Record<string, string | null> = { 'www.instagram.com': IG, 'www.tiktok.com': TT, 'm.youtube.com': YT, 'www.nu.nl': null, '': null };
+  const where = () => (mockPhone.under === CHROME && mockState.door ? (TABS[mockPhone.tab] ?? CHROME) : mockPhone.under);
   /** Which shields came up, how often: a test that no longer reaches them proves nothing. */
   const shields: Record<string, number> = {};
   const dice = (seed: number) => {
@@ -1602,6 +1957,7 @@ describe('whole days, at random', () => {
 
     let deal = wanted();
     agree(deal);
+    mockState.door = chance(0.6);
     if (chance(0.6)) {
       const fromHour = Math.floor(roll() * 48) / 2;
       mockDb.schedules = [plan({ days: [0, 1, 2, 3, 4, 5, 6], fromHour, toHour: (fromHour + 0.5 + Math.floor(roll() * 8) / 2) % 24, packages: chance(0.6) ? ['*'] : [IG], unbreakable: chance(0.4) })];
@@ -1628,6 +1984,8 @@ describe('whole days, at random', () => {
     let before: string | null = null;
     /** Whether Protecturtle was running then, or else the app whose visit it had written down when it was closed. */
     let knew: boolean | string = true;
+    /** Closed, and nobody can tell what they did since: another address after the website of an app, or a new day that began. */
+    let lost = false;
     let openTooLong = 0;
     /** In an app while Protecturtle was closed, after what Android was told is over. */
     let unseen = 0;
@@ -1640,7 +1998,8 @@ describe('whole days, at random', () => {
       const at = Date.now();
       let passed = at - last;
       const sixth = new Date(at).setHours(6, 0, 0, 0);
-      if (last < sixth && at >= sixth) {
+      const atSix = last < sixth && at >= sixth;
+      if (atSix) {
         book = {};
         extra = 0;
         // What was changed before six in the morning holds for this day.
@@ -1650,7 +2009,8 @@ describe('whole days, at random', () => {
         passed = at - sixth;
       }
       last = at;
-      const { under, ours, screenOn, open, message, clock: minutes } = mockPhone;
+      const { ours, screenOn, open, message, clock: minutes } = mockPhone;
+      const under = where();
       const running = mockPhone.listener !== null;
       if (open.length > 1) fail(`two shields at once: ${open.join(', ')}`);
       const inApp = !ours && screenOn && AGREED.includes(under);
@@ -1658,10 +2018,12 @@ describe('whole days, at random', () => {
       const about = seen < count() ? mockPhone.screens[count() - 1]!.params.package! : null;
       const wasIn = inApp ? under : about !== null && about === before ? about : null;
       before = inApp ? under : null;
-      // Closed while they were in it: Android's log says how long that went on. Back within a minute while it is
-      // closed, nothing knows: at most that minute is not counted.
-      const known = knew === true || knew === wasIn;
-      knew = running || ((mockDb.settings.dealVisit as { pkg: string } | null)?.pkg ?? false);
+      // Closed while they were in it: Android's log says how long that went on. From the app to its website while it
+      // is closed, nothing knows, and then rather too little is counted than too much.
+      const visit = mockDb.settings.dealVisit as { pkg: string; via?: string } | null;
+      lost = !running && (lost || atSix || (visit?.via !== undefined && (under !== visit.pkg || mockPhone.under !== visit.via)));
+      const known = knew === true || (!lost && knew === mockPhone.under);
+      knew = running || (visit?.via ?? visit?.pkg ?? false);
       if (wasIn && known && at > (free[wasIn] ?? 0)) {
         page(wasIn).front += passed;
         run[wasIn] = (run[wasIn] ?? 0) + passed;
@@ -1681,6 +2043,8 @@ describe('whole days, at random', () => {
         say(`   shield over ${about}${over ? ' (over)' : ''}: ${JSON.stringify(st)} ${JSON.stringify(moment.record)}`);
         const kind = st.kind === 'closed' ? st.why : st.kind === 'ask' && st.more ? 'more' : st.kind;
         shields[kind] = (shields[kind] ?? 0) + 1;
+        if ((shield.params.site !== undefined) !== (mockPhone.under === CHROME)) fail(`a shield for ${shield.params.site ?? 'the app'} over ${mockPhone.under}`);
+        if (shield.params.site) shields.door = (shields.door ?? 0) + 1;
         if (!changed) {
           const { front, overs } = page(about);
           const now = moment.deal;
@@ -1698,7 +2062,7 @@ describe('whole days, at random', () => {
       openTooLong = st && st.kind !== 'open' ? openTooLong + passed : 0;
       if (openTooLong > 10_000) fail(`in ${under} without a shield: ${JSON.stringify(st)}`);
       if (running && message !== null && (!screenOn || ours || !inApp)) fail(`"1 more minute of ${message}" while not in it`);
-      if (running && minutes && (!inApp || minutes.pkg !== under)) fail(`the minutes of ${minutes.pkg} next to the clock while not in it`);
+      if (running && minutes && (!inApp || minutes.pkg !== mockPhone.under)) fail(`the minutes of ${minutes.pkg} next to the clock while not in it`);
       wrongClock = st?.kind === 'open' && Math.abs((minutes?.until ?? 0) - st.until) > 1000 ? wrongClock + passed : 0;
       if (wrongClock > 10_000) fail(`the clock says ${minutes ? new Date(minutes.until).toTimeString().slice(0, 8) : 'nothing'}, it is ${JSON.stringify(st)}`);
     }
@@ -1737,7 +2101,12 @@ describe('whole days, at random', () => {
         const st = await state(pkg);
         if (!onScreen()) continue;
         const r = roll();
-        if (r < 0.18) {
+        if (mockPhone.under === CHROME && chance(0.25)) {
+          say('opens a new tab');
+          await user.opensNewTab();
+          // Nobody types an address faster than this.
+          await user.waits(0.05, look);
+        } else if (r < 0.18) {
           say('goes home without choosing');
           await user.goesHome();
         } else if (r < 0.25) {
@@ -1778,13 +2147,18 @@ describe('whole days, at random', () => {
         }
       } else {
         const r = roll();
-        if (r < 0.42) {
+        if (r < 0.42 && mockState.door && chance(0.4)) {
+          const tab = pick(Object.keys(TABS));
+          say(`opens ${tab || 'a new tab'} in the browser`);
+          if (mockPhone.under === CHROME) await user.visits(tab);
+          else await user.opens(CHROME, tab);
+        } else if (r < 0.42) {
           const pkg = pick([...AGREED, ...AGREED, CHAT, GAME]);
           say(`opens ${pkg}`);
           await user.opens(pkg);
         } else if (r < 0.68) {
           const min = chance(0.4) ? roll() * 0.9 : roll() * 16;
-          say(`waits ${min.toFixed(1)} min in ${mockPhone.under}`);
+          say(`waits ${min.toFixed(1)} min in ${where()}`);
           await user.waits(min, look);
         } else if (r < 0.8) {
           say('goes home');
@@ -1840,11 +2214,11 @@ describe('whole days, at random', () => {
     for (let i = 0; i < DAYS; i++) {
       if (i > 0) {
         Object.assign(mockDb, { schedules: [], sessions: [], settings: {}, pauses: [] });
-        Object.assign(mockPhone, { under: 'home.screen', ours: false, screenOn: true, timer: null, screens: [], open: [], listener: null, watched: new Set(), quiet: {}, messages: [], message: null, clock: null, pending: null, log: [], seen: null });
+        Object.assign(mockPhone, { under: 'home.screen', tab: '', elsewhere: null, reads: [], rules: [], ours: false, screenOn: true, timer: null, screens: [], open: [], listener: null, urlListener: null, watched: new Set(), quiet: {}, messages: [], message: null, clock: null, pending: null, log: [], seen: null });
       }
       await day(FROM + i);
     }
     if (process.env.RANDOM_DAYS) console.log(JSON.stringify(shields));
-    else for (const kind of ['ask', 'more', 'extra', 'day', 'own', 'times', 'night', 'quiet', 'done', 'never']) expect(shields[kind] ?? 0).toBeGreaterThan(3);
+    else for (const kind of ['ask', 'more', 'extra', 'day', 'own', 'times', 'night', 'quiet', 'done', 'never', 'door']) expect(shields[kind] ?? 0).toBeGreaterThan(3);
   }, 600_000);
 });

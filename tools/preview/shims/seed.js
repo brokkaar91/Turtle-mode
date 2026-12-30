@@ -62,7 +62,8 @@ export async function seed(h) {
     const once = cfg.plan === 'lifetime';
     await set('entitlement', { active: true, kind: once ? 'lifetime' : 'subscription', productId: once ? 'turtle_lifetime' : 'turtle_premium:monthly', expiresAt: once ? null : now + 20 * DAY, willRenew: cfg.plan === 'monthly', purchasedAt: started, checkedAt: now });
   }
-  if (cfg.premium) await set('blockedSites', ['reddit.com', '9gag.com']);
+  if (cfg.holes !== '0') await set('blockedSites', cfg.holes.split(','));
+  if (cfg.door) await set('modules', { backDoor: true });
   // Gambling and adult sites locked, with the key at a friend's: `&friend=Sam`.
   if (cfg.friend) {
     await set('siteGuard', { gambling: true, adult: true, lock: { since: started, until: null }, offRequestedAt: null, key: { salt: 's', code: 'c', friend: cfg.friend, since: started }, pendingKey: null, misses: [] });

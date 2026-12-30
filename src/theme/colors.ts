@@ -71,6 +71,11 @@ export type Palette = {
   drained: string;
   /** The round the turtle sits in on a pause. */
   halo: string;
+  /** The beach: of the race, and of the rabbit holes. */
+  sea: string;
+  foam: string;
+  sand: string;
+  wetSand: string;
 };
 
 export const day: Palette = {
@@ -132,6 +137,10 @@ export const day: Palette = {
   skyText: '#155E95',
   drained: '#DDF3EE',
   halo: '#CFF6EC',
+  sea: '#8FE0EA',
+  foam: '#BFF0F2',
+  sand: '#FBE5B4',
+  wetSand: '#F3D596',
 };
 
 export const night: Palette = {
@@ -193,6 +202,10 @@ export const night: Palette = {
   skyText: '#A9E1FF',
   drained: '#1A4059',
   halo: '#13405A',
+  sea: '#0F4B63',
+  foam: '#1A6B80',
+  sand: '#5A4A37',
+  wetSand: '#6C5A44',
 };
 
 /** What each word of the agreement looks like: a fill to stand on, and the same color as text. */

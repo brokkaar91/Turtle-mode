@@ -7,7 +7,7 @@ import { SITE_GUARD_ENABLED } from '@/config/features';
 import { isPauseAbandoned, staysInApp } from '@/lib/pauseDecision';
 import { pauseShape } from '@/lib/firmness';
 import { activeApps } from '@/lib/premium';
-import { matchSite } from '@/lib/sites';
+import { appBehind, encodeSiteRules, matchSite, siteOfApp, type SiteMatch } from '@/lib/sites';
 import { categoryOf, encodeCategoryRules, type SiteCategory } from '@/lib/siteCategories';
 import { activeCategories } from '@/lib/siteGuard';
 import {
@@ -21,8 +21,8 @@ import {
 } from '@/db/repositories';
 import { dayKey } from '@/lib/day';
 import { isSuccess, updateArm } from '@/lib/lab';
-import { HOME_SCREEN, TurtleNative, SCREEN_OFF, type ForegroundEvent } from '@/native/TurtleNative';
-import { dealStateOf, firstDeal, lastMinute, settleVisit, stopDealWatch, timerCame, timerMissed, watchDeal } from '@/services/deal';
+import { HOME_SCREEN, TurtleNative, SCREEN_OFF, type BrowserUrlEvent, type ForegroundEvent } from '@/native/TurtleNative';
+import { dealStateOf, firstDeal, lastMinute, settleVisit, stopDealWatch, timerCame, timerMissed, watchDeal, type InApp } from '@/services/deal';
 import { useDeal } from '@/store/deal';
 import { useInstead } from '@/store/instead';
 import { graceKey, readPauseWindows, usePause } from '@/store/pause';
@@ -49,6 +49,10 @@ import { tickTimeLeftWidget } from '@/widgets/timeLeftState';
  *            a minute before the minutes in one go are over, and then the shield is back
  *   another app, the home screen, the screen off, Protecturtle itself, a shield
  *            over it → they left (leaveApp), and the time stands still
+ *
+ * The back door: the website of an app counts as that app, while they closed it
+ * (src/holes/BackDoor.tsx). Its address in a browser is an opening like any other,
+ * `via` that browser, and another address there is leaving it.
  *
  * Every app switch goes through one queue, in the order it happened, so two
  * quick ones can never decide against each other.
@@ -78,12 +82,25 @@ let lastRefreshAt = 0;
 let numbersStale = false;
 
 /** An app the user is in without a pause in the way. */
-type Inside = { packageName: string; label: string };
+type Inside = InApp;
 let inside: Inside | null = null;
 
 /** The app or site the pause or block screen on top now is about. */
 type Over = Inside & { kind: 'pause' | 'site'; /** For a site: the browser they were in, if that is a visit too. */ resume: Inside | null };
 let over: Over | null = null;
+
+/** The website of an app of the agreement that is open in a browser: being there is being in that app. */
+type Door = { browser: string; packageName: string; /** Its address, for the shield. */ at: string };
+let door: Door | null = null;
+/** The apps this holds for: the back door is closed, and we know their website. */
+let doorApps: string[] = [];
+/** The address each browser said last. */
+const lastHost: Record<string, string> = {};
+/** After "New tab" a browser can still say the old address for a moment. */
+let leftTab: { browser: string; host: string; until: number } | null = null;
+const TAB_SETTLE_MS = 2500;
+/** Every app that can get a shield, as Android was told. */
+let watchedNow: ReadonlySet<string> = new Set();
 
 /** What is in front right now, as last reported; known at once, before its turn in the queue. */
 let front: string | null = null;
@@ -123,6 +140,59 @@ async function showSiteBlock(packageName: string, category: SiteCategory): Promi
   }
 }
 
+/** An app switch, or the website of an app of the agreement in a browser. */
+type Switch = ForegroundEvent & { via?: string };
+
+/** The browser that shows the website of an app counts as that app. Anywhere else than there, that is behind them. */
+function throughDoor(event: Switch): Switch {
+  if (!door || event.via) return event;
+  if (event.packageName === door.browser) {
+    // Coming back from under a shield the tab may be another one: its address comes right after this.
+    return pauseShownAt === null ? { ...event, packageName: door.packageName, via: door.browser, watched: true } : event;
+  }
+  // The screen can go off on it: then it is still there on waking.
+  if (event.packageName !== SCREEN_OFF && event.source !== 'timer') door = null;
+  return event;
+}
+
+/**
+ * The address bar of a browser says something, read because they closed
+ * something there. It is read on every change of the page, so the same address
+ * comes again and again; one that is empty is a new tab.
+ */
+async function sawSite({ packageName: browser, host, timestamp }: BrowserUrlEvent): Promise<void> {
+  if (leftTab?.browser === browser && leftTab.host === host && timestamp < leftTab.until) return;
+  lastHost[browser] = host;
+  // Gambling and 18+ sites come first: they are blocked, not paused.
+  const guarded = guardCategories.length > 0 ? categoryOf(host, guardCategories) : null;
+  const isAi = !guarded && browserAiOn() && AI_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  const hole = guarded || isAi ? null : matchSite(host, blockedSites);
+  const app = guarded || isAi || hole ? null : appBehind(host, doorApps);
+
+  if (app) {
+    const there = door?.browser === browser && door.packageName === app.packageName && inside?.packageName === app.packageName;
+    door = { browser, ...app };
+    // Moving around in it is no new opening, but its time may be over without the timer having come.
+    if (there && !timerMissed(timestamp)) return;
+    return onEvent({ packageName: app.packageName, via: browser, source: there ? 'timer' : 'accessibility', timestamp, watched: true });
+  }
+  // Another address in the same browser: the website of the app is left.
+  if (door?.browser === browser) {
+    door = null;
+    await onEvent({ packageName: browser, source: 'accessibility', timestamp, watched: watchedNow.has(browser) });
+  }
+  if (!guarded && !isAi && !hole) return;
+  // One question per visit.
+  const key = `${browser}|${guarded ? 'guard' : isAi ? 'ai' : hole!.site}`;
+  if (busy() || timestamp - (lastBrowserAt[key] ?? 0) < DEBOUNCE_MS) return;
+  lastBrowserAt[key] = timestamp;
+  if (guarded) await showSiteBlock(browser, guarded);
+  // A browser tab on an AI site gets the same Think first question as the app.
+  else if (isAi) await beginPause(browser, 'ai', undefined, { fromBrowser: true });
+  // A site they closed gets a shield, like an app.
+  else await beginPause(browser, 'scroll', undefined, { fromBrowser: true, hole: hole! });
+}
+
 function busy(): boolean {
   return pausePending || pauseShownAt !== null;
 }
@@ -150,10 +220,11 @@ function shown(what: Over): void {
 
 /** Every app switch waits its turn: see the top of this file. */
 let events: Promise<void> = Promise.resolve();
-function onEvent(event: ForegroundEvent): Promise<void> {
+function onEvent(reported: Switch): Promise<void> {
   // Not an app switch: a minute passed on the home screen, and a Focus runs.
-  if (event.source === 'widget') return tickTimeLeftWidget();
-  if (event.source !== 'timer') front = event.packageName;
+  if (reported.source === 'widget') return tickTimeLeftWidget();
+  const event = throughDoor(reported);
+  if (event.source !== 'timer') front = event.via ?? event.packageName;
   events = events.then(async () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<void>((done) => {
@@ -184,42 +255,19 @@ export async function startForegroundWatcher(): Promise<void> {
   const foreground = TurtleNative.onForeground((e) => void onEvent(e));
   if (foreground) subscriptions.push(foreground);
 
-  const browser = TurtleNative.onBrowserUrl((e) => {
-    // Gambling and adult sites come first: they are blocked, not paused.
-    const guarded = guardCategories.length > 0 ? categoryOf(e.host, guardCategories) : null;
-    if (guarded) {
-      const key = `${e.packageName}|guard`;
-      if (busy() || e.timestamp - (lastBrowserAt[key] ?? 0) < DEBOUNCE_MS) return;
-      lastBrowserAt[key] = e.timestamp;
-      void showSiteBlock(e.packageName, guarded);
-      return;
-    }
-    const isAi = browserAiOn() && AI_HOSTS.some((h) => e.host === h || e.host.endsWith(`.${h}`));
-    const site = isAi ? null : matchSite(e.host, blockedSites);
-    if (!isAi && !site) return;
-    // The URL bar is read on every content change; one question per visit.
-    const key = `${e.packageName}|${site ?? 'ai'}`;
-    const last = lastBrowserAt[key] ?? 0;
-    if (busy() || e.timestamp - last < DEBOUNCE_MS) return;
-    lastBrowserAt[key] = e.timestamp;
-    if (isAi) {
-      // A browser tab on an AI site gets the same Think first question as the app.
-      void beginPause(e.packageName, 'ai', undefined, { fromBrowser: true });
-    } else if (site) {
-      // A site the user blocked gets the block screen, like an app.
-      void beginPause(e.packageName, 'scroll', site, { fromBrowser: true, site });
-    }
-  });
+  const browser = TurtleNative.onBrowserUrl((e) => void sawSite(e).catch((err: unknown) => console.warn('An address could not be handled', err)));
   if (browser) subscriptions.push(browser);
 
   // A watched app was opened while this JavaScript was not running (after a
   // reboot, or once Android had closed the app). The native side brought the
   // app up for it and left the package here for us to decide on.
   const pending = await TurtleNative.consumePendingPause();
-  // A gambling or adult site, opened while nothing was listening: "site|category|package".
+  // A closed website, opened while nothing was listening: "site|rule|browser|address". What it means is worked out here.
   const site = pending?.startsWith('site|') ? pending.split('|') : null;
-  if (site && (site[1] === 'gambling' || site[1] === 'adult') && site[2]) {
-    await showSiteBlock(site[2], site[1]);
+  if (site?.[2] && site[3]) {
+    front = site[2];
+    await sawSite({ packageName: site[2], host: site[3], timestamp: Date.now() });
+    if (!busy()) await TurtleNative.closePause();
   } else if (pending) {
     await onEvent({
       packageName: pending,
@@ -281,28 +329,29 @@ export async function syncNativeWatchLists(): Promise<void> {
   // Every app of the agreement, at any hour: while they are in it, it is quiet (setQuietUntil).
   const { deals, thinkFirst } = split(apps);
   await useDeal.getState().cover(deals, () => firstDeal(deals));
-  await TurtleNative.setWatchedPackages([...deals, ...thinkFirst]);
+  watchedNow = new Set([...deals, ...thinkFirst]);
+  await TurtleNative.setWatchedPackages([...watchedNow]);
   // While Protecturtle is not running, the native side may bring it forward only for these.
-  await TurtleNative.setWakeRules([...deals, ...thinkFirst]);
+  await TurtleNative.setWakeRules([...watchedNow]);
 
   // Only the browsers' address bar is ever read; no other app is looked into.
   const contentPackages: string[] = [];
-  // The browsers' address bar is read only for AI sites (Browser AI) or while
-  // website blocking is on and there are sites on the list.
+  // And only while something is closed there: a site of their own list, the back
+  // door, gambling or 18+ sites (src/lib/siteGuard.ts), or AI sites (Browser AI).
   blockedSites = settings.isModuleOn('websites') ? await getSetting<string[]>('blockedSites', []) : [];
-  // Gambling and adult sites (free, src/lib/siteGuard.ts): the address bar is
-  // read while at least one of the two is switched on.
+  doorApps = settings.isModuleOn('backDoor') ? deals.filter((p) => siteOfApp(p)) : [];
+  if (door && !doorApps.includes(door.packageName)) door = null;
   guardCategories = SITE_GUARD_ENABLED ? activeCategories(await currentSiteGuard()) : [];
-  await TurtleNative.setGuardRules(encodeCategoryRules(guardCategories));
-  if (browserAiOn() || blockedSites.length > 0 || guardCategories.length > 0) {
+  await TurtleNative.setGuardRules([...encodeCategoryRules(guardCategories), ...encodeSiteRules(blockedSites, doorApps)]);
+  if (browserAiOn() || blockedSites.length > 0 || doorApps.length > 0 || guardCategories.length > 0) {
     const { BROWSER_PACKAGES } = await import('@/data/apps');
     contentPackages.push(...BROWSER_PACKAGES);
   }
   await TurtleNative.setContentReadingPackages([...new Set(contentPackages)]);
 }
 
-async function handleForeground(event: ForegroundEvent): Promise<void> {
-  const { packageName, timestamp } = event;
+async function handleForeground(event: Switch): Promise<void> {
+  const { packageName, timestamp, via } = event;
 
   // The timer: the same app is still in front, and its time is (nearly) over.
   // Not an app switch, so nothing else below applies.
@@ -329,14 +378,17 @@ async function handleForeground(event: ForegroundEvent): Promise<void> {
 
   // Moving around inside the app you are already in is not opening it again, but
   // its time may be over without the timer having come.
-  if (staysInApp(inside?.packageName ?? null, packageName)) {
-    if (timerMissed(timestamp)) await handleDue(packageName);
+  if (inside && staysInApp(inside.packageName, packageName)) {
+    // From the app to its website, or back: the same minutes, with another app in front.
+    if (inside.via !== via) enterApp({ packageName, label: inside.label, ...(via ? { via } : {}) });
+    else if (timerMissed(timestamp)) await handleDue(packageName);
     return;
   }
 
   // The app underneath can still open a window of its own while our pause is
   // plainly in front (a slow start): that is not the user going back to it.
-  if (pauseShownAt !== null && over?.packageName === packageName && AppState.currentState === 'active') return;
+  const underneath = over !== null && (over.via ?? over.packageName) === (via ?? packageName);
+  if (pauseShownAt !== null && underneath && AppState.currentState === 'active') return;
 
   // Thinking first, then going to the AI app: that is the "tried it myself
   // first" the think timer is for, so it is recorded as such.
@@ -356,7 +408,7 @@ async function handleForeground(event: ForegroundEvent): Promise<void> {
   // the user left it without choosing. Forget that pause, or no app would ever
   // be paused again. Another watched app in front settles it at once: a link
   // that opens the browser and then YouTube is a pause for YouTube.
-  const elsewhere = event.watched && over !== null && over.packageName !== packageName;
+  const elsewhere = event.watched && over !== null && !underneath;
   if (!thinking && pauseShownAt !== null && (elsewhere || isPauseAbandoned(pauseShownAt, timestamp))) abandonPause();
 
   await leaveApp(timestamp, packageName);
@@ -384,7 +436,7 @@ async function handleForeground(event: ForegroundEvent): Promise<void> {
 
   const app = await getApp(packageName);
   const category = (app?.category ?? categoryFor(packageName)) === 'ai' ? 'ai' : 'scroll';
-  await beginPause(packageName, category, app?.label);
+  await beginPause(packageName, category, app?.label, via ? { via } : {});
 }
 
 /** The user is in this app now, without a shield in the way: from here its time counts. */
@@ -431,7 +483,7 @@ export function ownAppOpened(now = Date.now()): Promise<void> {
 async function handleDue(packageName: string): Promise<void> {
   // Nothing known: Protecturtle started again while they were in it, and Android says they still are.
   if (busy() || (inside !== null && inside.packageName !== packageName)) return;
-  await beginPause(packageName, 'scroll', inside?.label, { due: true });
+  await beginPause(packageName, 'scroll', inside?.label, { due: true, ...(inside?.via ? { via: inside.via } : {}) });
 }
 
 /**
@@ -449,7 +501,10 @@ async function nameOf(packageName: string, ...names: (string | undefined)[]): Pr
 
 type PauseOptions = {
   fromBrowser?: boolean;
-  site?: string;
+  /** A site they closed themselves. */
+  hole?: SiteMatch;
+  /** The website of the app, in this browser. */
+  via?: string;
   /** The app was open already and its time is over: no new opening. */
   due?: boolean;
 };
@@ -465,23 +520,24 @@ async function beginPause(packageName: string, category: 'scroll' | 'ai', label?
   }
 }
 
-async function decideAndShow(packageName: string, category: 'scroll' | 'ai', label: string | undefined, { fromBrowser = false, site, due = false }: PauseOptions): Promise<void> {
+async function decideAndShow(packageName: string, category: 'scroll' | 'ai', label: string | undefined, { fromBrowser = false, hole, via, due = false }: PauseOptions): Promise<void> {
   // Windows survive Android closing the app: read back once, then kept in memory.
   await readPauseWindows();
-  if (category === 'scroll' && !site) await decideDeal(packageName, label, due);
-  else await askFirst(packageName, category, label, site ?? null, fromBrowser);
+  if (category === 'scroll' && !hole) await decideDeal(packageName, label, due, via);
+  else await askFirst(packageName, category, label, hole ?? null, fromBrowser);
 }
 
 /**
  * A website on the user's list, or an AI app or site with Think first: a pause
  * of its own, and ten minutes after "Open anyway".
  */
-async function askFirst(packageName: string, category: 'scroll' | 'ai', label: string | undefined, site: string | null, fromBrowser: boolean): Promise<void> {
+async function askFirst(packageName: string, category: 'scroll' | 'ai', label: string | undefined, hole: SiteMatch | null, fromBrowser: boolean): Promise<void> {
+  const site = hole?.site ?? null;
   const settings = useSettings.getState();
   const pause = usePause.getState();
   const apps = await listApps();
-  // A site is asked about by its own name, also when its browser is one of their apps.
-  const about: Inside = { packageName, label: site ?? (await nameOf(packageName, apps.find((a) => a.package === packageName)?.label, label)) };
+  // A site is asked about by its own address, also when its browser is one of their apps.
+  const about: Inside = { packageName, label: hole?.at ?? (await nameOf(packageName, apps.find((a) => a.package === packageName)?.label, label)) };
   /** Nothing to ask: an app is simply open, a site is part of the visit to the browser. */
   const letIn = () => {
     if (!site && !fromBrowser) enterApp(about);
@@ -517,12 +573,12 @@ async function askFirst(packageName: string, category: 'scroll' | 'ai', label: s
  * else the shield, which says itself which word of the sentence applies.
  * `due`: the app was open already and the timer went off, so it is no new opening.
  */
-async function decideDeal(packageName: string, label: string | undefined, due: boolean): Promise<void> {
+async function decideDeal(packageName: string, label: string | undefined, due: boolean, via?: string): Promise<void> {
   const settings = useSettings.getState();
   const pause = usePause.getState();
   const apps = await listApps();
   const app = apps.find((a) => a.package === packageName);
-  const about: Inside = { packageName, label: await nameOf(packageName, app?.label, label) };
+  const about: Inside = { packageName, label: await nameOf(packageName, app?.label, label), ...(via ? { via } : {}) };
   const moment = split(apps).deals.includes(packageName) ? await dealStateOf(packageName) : null;
   if (!moment) {
     // Taken off the list, or resting on the free version: nothing to wait for.
@@ -535,8 +591,11 @@ async function decideDeal(packageName: string, label: string | undefined, due: b
     enterApp(about);
     return;
   }
-  // Already somewhere else, or nothing of ours can come up: the app is simply open.
-  if (front !== null && front !== packageName) return;
+  // Already somewhere else, or another site in that browser. That goes for a browser that is one of
+  // their apps as well: when the website of another one turned out to be open in it, that one is next.
+  if (front !== null && front !== (via ?? packageName)) return;
+  if (via ? door?.packageName !== packageName : door?.browser === packageName) return;
+  // Nothing of ours can come up: the app is simply open.
   if (!(await mayComeUp())) {
     if (!due) enterApp(about);
     return;
@@ -552,7 +611,7 @@ async function decideDeal(packageName: string, label: string | undefined, due: b
     return;
   }
   shown({ ...about, kind: 'pause', resume: null });
-  router.push({ pathname: '/pause/deal', params: { package: packageName, label: about.label, over: due ? '1' : '0' } });
+  router.push({ pathname: '/pause/deal', params: { package: packageName, label: about.label, over: due ? '1' : '0', ...(via && door ? { site: door.at } : {}) } });
 }
 
 /** The think timer started: leaving to think elsewhere is fine for a while. */
@@ -616,21 +675,29 @@ function pauseScreenClosed(): void {
 
 /**
  * Close whatever pause screen is up and hand the phone back: 'home' for "Do
- * something else", 'app' for every way of opening the app anyway.
+ * something else", 'app' for every way of opening the app anyway, and 'tab' for
+ * "New tab": the browser goes on in an empty one. Without that a closed site
+ * stays open in its tab, and the shield is back with every opening of the browser.
  *
  * `router.dismissAll()` is not enough here: the pause screens are a stack of
  * their own, and from a later step (need → alternative, the think timer) it
  * only goes back to the first pause screen, which then stays behind, empty,
  * for the next time the user opens Protecturtle.
  */
-export async function leavePause(to: 'home' | 'app'): Promise<void> {
+export async function leavePause(to: 'home' | 'app' | 'tab'): Promise<void> {
   const was = over;
   pauseScreenClosed();
   if (to === 'app' && was) {
     // The user is in the app from this moment on, before Android says so: its
     // own event right after this must not be taken for a new opening.
-    if (was.kind !== 'site') enterApp({ packageName: was.packageName, label: was.label });
+    if (was.kind !== 'site') enterApp({ packageName: was.packageName, label: was.label, ...(was.via ? { via: was.via } : {}) });
     else if (was.resume) enterApp(was.resume);
+  } else door = null;
+  const browser = was?.via ?? was?.packageName;
+  if (to === 'tab' && browser) {
+    leftTab = { browser, host: lastHost[browser] ?? '', until: Date.now() + TAB_SETTLE_MS };
+    // First the tab, over us, and then we step back: the old one is never seen.
+    if (!(await TurtleNative.openEmptyTab(browser))) to = 'home';
   }
   if (to === 'home') await TurtleNative.goHome();
   else await TurtleNative.closePause();

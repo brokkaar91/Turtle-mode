@@ -22,7 +22,10 @@ const ROUTES = [
   ['/paywall', Q], ['/onboarding/apps?month=3', FIRST], ['/onboarding/apps?free=1', FIRST],
   ...['ask', 'moreFirst', 'more', 'extra', 'used', 'own', 'times', 'night', 'plan', 'quiet', 'done', 'never', 'often'].map((d) => [`/pause/deal?demo=${d}`, `${Q}&instead=read,walk`]),
   ['/settings/legal?page=privacy', Q], ['/settings/legal?page=terms', Q],
-  ['/pause/site?demo=1', Q], ['/pause/site-blocked?host=bet365.com&category=gambling', Q],
+  // The rabbit holes: open, closed with a lock on the deep ones, and their shields. The back door has the shield of its app.
+  ['/settings/sites?holes=1', `${Q}&holes=reddit.com,marktplaats.nl&door=1`], ['/settings/sites?friend=1', `${Q}&friend=Sam`],
+  ['/pause/site?demo=1', Q], ['/pause/site-blocked?demo=1&category=gambling', Q], ['/pause/site-blocked?demo=1&friend=1', `${Q}&friend=Sam`],
+  ...['ask', 'more', 'used', 'night'].map((d) => [`/pause/deal?demo=${d}&site=instagram.com`, Q]),
   ...['about', 'age', 'apps', 'language', 'library', 'oem', 'permissions', 'site-key', 'sites', 'subscription', 'time-back', 'widgets'].map((r) => [`/settings/${r}`, Q]),
 ].filter((r) => only.split(',').some((part) => r[0].includes(part)));
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css' };

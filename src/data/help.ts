@@ -5,8 +5,8 @@ import type { SiteCategory } from '@/lib/siteCategories';
  * "Talk to someone" on the gambling and adult site screens (PK4/PK5). Real,
  * free, anonymous places in the Netherlands, Belgium, Germany, Austria,
  * Switzerland, France, the US, Canada, the UK, Ireland and Australia; we only point the way and never claim to treat
- * anything (CLAUDE.md rule 6). Every address was checked on 2026-12-13; check
- * them again before launch (2026-10-04 and 2026-12-13).
+ * anything (CLAUDE.md rule 6). Every address was checked on 2026-12-13, @ease on
+ * 2026-12-30; check them again before launch.
  */
 export type HelpCountry = 'NL' | 'BE' | 'DE' | 'AT' | 'CH' | 'FR' | 'US' | 'CA' | 'GB' | 'IE' | 'AU';
 
@@ -44,6 +44,14 @@ export const HELP_LINES: HelpLine[] = [
     url: 'https://www.gamingcommission.be',
     about: 'gambling',
     country: 'BE',
+  },
+  {
+    id: 'ease',
+    name: '@ease',
+    what: () => tr('Talk to someone your own age, by chat or walk-in: free and anonymous'),
+    url: 'https://ease.nl',
+    about: 'any',
+    country: 'NL',
   },
   {
     id: 'luisterlijn',

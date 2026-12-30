@@ -2,6 +2,7 @@ import { tr } from '@/i18n';
 import { leftMs, type DealMoment } from '@/lib/deal';
 import { formatLeft } from '@/lib/format';
 import { TurtleNative } from '@/native/TurtleNative';
+import type { InApp } from '@/services/deal';
 
 /**
  * The time that is left, next to the phone's own clock, for as long as they are
@@ -9,11 +10,11 @@ import { TurtleNative } from '@/native/TurtleNative';
  * words are for the backup without the accessibility service, where it is a
  * notification without a sound (TurnClock.kt). It never throws.
  */
-export async function showTurnClock(app: { packageName: string; label: string }, moment: DealMoment, now = new Date()): Promise<void> {
+export async function showTurnClock(app: InApp, moment: DealMoment, now = new Date()): Promise<void> {
   const { state } = moment;
   if (state.kind !== 'open' || state.until <= now.getTime()) return;
   const left = state.why === 'emergency' ? null : leftMs(moment, now.getTime());
-  await TurtleNative.showTurnClock(app.packageName, new Date(state.until), {
+  await TurtleNative.showTurnClock(app.via ?? app.packageName, new Date(state.until), {
     title: left === null ? app.label : tr('{app}, {time} left today', { app: app.label, time: formatLeft(Math.ceil(left / 60_000)) }),
     text: tr('Then your shield is back.'),
     unit: tr('min'),

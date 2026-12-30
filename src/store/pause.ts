@@ -20,6 +20,7 @@ import type { Firmness, PauseShape } from '@/lib/firmness';
 import { chooseArm, isSuccess, updateArm, type LabArmId } from '@/lib/lab';
 import { SAME_VISIT_MS } from '@/config/constants';
 import { graceUntil } from '@/lib/pauseDecision';
+import { holeKey } from '@/lib/sites';
 import { TurtleNative } from '@/native/TurtleNative';
 
 import { useSettings } from './settings';
@@ -216,7 +217,8 @@ export const usePause = create<PauseState>((set, get) => ({
       const key = graceKey(active.packageName, active.site);
       await readPauseWindows();
       set({ grace: { ...get().grace, [key]: until.getTime() } });
-      if (!active.site) tellNative(active.packageName);
+      if (active.site) await TurtleNative.setQuietUntil(holeKey(active.site), until).catch(() => undefined);
+      else tellNative(active.packageName);
       await savePauseWindows();
     }
 

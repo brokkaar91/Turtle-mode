@@ -8,7 +8,7 @@
  * The agreement per app, set times and "Shield up" have no flag: they are
  * Protecturtle (docs/TURTLE.md).
  */
-export type ModuleKey = 'ai' | 'facts' | 'lab' | 'browserAi' | 'websites';
+export type ModuleKey = 'ai' | 'facts' | 'lab' | 'browserAi' | 'websites' | 'backDoor';
 
 export const FEATURES: Record<ModuleKey, boolean> = {
   // Off (Geoff, 2026-10-12: "think first uit deze versie halen"). The code
@@ -21,7 +21,10 @@ export const FEATURES: Record<ModuleKey, boolean> = {
   lab: false,
   // Think first on AI sites in the browser: part of Think first, so off with it.
   browserAi: false,
+  // Rabbit holes: the sites someone closes (docs/TURTLE.md).
   websites: true,
+  // The website of an app of the agreement counts as that app.
+  backDoor: true,
 };
 
 /** The user's own switches at first launch. */
@@ -30,8 +33,10 @@ export const MODULE_DEFAULTS: Record<ModuleKey, boolean> = {
   facts: true,
   lab: true,
   browserAi: false,
-  // Inert until the user adds a site; the address bar is read only then.
+  // Inert until the user closes a site; the address bar is read only then.
   websites: true,
+  // Off until they close it: from then on the address bar is read (CLAUDE.md rule 2).
+  backDoor: false,
 };
 
 /** Modules that need Premium as a whole. Everything else is free, whole, for one app (src/lib/premium.ts). */

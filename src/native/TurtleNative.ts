@@ -37,7 +37,7 @@ export type ForegroundEvent = {
 
 export type BrowserUrlEvent = {
   packageName: string;
-  /** The URL bar text only — never page content (CLAUDE.md rule 2). */
+  /** The host in the address bar only, never page content (CLAUDE.md rule 2). Empty when there is none: a new tab, a search. */
   host: string;
   timestamp: number;
 };
@@ -98,6 +98,8 @@ type NativeModuleShape = {
   setWakeRules?(rules: string[]): Promise<void>;
   setQuietUntil?(packageName: string, untilMs: number): Promise<void>;
   setGuardRules?(rules: string[]): Promise<void>;
+  openEmptyTab?(browser: string): Promise<boolean>;
+  consumeDoorLeft?(): Promise<number | null>;
   setContentReadingPackages(packages: string[]): Promise<void>;
   scheduleDeepPause(id: string, startMs: number, endMs: number): Promise<void>;
   cancelDeepPause(id: string): Promise<void>;
@@ -225,9 +227,17 @@ export const TurtleNative = {
   async setQuietUntil(packageName: string, until: Date): Promise<void> {
     await native?.setQuietUntil?.(packageName, until.getTime());
   },
-  /** Gambling and adult site rules (src/lib/siteCategories.ts), for when Protecturtle is not running. */
+  /** Which websites are closed (src/lib/siteCategories.ts, src/lib/sites.ts), for when Protecturtle is not running. */
   async setGuardRules(rules: string[]): Promise<void> {
     await native?.setGuardRules?.(rules);
+  },
+  /** While this app was not running: when their browser went on from the website of an app to another address (ms). Asking clears it. */
+  async consumeDoorLeft(): Promise<number | null> {
+    return (await native?.consumeDoorLeft?.().catch(() => null)) ?? null;
+  },
+  /** "New tab": the browser goes on in an empty one. False when it could not be opened. */
+  async openEmptyTab(browser: string): Promise<boolean> {
+    return (await native?.openEmptyTab?.(browser).catch(() => false)) ?? false;
   },
   async consumePendingPause(): Promise<string | null> {
     return (await native?.consumePendingPause()) ?? null;
@@ -241,8 +251,8 @@ export const TurtleNative = {
     await native?.setWatchedPackages(packages);
   },
   /**
-   * The ONLY packages whose window content may be read, and only while Site
-   * block or Browser AI is on (CLAUDE.md rule 2). An empty list means the
+   * The ONLY packages whose window content may be read, and only while a website
+   * or the back door is closed (CLAUDE.md rule 2). An empty list means the
    * service reads nothing but the foreground package name.
    */
   async setContentReadingPackages(packages: string[]): Promise<void> {

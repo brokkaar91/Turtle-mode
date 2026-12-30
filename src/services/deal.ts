@@ -66,8 +66,9 @@ const TOO_SOON_MS = 2 * 60_000;
 
 /** Which app the timer is for: raised with every app that is opened or left. */
 let watch = 0;
-/** The app they are in now, without a shield over it. */
-let inFront: { packageName: string; label: string } | null = null;
+/** An app they are in, without a shield over it. `via`: they have its website open, in this browser (the back door). */
+export type InApp = { packageName: string; label: string; via?: string };
+let inFront: InApp | null = null;
 /** When the timer should go off, until it does. */
 let due: number | null = null;
 /** Some phones hold a timer back to save battery. This much later it is not coming any more. */
@@ -92,15 +93,15 @@ export function timerCame(): void {
  * left stand next to the phone's clock. Anything that closed it meanwhile, a
  * "Shield up" from the widget say, comes at once.
  */
-export async function watchDeal(app: { packageName: string; label: string }, now = new Date()): Promise<void> {
-  const { packageName } = app;
+export async function watchDeal(app: InApp, now = new Date()): Promise<void> {
+  const { packageName, via } = app;
   const mine = ++watch;
   inFront = app;
   due = null;
   await useDeal.getState().load();
   // Left again before that was read: nobody is in it any more.
   if (mine !== watch) return;
-  if ((usePause.getState().unlockedUntilFor(packageName)?.getTime() ?? 0) <= now.getTime()) await useDeal.getState().enter(packageName, now);
+  if ((usePause.getState().unlockedUntilFor(packageName)?.getTime() ?? 0) <= now.getTime()) await useDeal.getState().enter(packageName, now, via);
   const moment = await dealStateOf(packageName, now);
   await tellNative(packageName, moment);
   // There is one timer: another app opened meanwhile, or this one was left.
@@ -112,7 +113,8 @@ export async function watchDeal(app: { packageName: string; label: string }, now
   // At six a new day begins, with new minutes: then this is worked out again.
   due = Math.min(first, newDayAt(now).getTime());
   await Promise.all([
-    TurtleNative.scheduleCheck(packageName, new Date(due)).catch(() => undefined),
+    // Android looks which app is in front: for a website that is the browser.
+    TurtleNative.scheduleCheck(via ?? packageName, new Date(due)).catch(() => undefined),
     turnClock && moment.state.kind === 'open' ? showTurnClock(app, moment, now) : hideTurnClock(),
   ]);
 }
@@ -153,17 +155,22 @@ export async function openFromShield(packageName: string, now = new Date()): Pro
  * the most it can have been before the shield was due.
  */
 export async function settleVisit(now = new Date()): Promise<void> {
+  const elsewhere = await TurtleNative.consumeDoorLeft();
   await useDeal.getState().load();
   const s = useDeal.getState();
   if (!s.visit) return;
-  const { pkg, since } = s.visit;
+  const { pkg, since, via } = s.visit;
   // It belongs to the day it began on: after a night the new day starts clean.
-  const until = Math.min(now.getTime(), newDayAt(new Date(since)).getTime() - 1);
+  let until = Math.min(now.getTime(), newDayAt(new Date(since)).getTime() - 1);
+  // On the website of the app: Android's log only knows the browser, that may be on another site by now.
+  if (via && elsewhere !== null) until = Math.max(since, Math.min(until, elsewhere));
   try {
     // From well before it: the app was open already when they passed its shield.
     const from = since - 6 * 60 * 60_000;
     const { events, ignored } = await TurtleNative.getUsageEvents(new Date(from), now);
-    const seen = foregroundIntervals(events, from, until, ignored).filter((i) => i.pkg === pkg && i.end > since);
+    const seen = foregroundIntervals(events, from, until, ignored).filter((i) => i.pkg === (via ?? pkg) && i.end > since);
+    // The times they came back to the browser since say nothing: no longer than until they left it.
+    if (via && events.length > 0) return await s.leave(pkg, Math.max(since, seen[0]?.end ?? since));
     // Together with the times they came back since.
     if (events.length > 0) return await s.leave(pkg, Math.max(since, ...seen.map((i) => i.end)), seen.reduce((ms, i) => ms + i.end - Math.max(i.start, since), 0));
   } catch {

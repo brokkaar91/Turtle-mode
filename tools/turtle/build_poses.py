@@ -36,6 +36,7 @@ cap=[['cap','M200 300C250 130 400 28 545 26C690 26 790 120 842 200C800 236 762 2
 out['sleep']['p']=drop('sleep',4,8,24,30,29,31)+cap+[['ink','M210 540C226 512 262 500 286 508C296 512 296 526 284 530C262 534 246 542 230 556C216 566 200 556 210 540Z'],['ink','M486 478C520 468 556 476 578 494C588 506 576 520 562 514C540 500 516 496 492 500C474 502 470 484 486 478Z']]
 
 base=drop('breathe',7,9,10)              # sitting, without the puffs of breath
+out['sit']=dict(P['breathe'],p=base)     # on a rabbit hole, so it stays closed
 awake=[s for i,s in enumerate(P['breathe']['p']) if i not in (7,9,10,11,12)]
 def pose(shapes,w=1533,h=1422): return {'w':w,'h':h,'p':shapes}
 # Reading: the book in his lap, eyes on the page.

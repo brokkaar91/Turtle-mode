@@ -8,7 +8,7 @@ import { DEMOS, DEMO_APP, demoMoment, type DemoShield } from '@/deal/demo';
 import { shieldFor } from '@/deal/words';
 import WalkedAway from '@/game/WalkedAway';
 import { SHELLS } from '@/game/rules';
-import { useGame } from '@/game/store';
+import { useGame, useTurtleName } from '@/game/store';
 import { tr } from '@/i18n';
 import { EXTRA_MIN, breathSeconds, choseInstead, stopped, type DealMoment } from '@/lib/deal';
 import { appName } from '@/lib/appName';
@@ -30,13 +30,16 @@ import { useTheme } from '@/theme';
  * The shield (docs/TURTLE.md): one screen for every moment. Opening an app, he
  * breathes along and says what is left today; the minutes in one go, the night
  * and used up are the same screen with the turtle doing something else. Walking
- * away is the large button, and it brings shells. `demo` shows one without
- * anything behind it.
+ * away is the large button, and it brings shells. `site`: they came in through
+ * the back door, the website of this app (src/holes/BackDoor.tsx). `demo` shows
+ * one without anything behind it.
  */
 export default function DealShield() {
   const { c } = useTheme();
   const labels = useAppIcons((s) => s.labels);
-  const params = useLocalSearchParams<{ package?: string; label?: string; over?: string; demo?: string }>();
+  const turtle = useTurtleName();
+  const params = useLocalSearchParams<{ package?: string; label?: string; over?: string; site?: string; demo?: string }>();
+  const { site } = params;
   const demo = DEMOS.find((d) => d.key === params.demo)?.key as DemoShield | undefined;
   const pkg = demo ? DEMO_APP : (params.package ?? '');
   const app = demo ? 'Instagram' : (params.label ?? '');
@@ -80,12 +83,12 @@ export default function DealShield() {
   }, [demo, over, pkg]);
   useEffect(() => void look(), [look]);
 
-  const close = useCallback(async () => {
+  const close = useCallback(async (to: 'home' | 'tab' = 'home') => {
     if (demo) return router.back();
     await usePause.getState().resolve('let-go');
     // Only an opening is an answer of its own: stopping halfway is counted here.
     if (over) await useDeal.getState().note(pkg, stopped).catch(() => undefined);
-    await leavePause('home');
+    await leavePause(to);
   }, [demo, over, pkg]);
   // Back never opens the app: it does the same as closing it.
   useEffect(() => {
@@ -149,22 +152,23 @@ export default function DealShield() {
   return (
     <PauseLayout
       icon={<AppIcon packageName={pkg} label={app} size={40} />}
-      name={app}
+      name={site ?? app}
       emergency={<EmergencyOpen label={app} preview={demo !== undefined} onConfirm={() => void openNow()} />}
       // The sign on the door says until when, too.
       tag={text.pose === 'hidden' && text.thing === null ? null : text.tag}
       tone={text.tone}
       title={text.title}
-      sub={text.sub}
+      sub={site && text.sub === '' ? tr('This is the back door. {turtle} got here first.', { turtle }) : text.sub}
       turtle={
         asks ? (
-          <BreathingTurtle key={at} seconds={breathSeconds(state)} onDone={() => setWaited(true)} pose={text.pose} tone={text.tone} />
+          <BreathingTurtle key={at} seconds={breathSeconds(state)} onDone={() => setWaited(true)} pose={site && text.pose === 'breathe' ? 'sit' : text.pose} tone={text.tone} at={site ? 'door' : undefined} />
         ) : (
           <StandingTurtle
             key={at}
             pose={text.pose}
             tone={text.tone}
             thing={text.thing}
+            at={site ? 'door' : undefined}
             {...(text.pose === 'hidden' ? { drain: 0, sign: { title: tr('Closed'), text: tomorrow } } : {})}
           />
         )
@@ -198,13 +202,14 @@ export default function DealShield() {
                     : state.more ? tr('{n} more min', { n: minutes }) : tr('Open for {n} min', { n: minutes })
                 }
                 onPress={() => void open()}
-                style={{ opacity: waited ? 1 : 0.4, flexShrink: 1 }}
+                style={{ ...styles.link, opacity: waited ? 1 : 0.4 }}
               />
             ) : null}
-            {state.kind === 'ask' && !over && !state.more ? (
-              <TextButton label={tr('Done for today')} accessibilityHint={tr('{app} stays closed until {time}', { app, time: formatClock(doneUntil(new Date())) })} onPress={() => void doneForToday()} style={{ flexShrink: 1 }} />
+            {site ? <TextButton label={tr('New tab')} accessibilityHint={tr('Your browser goes on without this site')} onPress={() => void close('tab')} style={styles.link} /> : null}
+            {state.kind === 'ask' && !over && !state.more && !site ? (
+              <TextButton label={tr('Done for today')} accessibilityHint={tr('{app} stays closed until {time}', { app, time: formatClock(doneUntil(new Date())) })} onPress={() => void doneForToday()} style={styles.link} />
             ) : null}
-            {state.kind === 'closed' && state.why === 'quiet' && !state.quiet.strict ? <TextButton label={text.plan ? tr('Open my apps again') : tr('Stop turtle mode')} onPress={() => void endQuiet()} /> : null}
+            {state.kind === 'closed' && state.why === 'quiet' && !state.quiet.strict ? <TextButton label={text.plan ? tr('Open my apps again') : tr('Stop turtle mode')} onPress={() => void endQuiet()} style={styles.link} /> : null}
             {state.kind === 'closed' && state.why === 'done' && canUndo(since) ? <TextButton label={tr('Tapped by mistake? Undo')} onPress={() => void undo()} /> : null}
           </View>
         </>
@@ -234,4 +239,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   swap: { width: 60, borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, alignItems: 'center', justifyContent: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-evenly', minHeight: 48 },
+  link: { flexShrink: 1, paddingHorizontal: 8 },
 });

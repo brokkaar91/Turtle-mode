@@ -43,7 +43,7 @@ export default function PauseLayout({ icon, name, emergency, tag, tone = 'mint',
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, gap: short ? space.sm : space.md }]}>
         <View style={styles.top}>
           {icon}
-          <Text numberOfLines={1} style={[t.heading, { flexShrink: 1, fontSize: 20, lineHeight: 26, color: c.textPrimary }]}>{name}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[t.heading, { flexShrink: 1, fontSize: 20, lineHeight: 26, color: c.textPrimary }]}>{name}</Text>
           <View style={{ flex: 1 }} />
           {emergency}
         </View>

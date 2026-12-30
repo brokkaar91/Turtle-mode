@@ -14,8 +14,9 @@ import { useMotionOn } from './Motion';
 /**
  * The turtle on every shield (docs/TURTLE.md), in a round of light. He says why
  * it is here: he breathes along before an app opens, stands with his shield, is
- * asleep at night, or sits in his shell when nothing is left. With "Remove
- * animations" on he sits still, and only the number counts down (CLAUDE.md rule 7).
+ * asleep at night, or sits in his shell when nothing is left. On a closed website
+ * he sits on its rabbit hole (src/holes). With "Remove animations" on he sits
+ * still, and only the number counts down (CLAUDE.md rule 7).
  */
 
 /** Under this height (dp) everything has to fit in less. */
@@ -51,8 +52,23 @@ function Spark({ x, y, size, delay }: { x: number; y: number; size: number; dela
   );
 }
 
-/** His round, with the ground he is on. `swell`: it grows and shrinks with a breath. */
-function Round({ size, tone, swell = false, sparks = false, children }: { size: number; tone: Tone; swell?: boolean; /** 'left': something hangs on the right already. */ sparks?: boolean | 'left'; children: React.ReactNode }) {
+/** Where he is: on a rabbit hole, with Hugo's ears still sticking out of it (`hare`) or not, or at the back door. Else on the ground. */
+export type Spot = 'hare' | 'hole' | 'door';
+
+function HoleUnder({ size, hare }: { size: number; hare: boolean }) {
+  const width = size * 1.06;
+  const over = { position: 'absolute', left: 0, top: 0 } as const;
+  return (
+    <View style={{ position: 'absolute', left: (size - width) / 2, bottom: size * -0.1, width, height: width }}>
+      <Thing name="hole" size={width} style={over} />
+      {hare ? <Thing name="ears" size={width * 0.6} style={{ position: 'absolute', left: width * -0.015, top: width * 0.3, transform: [{ rotate: '-20deg' }] }} /> : null}
+      <Thing name="holeRim" size={width} style={over} />
+    </View>
+  );
+}
+
+/** His round, and where he is. `swell`: it grows and shrinks with a breath. */
+function Round({ size, tone, swell = false, sparks = false, at, children }: { size: number; tone: Tone; swell?: boolean; /** 'left': something hangs on the right already. */ sparks?: boolean | 'left'; at?: Spot | undefined; children: React.ReactNode }) {
   const { c } = useTheme();
   const motion = useMotionOn();
   const breath = useSharedValue(0);
@@ -64,9 +80,14 @@ function Round({ size, tone, swell = false, sparks = false, children }: { size: 
   const grow = useAnimatedStyle(() => ({ transform: [{ scale: 0.94 + 0.08 * breath.value }] }));
   const color = tone === 'mint' ? c.halo : toneOf(c, tone).tint;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'flex-end' }}>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'flex-end', marginBottom: at === 'hare' || at === 'hole' ? size * 0.08 : 0 }}>
       <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, backgroundColor: color }, grow]} />
-      <Svg width={size * 0.7} height={size * 0.1} viewBox="0 0 100 14" style={{ position: 'absolute', bottom: size * 0.045 }}><Ellipse cx={50} cy={7} rx={50} ry={7} fill={c.shadow} /></Svg>
+      {at === 'door' ? <Thing name="door" size={size * 0.6} style={{ position: 'absolute', left: size * -0.09, bottom: size * 0.07 }} /> : null}
+      {at === 'hare' || at === 'hole' ? (
+        <HoleUnder size={size} hare={at === 'hare'} />
+      ) : (
+        <Svg width={size * 0.7} height={size * 0.1} viewBox="0 0 100 14" style={{ position: 'absolute', bottom: size * 0.045 }}><Ellipse cx={50} cy={7} rx={50} ry={7} fill={c.shadow} /></Svg>
+      )}
       {children}
       {sparks ? (
         <>
@@ -80,7 +101,7 @@ function Round({ size, tone, swell = false, sparks = false, children }: { size: 
 }
 
 /** Breathe along for `seconds`, then `onDone`. */
-export function BreathingTurtle({ seconds, onDone, pose = 'breathe', tone = 'mint' }: { seconds: number; onDone: () => void; pose?: Pose; tone?: Tone }) {
+export function BreathingTurtle({ seconds, onDone, pose = 'breathe', tone = 'mint', at }: { seconds: number; onDone: () => void; pose?: Pose; tone?: Tone; at?: Spot | undefined }) {
   const { c, t } = useTheme();
   const size = useRound();
   const [left, setLeft] = useState(seconds);
@@ -104,8 +125,8 @@ export function BreathingTurtle({ seconds, onDone, pose = 'breathe', tone = 'min
   const block = Math.min(24, (size * 0.72) / BLOCKS);
   return (
     <View accessible accessibilityRole="timer" accessibilityLabel={left === 0 ? tr('Well done.') : tr('{seconds} seconds left. Breathe along.', { seconds: left })} style={styles.stage}>
-      <Round size={size} tone={tone} swell sparks>
-        <Him pose={pose} size={size} breathes />
+      <Round size={size} tone={tone} swell sparks={at === 'door' ? false : true} at={at}>
+        <Him pose={pose} size={size} breathes at={at} />
       </Round>
       <View style={styles.count}>
         {left === 0 ? (
@@ -123,20 +144,20 @@ export function BreathingTurtle({ seconds, onDone, pose = 'breathe', tone = 'min
 }
 
 /** How large each pose is in the round, and how far from the ground: he always sits on it. */
-const FIT: Partial<Record<Pose, { h: number; up: number }>> = { breathe: { h: 0.82, up: 0.07 }, guard: { h: 0.86, up: 0.06 }, hidden: { h: 0.78, up: 0.08 }, sleep: { h: 0.56, up: 0.08 }, tea: { h: 0.82, up: 0.07 }, read: { h: 0.82, up: 0.07 } };
+const FIT: Partial<Record<Pose, { h: number; up: number }>> = { breathe: { h: 0.82, up: 0.07 }, guard: { h: 0.86, up: 0.06 }, hidden: { h: 0.78, up: 0.08 }, sleep: { h: 0.56, up: 0.08 }, tea: { h: 0.82, up: 0.07 }, read: { h: 0.82, up: 0.07 }, sit: { h: 0.74, up: 0.09 } };
 
-function Him({ pose, size, breathes = false, drain }: { pose: Pose; size: number; breathes?: boolean; drain?: number }) {
+function Him({ pose, size, breathes = false, drain, at }: { pose: Pose; size: number; breathes?: boolean; drain?: number; at?: Spot | undefined }) {
   const { h, up } = FIT[pose] ?? { h: 0.84, up: 0.06 };
-  return <Turtle pose={pose} height={size * h} move={breathes || pose === 'sleep' ? 'breathe' : 'idle'} {...(drain === undefined ? {} : { drain })} style={{ marginBottom: size * up }} />;
+  return <Turtle pose={pose} height={size * h} move={breathes || pose === 'sleep' ? 'breathe' : 'idle'} {...(drain === undefined ? {} : { drain })} style={{ marginBottom: size * up, marginLeft: size * (at === 'hare' ? 0.12 : at === 'door' ? 0.2 : 0) }} />;
 }
 
 /** No countdown: closed for a while, for the night or for today. */
-export function StandingTurtle({ pose, tone, thing = null, drain, sign, beside }: { pose: Pose; tone: Tone; thing?: ThingName | null; drain?: number; /** On a little sign on the door: "Closed", and until when. */ sign?: { title: string; text: string }; /** Next to him: the friend who has the key. */ beside?: React.ReactNode }) {
+export function StandingTurtle({ pose, tone, thing = null, drain, sign, beside, at }: { pose: Pose; tone: Tone; thing?: ThingName | null; at?: Spot | undefined; drain?: number; /** On a little sign on the door: "Closed", and until when. */ sign?: { title: string; text: string }; /** Next to him: the friend who has the key. */ beside?: React.ReactNode }) {
   const size = useRound();
   return (
     <View style={styles.stage}>
-      <Round size={size} tone={tone} sparks={pose !== 'sleep' ? false : thing ? 'left' : true}>
-        <Him pose={pose} size={size} {...(drain === undefined ? {} : { drain })} />
+      <Round size={size} tone={tone} sparks={pose !== 'sleep' ? false : thing ? 'left' : true} at={at}>
+        <Him pose={pose} size={size} at={at} {...(drain === undefined ? {} : { drain })} />
         {thing ? <Thing name={thing} size={size * 0.27} style={{ position: 'absolute', right: size * 0.02, top: size * 0.06 }} /> : null}
         {sign ? <Sign {...sign} width={size * 0.62} /> : null}
       </Round>

@@ -35,7 +35,7 @@ export default function SiteKeyScreen() {
     const link = keyLink(WEBSITE, salt, language());
     await Share.share({
       message: tr(
-        'Hi {name}, can you hold a key for me? I locked some websites with Protecturtle. Open this link: it gives you a key to keep, and a lock code to send back to me. Only give me the key if I really need it, and ask me why first. {link}',
+        'Hey {name}, can you keep a key for me? There’s a turtle sitting on a few websites, and I don’t want to be able to move him myself. Open this link: you get the key, and a code to send back to me. Only give me the key if I really need it, and ask me why first. {link}',
         { name: friend, link },
       ),
     }).catch(() => undefined);
@@ -73,7 +73,7 @@ export default function SiteKeyScreen() {
   }
 
   return (
-    <SettingsScreen backLabel={tr('Websites')} title={tr('Who holds your key?')} subtitle={tr('Their key ends the lock on gambling and 18+ sites. You never see it.')}>
+    <SettingsScreen backLabel={tr('Rabbit holes')} title={tr('Who holds your key?')} subtitle={tr('It takes the lock off your two deep holes. You never see it.')}>
       {guard.key ? (
         <GlassCard style={styles.card}>
           <View style={styles.row}>
@@ -118,12 +118,12 @@ export default function SiteKeyScreen() {
       ) : (
         <GlassCard style={styles.card}>
           {[
-            [tr('Pick someone you trust'), tr('A friend, partner or family member.')],
+            [tr('Pick someone you trust'), tr('Someone who will ask you why.')],
             [tr('Send them a link'), tr('Their phone makes your key and shows it only to them.')],
             [tr('Type in their lock code'), tr('They send it back. Then they hold your key.')],
           ].map(([title, sub], i) => (
             <View key={title} style={styles.step}>
-              <View style={[styles.dot, { backgroundColor: 'rgba(52,211,153,0.18)' }]}>
+              <View style={[styles.dot, { backgroundColor: c.accentTint }]}>
                 <Text style={[t.caption, { fontFamily: t.label?.fontFamily, color: c.accent }]}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>

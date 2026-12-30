@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, space, useTheme } from '@/theme';
 import { PrimaryButton } from './Buttons';
 import Icon from './Icon';
+import KeyboardRoom from './KeyboardRoom';
 import ScreenBackground from './ScreenBackground';
 import { tr } from '@/i18n';
 
@@ -63,38 +64,40 @@ export default function SettingsScreen({
 
   return (
     <ScreenBackground high>
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xl },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.topRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back to {screen}', { screen: backLabel })}
-            onPress={unsaved ? askToSave : leave}
-            style={[styles.back, { backgroundColor: c.glass, borderColor: c.glassBorder }]}
-          >
-            <Icon name="back" size={20} color={c.textPrimary} strokeWidth={2.6} />
-          </Pressable>
-        </View>
+      <KeyboardRoom>
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xl },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.topRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('Back to {screen}', { screen: backLabel })}
+              onPress={unsaved ? askToSave : leave}
+              style={[styles.back, { backgroundColor: c.glass, borderColor: c.glassBorder }]}
+            >
+              <Icon name="back" size={20} color={c.textPrimary} strokeWidth={2.6} />
+            </Pressable>
+          </View>
 
-        <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={[t.title, { flex: 1, fontSize: 28, lineHeight: 33, color: c.textPrimary }]}>
-            {title}
-          </Text>
-          {headerRight}
-        </View>
-        {subtitle ? (
-          <Text style={[t.body, { fontSize: 15, lineHeight: 22, color: c.textSecondary }]}>{subtitle}</Text>
-        ) : null}
+          <View style={styles.titleRow}>
+            <Text accessibilityRole="header" style={[t.title, { flex: 1, fontSize: 28, lineHeight: 33, color: c.textPrimary }]}>
+              {title}
+            </Text>
+            {headerRight}
+          </View>
+          {subtitle ? (
+            <Text style={[t.body, { fontSize: 15, lineHeight: 22, color: c.textSecondary }]}>{subtitle}</Text>
+          ) : null}
 
-        <View style={styles.body}>{children}</View>
+          <View style={styles.body}>{children}</View>
 
-        {saveLabel && onSave ? <PrimaryButton label={saveLabel} onPress={onSave} /> : null}
-      </ScrollView>
+          {saveLabel && onSave ? <PrimaryButton label={saveLabel} onPress={onSave} /> : null}
+        </ScrollView>
+      </KeyboardRoom>
     </ScreenBackground>
   );
 }

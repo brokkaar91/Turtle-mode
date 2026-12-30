@@ -1,5 +1,5 @@
 """Makes src/turtle/things.json: the things of the game, drawn by hand in 240 x 240, in the style of the turtle."""
-import json, math, os
+import json, math, os, re
 HERE=os.path.dirname(os.path.abspath(__file__)); L=11
 def ell(cx,cy,rx,ry,r=0):
     a=math.radians(r); f=lambda x,y:f'{cx+x*math.cos(a)-y*math.sin(a):.1f} {cy+x*math.sin(a)+y*math.cos(a):.1f}'
@@ -72,6 +72,43 @@ T.update({
  'snail':[['belly','M34 118C34 98 72 98 74 120C78 150 80 162 100 164H206C224 166 228 206 204 210H72C40 210 34 170 34 118Z',L],['none','M46 106L38 62M64 106L74 62',9,'line'],['white',ell(37,54,14,15),7],['white',ell(76,54,14,15),7],['ink',ell(39,56,7,8)],['ink',ell(75,56,7,8)],['fur',ell(150,112,70,70),L],['furShade','M150 112C150 100 166 100 168 114C170 134 142 142 130 124C116 98 146 72 172 84C206 100 204 152 168 164',13,'line']]+smile(54,132,11)+[['blush',ell(74,146,10,7)]],
  'octopus':[['grape','M58 150C40 160 22 152 24 134M66 176C52 200 30 204 22 192M96 186C94 212 74 222 62 214M144 186C146 212 166 222 178 214M174 176C188 200 210 204 218 192M182 150C200 160 218 152 216 134',26,'line'],['grape','M120 24C174 24 200 66 196 116C194 156 166 188 120 188C74 188 46 156 44 116C40 66 66 24 120 24Z',L],['grapeShade','M50 138C66 172 174 172 190 138C182 168 156 188 120 188C84 188 58 168 50 138Z']]+eyes(92,148,104,14)+smile(120,138)+cheeks(64,176,132)
     +[['ink',rr(4,92,30,46,7),6],['sky',rr(10,99,18,30,2)],['ink',rr(206,92,30,46,7),6],['sky',rr(212,99,18,30,2)]],
+})
+# the rabbit holes on the beach (websites, src/components/Hole.tsx): the hole, the front of its rim that goes over whatever is in it, and Hugo
+HY=172; HW=110*math.sqrt(1-(10/52)**2)
+LIP=f'M40 {HY-10}A80 31 0 0 0 200 {HY-10}'; UNDER=f'M{120+HW:.1f} {HY-10}A110 52 0 1 1 {120-HW:.1f} {HY-10}'
+hop=lambda x,y,r: [['fur',ell(x,y,19,50,r),L],['blush',ell(x+2*math.cos(math.radians(r)),y+5,8.5,31,r)]]
+lazy=lambda x,y: [['ink',ell(x,y,13,19)],['white',ell(x+3,y-7,5,6)],['furShade',f'M{x-17} {y-4}C{x-18} {y-29} {x+18} {y-29} {x+17} {y-4}Z',6]]
+T.update({
+ 'hole':[['bellyShade',ell(120,HY,110,52),L],['belly',ell(120,HY-5,101,42)],['woodDark',ell(120,HY-10,80,31),8],['ink',ell(120,HY-3,72,24)]],
+ 'holeRim':[['belly',f'{LIP}L{120+HW:.1f} {HY-10}{UNDER[UNDER.index("A"):]}Z'],['bellyShade',f'M{125-HW:.1f} {HY+6}C30 {HY+34} 80 {HY+38} 120 {HY+38}C160 {HY+38} 210 {HY+34} {115+HW:.1f} {HY+6}C214 {HY+36} 164 {HY+47} 120 {HY+47}C76 {HY+47} 26 {HY+36} {125-HW:.1f} {HY+6}Z'],
+   ['ink',LIP,8,'line'],['ink',UNDER,L,'line'],['bellyShade',ell(66,HY+24,6,4)],['bellyShade',ell(176,HY+22,7,4)],['bellyShade',ell(148,HY+30,4,3)]],
+ 'ears':hop(88,66,-16)+hop(150,62,14),
+ 'paws':[['fur',ell(58,HY-2,21,17,-12),L],['fur',ell(182,HY-2,21,17,12),L]],
+})
+T['hugo']=T['ears']+[['fur',ell(120,132,66,56),L]]+lazy(94,122)+lazy(146,122)+[['blush',ell(66,142,13,9)],['blush',ell(174,142,13,9)],['white',ell(109,150,16,12)],['white',ell(131,150,16,12)],['tongue',ell(120,140,9,6.5),5]]
+T['burrow']=T['hole']+T['hugo']+T['paws']+T['holeRim']
+# the key of the lock on the deep holes, for a friend to keep
+T['key']=[['gold','M112 100H222V128H206V152H184V128H168V146H148V128H112Z',L],['gold',ell(74,114,54,54),L],['goldShade','M122 132C112 158 78 172 44 156C74 158 104 148 122 132Z'],['bellyShade',ell(74,114,22,22),9],['white','M38 94C44 80 58 72 72 70',7,'line']]
+# the back door: a site of an app that has an agreement
+def small(shapes,k,x,y):
+    """Shapes around (120, 120), smaller and somewhere else."""
+    res=[]
+    for name,d,*rest in shapes:
+        cmd='';n=0;out=[]
+        for t in re.findall(r'[A-Za-z]|-?\d*\.?\d+',d):
+            if t.isalpha(): cmd=t;n=0;out.append(t);continue
+            v=float(t);i=n%7;n+=1
+            if cmd in 'Aa' and i in (2,3,4): out.append(t);continue
+            if cmd.islower() or (cmd=='A' and i<2): v*=k
+            elif cmd=='H' or (cmd!='V' and (i==5 if cmd=='A' else (n-1)%2==0)): v=x+(v-120)*k
+            else: v=y+(v-120)*k
+            out.append(f'{v:.1f}')
+        res.append([name,re.sub(r' ?([A-Za-z]) ?',r'\1',' '.join(out)),*([max(4,round(rest[0]*k*1.15,1)),*rest[1:]] if rest else [])])
+    return res
+FRAME='M46 222V112C46 58 78 20 120 20C162 20 194 58 194 112V222Z'; OPEN='M66 222V114C66 70 88 40 120 40C152 40 174 70 174 114V222Z'
+T.update({
+ 'door':[['woodDark',FRAME,L],['wood',OPEN,8],['woodDark','M102 44V220M138 44V220',5,'line'],['silver','M66 92H92V104H66ZM66 184H92V196H66Z',5]]+small(shield(),.46,120,126)+[['gold',ell(160,158,8,8),6]],
+ 'doorOpen':[['woodDark',FRAME,L],['ink',OPEN,8],['gold','M120 222L174 222V114C174 92 168 72 158 60Z'],['goldShade','M150 222L174 222V114C174 104 172 94 170 86Z'],['wood','M66 222V114C66 92 71 73 80 60L38 78C24 96 16 118 16 142V236Z',L],['woodDark','M42 90V228',5,'line'],['gold',ell(28,168,6,8),5]],
 })
 # an outline behind the arms of the octopus
 T['octopus'].insert(0,['none',T['octopus'][0][1],26+2*L-4,'line'])

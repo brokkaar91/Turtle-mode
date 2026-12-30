@@ -19,7 +19,7 @@ describe('help lines', () => {
   it('the phone’s own country wins when we have lines for it', () => {
     expect(ids(helpLinesFor('gambling', 'en', 'AT'))).toEqual(['telefonseelsorge-at']);
     expect(ids(helpLinesFor('gambling', 'en', 'US'))).toEqual(['1-800-gambler', '988-us']);
-    expect(ids(helpLinesFor('gambling', 'en', 'NL'))).toEqual(['loket-kansspel', 'cruks', 'luisterlijn']);
+    expect(ids(helpLinesFor('gambling', 'en', 'NL'))).toEqual(['loket-kansspel', 'cruks', 'ease', 'luisterlijn']);
     expect(ids(helpLinesFor('adult', 'en', 'AU'))[0]).toBe('lifeline-au');
   });
 

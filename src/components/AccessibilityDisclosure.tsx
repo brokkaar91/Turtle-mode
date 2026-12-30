@@ -14,7 +14,7 @@ import Icon, { type IconName } from './Icon';
  * every time before we send someone to switch the service on.
  *
  * This wording is a Play requirement AND a promise. Window content is only read
- * when the user switches on Browser AI or closes a website, and
+ * when the user switches on Browser AI, closes a website or the back door, and
  * then only for those apps' packages (CLAUDE.md rule 2).
  */
 const ROWS = [
@@ -28,8 +28,8 @@ const ROWS = [
     get label() { return tr('Only if you switch it on'); },
     get body() {
       return FEATURES.browserAi
-        ? tr('Websites you close (your own list, or gambling and 18+ sites) and AI sites: only the address in your browser, never the page.')
-        : tr('Websites you close (your own list, or gambling and 18+ sites): only the address in your browser, never the page.');
+        ? tr('Websites you close (your own list, gambling and 18+ sites, or the websites of your apps) and AI sites: only the address in your browser, never the page.')
+        : tr('Websites you close (your own list, gambling and 18+ sites, or the websites of your apps): only the address in your browser, never the page.');
     },
   },
   {

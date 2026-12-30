@@ -28,7 +28,7 @@ export { default as PauseLayout } from './PauseLayout';
 export { BreathingTurtle, StandingTurtle } from './PauseTurtle';
 export { default as KeyboardRoom, useTyping } from './KeyboardRoom';
 export { default as EmergencyOpen } from './EmergencyOpen';
-export { SiteGuardCard, TalkSheet, guardDate } from './SiteGuard';
+export { TalkSheet, guardDate } from './SiteGuard';
 export { default as MoreInYourWeek } from './MoreInYourWeek';
 export { default as ScreenError } from './ScreenError';
 export { default as useCloseWhenLeft } from './useCloseWhenLeft';

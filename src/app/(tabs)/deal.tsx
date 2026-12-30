@@ -10,14 +10,19 @@ import { usePact } from '@/deal/usePact';
 import { freeRules, minutesWord, nightWord, timesWord, wholeDeal, type Word } from '@/deal/words';
 import { getSetting } from '@/db/repositories';
 import { GameHeader } from '@/game/parts';
+import { useTurtleName } from '@/game/store';
 import { usePlay } from '@/game/usePlay';
 import { tr, trCount } from '@/i18n';
 import { hasRule, ownMax, type Deal, type Rule } from '@/lib/deal';
 import { insteadInSentence, insteadWord } from '@/lib/instead';
 import { capital } from '@/deal/words';
+import { activeCategories } from '@/lib/siteGuard';
+import { siteKey, siteOfApp } from '@/lib/sites';
 import { dealsChanged } from '@/services/deal';
 import { useDeal } from '@/store/deal';
 import { useInstead } from '@/store/instead';
+import { useSettings } from '@/store/settings';
+import { useSiteGuard } from '@/store/siteGuard';
 import { space, useTheme } from '@/theme';
 import type { Tone } from '@/theme/colors';
 import { Turtle, type ThingName } from '@/turtle';
@@ -35,11 +40,20 @@ export default function DealTab() {
   const instead = useInstead((s) => s.chosen);
   const [open, setOpen] = useState<{ word: Word; pkg: string | null } | null>(null);
   const [adding, setAdding] = useState(false);
+  const turtle = useTurtleName();
   const [sites, setSites] = useState(0);
+  const deep = useSiteGuard((s) => activeCategories(s.guard).length);
+  const websites = useSettings((s) => s.isModuleOn('websites'));
+  const door = useSettings((s) => s.isModuleOn('backDoor'));
   /** "Deal!", for a moment. */
   const [agreed, setAgreed] = useState<{ n: number; later: boolean } | null>(null);
   const scroll = useRef<ScrollView>(null);
-  useOnShow(useCallback(() => void getSetting<string[]>('blockedSites', []).then((s) => setSites(s.length)).catch(() => undefined), []));
+  useOnShow(
+    useCallback(() => {
+      void getSetting<string[]>('blockedSites', []).then((s) => setSites(new Set(s.map(siteKey)).size)).catch(() => undefined);
+      void useSiteGuard.getState().load();
+    }, []),
+  );
   useEffect(() => void useInstead.getState().load(), []);
   useEffect(() => {
     if (!agreed) return;
@@ -52,6 +66,8 @@ export default function DealTab() {
   const later = saved?.next && today && saved.next.deal !== today ? saved.next.deal : null;
   const deal = later ?? today;
   const usual = mine.reduce((sum, a) => sum + (pact.usual[a.pkg] ?? 0), 0);
+  /** Their own list, and the two deep ones (src/holes). */
+  const holes = (websites ? sites : 0) + deep;
 
   async function change(wanted: Deal) {
     setOpen(null);
@@ -148,7 +164,21 @@ export default function DealTab() {
         <Part title={tr('Closed as well')} />
         <GlassCard padded={false} style={styles.card}>
           <Line first thing="calendar" tone="mint" title={tr('Set times')} value={pact.next ? `${pact.next.plan.label}, ${pact.next.when}` : pact.plans.length > 0 ? trCount(pact.plans.length, '{n} set time', '{n} set times') : tr('Like while you study')} onPress={() => router.push(pact.plans.length > 0 ? '/plans' : '/plan')} />
-          <Line thing="globe" tone="sky" title={tr('Websites')} value={sites > 0 ? trCount(sites, '{n} site closed', '{n} sites closed') : tr('In your browser')} onPress={() => router.push('/settings/sites')} />
+          <Line
+            thing="burrow"
+            tone="gold"
+            title={tr('Websites')}
+            value={
+              holes > 0
+                ? trCount(holes, '{turtle} sits on {n} hole', '{turtle} sits on {n} holes', { turtle })
+                : door
+                  ? tr('The back door is closed')
+                  : mine.some((a) => siteOfApp(a.pkg))
+                    ? tr('The back door is still open')
+                    : tr('Close a rabbit hole')
+            }
+            onPress={() => router.push('/settings/sites')}
+          />
         </GlassCard>
       </ScrollView>
 

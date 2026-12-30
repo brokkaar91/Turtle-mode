@@ -26,8 +26,8 @@ export type DealState = {
   /** The setup: this sentence holds at once, whatever was there, also when it is late already. */
   begin: (deal: Deal, now?: Date) => Promise<void>;
   record: (packageName: string, record: DealRecord, now?: Date) => Promise<void>;
-  /** They are in this app from now on. Again for the same app: nothing changes. */
-  enter: (packageName: string, now?: Date) => Promise<void>;
+  /** They are in this app from now on, or on its website in the browser `via`. Again for the same one: nothing changes. */
+  enter: (packageName: string, now?: Date, via?: string) => Promise<void>;
   /** They left it: the time since then is kept, or `ms` when Android's log says how long it was. */
   leave: (packageName: string, at: number, ms?: number) => Promise<void>;
   /** Something about this app today that is not time, like the emergency open. */
@@ -40,7 +40,7 @@ export type DealState = {
   forget: () => void;
 };
 
-export type Visit = { pkg: string; since: number };
+export type Visit = { pkg: string; since: number; /** The browser they have its website open in (src/holes/BackDoor.tsx). */ via?: string };
 type Kept = { saved: SavedDeal | null; apps: Covered };
 
 let reading: Promise<void> | null = null;
@@ -52,7 +52,7 @@ export const useDeal = create<DealState>((set, get) => {
     const { visit } = get();
     if (!visit) return;
     await get().leave(visit.pkg, now.getTime());
-    await get().enter(visit.pkg, now);
+    await get().enter(visit.pkg, now, visit.via);
   };
   const fresh = (deal: Deal, now: Date): SavedDeal => ({ deal, started: get().saved?.started ?? dealDay(now), changedAt: now.getTime() });
   return {
@@ -106,11 +106,12 @@ export const useDeal = create<DealState>((set, get) => {
       await setSetting('dealLog', get().log);
     },
 
-    async enter(packageName, now = new Date()) {
+    async enter(packageName, now = new Date(), via) {
       const was = get().visit;
-      if (was?.pkg === packageName) return;
+      if (was?.pkg === packageName && was.via === via) return;
+      // From TikTok to tiktok.com as well: Android's log knows the one as TikTok and the other as the browser.
       if (was) await get().leave(was.pkg, now.getTime());
-      const visit = { pkg: packageName, since: now.getTime() };
+      const visit: Visit = { pkg: packageName, since: now.getTime(), ...(via ? { via } : {}) };
       set({ visit });
       await setSetting('dealVisit', visit);
     },

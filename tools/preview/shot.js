@@ -58,7 +58,13 @@ const server = http.createServer((req, res) => {
         }
         return max;
       });
-      if (h > 0 && !process.env.NOGROW) { await page.setViewportSize({ width, height: Math.min(HEIGHT + h, 6000) }); await page.waitForTimeout(350); }
+      if (h > 0 && !process.env.NOGROW) {
+        const height = Math.min(HEIGHT + h, 6000);
+        await page.setViewportSize({ width, height });
+        // A screen full of drawings takes a moment to be drawn at its full length.
+        await page.waitForFunction((want) => [...document.querySelectorAll('#root *')].some((el) => el.clientHeight >= want), height, { timeout: 5000 }).catch(() => undefined);
+        await page.waitForTimeout(350);
+      }
       const found = await page.evaluate((w) => {
         const cut = [], outside = [], small = [];
         const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };

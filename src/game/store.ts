@@ -1,4 +1,5 @@
 import { MASCOT } from '@/config/brand';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import { getSetting, setSetting } from '@/db/repositories';
@@ -38,6 +39,12 @@ type GameState = {
   /** "Delete everything". */
   forget: () => void;
 };
+
+/** What they call him, for a screen that needs nothing else of the game. */
+export function useTurtleName(): string {
+  useEffect(() => void useGame.getState().load(), []);
+  return useGame((s) => s.name);
+}
 
 export const FIRST_NAME: string = MASCOT;
 export const NAME_MAX = 14;

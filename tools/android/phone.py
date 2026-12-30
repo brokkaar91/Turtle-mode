@@ -127,6 +127,7 @@ def away():
 def tab(name):
     start(); time.sleep(8); tap(f'^{name}'); time.sleep(12); photo('tab-' + name.lower()); log(words(screen())[:400])
 def down(): sh('input swipe 360 1050 360 450 500'); time.sleep(5)
+def top(): [sh('input swipe 360 500 360 1300 200') for _ in range(3)]; time.sleep(5)
 def update():
     """The next test app over this one, as on a real phone: he has to be back on guard without being asked."""
     log('update:', adb('install', '-r', os.environ['NEXT'], t=590)[-80:]); log('back on guard by itself after', bound(240))
@@ -149,7 +150,7 @@ def over():
     guarded(TT, False); guarded(IG)
 def buy():
     """Buying, which costs nothing in the test app: he guards them all again."""
-    tab('Vandaag'); down(); tap('^Bewaak al mijn apps'); time.sleep(12); photo('prices'); log(words(screen())[:500]); tap('^Betaal'); time.sleep(12); photo('bought'); log(words(screen())[:300])
+    tab('Vandaag'); top(); down(); tap('^Bewaak al mijn apps'); time.sleep(12); photo('prices'); log(words(screen())[:500]); tap('^Betaal'); time.sleep(12); photo('bought'); log(words(screen())[:300])
     guarded(TT)
 
 if __name__ == '__main__':

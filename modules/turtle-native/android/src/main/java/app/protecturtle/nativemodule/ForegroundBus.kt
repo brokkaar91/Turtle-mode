@@ -29,6 +29,7 @@ object ForegroundBus {
   private const val KEY_WAKE = "wake_rules"
   private const val KEY_QUIET = "quiet_until"
   private const val KEY_GUARD = "guard_rules"
+  private const val KEY_DOOR_LEFT = "door_left"
 
   /** Without JavaScript, bring the app up at most this often for one package. */
   private const val FALLBACK_REPEAT_MS = 10_000L
@@ -72,8 +73,8 @@ object ForegroundBus {
   var watchedPackages: Set<String> = emptySet()
 
   /**
-   * The ONLY packages whose window content may be inspected, and only while the
-   * Browser AI or website blocking is on (CLAUDE.md rule 2). Empty by default.
+   * The ONLY packages whose window content may be inspected, and only while a
+   * website or the back door is closed (CLAUDE.md rule 2). Empty by default.
    */
   @Volatile
   var contentReadingPackages: Set<String> = emptySet()
@@ -139,31 +140,47 @@ object ForegroundBus {
   }
 
   /**
-   * Per package, until when it may open without Protecturtle coming forward:
-   * "Open anyway", an early open. JavaScript knows these windows, but it is
-   * not running when this is needed.
+   * Per package, or per rule for a website, until when it may open without
+   * Protecturtle coming forward: "Open anyway", an early open. JavaScript knows
+   * these windows, but it is not running when this is needed.
    */
   @Volatile
   private var quietUntil: Map<String, Long> = emptyMap()
 
   /**
-   * Gambling and adult sites (src/lib/siteCategories.ts): the rules for the
-   * categories the user switched on, kept on disk. While there are any, the
-   * browsers' address bar may be read even before JavaScript has started, so
-   * these sites stay blocked when Android has closed Protecturtle.
+   * The closed websites, kept on disk. While there are any, the browsers'
+   * address bar may be read even before JavaScript has started, so they stay
+   * closed when Android has closed Protecturtle.
    */
   @Volatile
   var guardRules: List<GuardRule> = emptyList()
 
-  /** One category line from JavaScript: "category|domains|tlds|contains|tokens|exceptions". */
+  /**
+   * One line from JavaScript: "name|domains|tlds|contains|tokens|exceptions".
+   * The name is "gambling" or "adult" (src/lib/siteCategories.ts), "hole:" and a
+   * site of their own list, or "door:" and the app whose website it is
+   * (src/lib/sites.ts).
+   */
   data class GuardRule(
-    val category: String,
+    val name: String,
     val domains: List<String>,
     val tlds: List<String>,
     val contains: List<String>,
     val tokens: List<String>,
     val exceptions: List<String>,
   ) {
+    /** Where more than one covers a site, JavaScript decides in this order too (sawSite). */
+    val rank: Int
+      get() = if (isDoor) 2 else if (name.startsWith("hole:")) 1 else 0
+
+    /** The website of an app, that counts as that app. */
+    val isDoor: Boolean
+      get() = name.startsWith(DOOR)
+
+    /** What "Open anyway" is remembered under: the back door shares it with its app. */
+    val quietKey: String
+      get() = name.removePrefix(DOOR)
+
     /** The same steps as `matchesRules` in src/lib/siteCategories.ts. */
     fun matches(rawHost: String): Boolean {
       val h = rawHost.trim().lowercase().removePrefix("www.").removeSuffix(".")
@@ -179,6 +196,8 @@ object ForegroundBus {
     }
 
     companion object {
+      private const val DOOR = "door:"
+
       fun parse(raw: String): GuardRule? {
         val parts = raw.split('|')
         if (parts.size != 6 || parts[0].isEmpty()) return null
@@ -188,12 +207,12 @@ object ForegroundBus {
     }
   }
 
-  /** The category of a guarded site, or null. */
-  fun guardCategory(host: String): String? = guardRules.firstOrNull { it.matches(host) }?.category
+  private fun readRules(rules: Collection<String>?): List<GuardRule> =
+    rules.orEmpty().mapNotNull { GuardRule.parse(it) }.sortedBy { it.rank }
 
-  /** Set, and keep on disk, the gambling and adult site rules. */
+  /** Set, and keep on disk, which websites are closed. */
   fun saveGuardRules(context: Context, rules: List<String>) {
-    guardRules = rules.mapNotNull { GuardRule.parse(it) }
+    guardRules = readRules(rules)
     context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
       .edit()
       .putStringSet(KEY_GUARD, HashSet(rules))
@@ -232,7 +251,7 @@ object ForegroundBus {
       quietUntil = decodeQuiet(prefs.getStringSet(KEY_QUIET, null))
     }
     if (guardRules.isEmpty()) {
-      guardRules = prefs.getStringSet(KEY_GUARD, null)?.mapNotNull { GuardRule.parse(it) } ?: emptyList()
+      guardRules = readRules(prefs.getStringSet(KEY_GUARD, null))
     }
     WidgetClock.restore(app)
     TurnClock.clean(app)
@@ -356,7 +375,7 @@ object ForegroundBus {
 
   fun mayReadContent(packageName: String): Boolean =
     contentReadingPackages.contains(packageName) ||
-      // Gambling and adult sites: browsers only, and only while a category is on.
+      // Browsers only, and only while a website is closed.
       (guardRules.isNotEmpty() && BrowserUrlReader.isBrowser(packageName))
 
   /**
@@ -425,8 +444,15 @@ object ForegroundBus {
     val sent = target != null && deliver("timer", { target(Foreground(packageName, "timer", now, watched)) }) {
       if (listener === target) listener = null
     }
-    if (!sent && watched) showWithoutListener(packageName, now)
+    if (sent) return
+    if (watched) showWithoutListener(packageName, now)
+    // The minutes on the website of an app are over: that is known from its address.
+    else if (mayReadContent(packageName)) lookAtAddress?.invoke(packageName)
   }
+
+  /** Look at the address bar of this browser now. There while the accessibility service is connected. */
+  @Volatile
+  var lookAtAddress: ((String) -> Unit)? = null
 
   /** One of our own screens is in front (the shield, or the app itself). Kept by TurtleNativeModule. */
   @Volatile
@@ -510,8 +536,10 @@ object ForegroundBus {
     if (!mayReadContent(packageName)) return
     val target = urlListener
     if (target == null) {
-      // Nobody listening: only a gambling or adult site brings the app up.
-      guardCategory(host)?.let { showSiteWithoutListener(packageName, it, System.currentTimeMillis()) }
+      // Nobody listening: only a closed website brings the app up.
+      val now = System.currentTimeMillis()
+      if (guardRules.none { it.isDoor && it.matches(host) }) noteDoorLeft(now)
+      showSiteWithoutListener(packageName, host, now)
       return
     }
     deliver("browser url", { target(BrowserUrl(packageName, host, System.currentTimeMillis())) }) {
@@ -552,21 +580,42 @@ object ForegroundBus {
   }
 
   /**
-   * A guarded site is open while the app's JavaScript is not running. Bring the
-   * app up with "site|category|package" pending; JavaScript shows the block.
+   * Someone was on the website of an app when Android closed Protecturtle, and
+   * went on to another address since. Android's own log only knows the browser,
+   * so without this their time on the news would count as time on TikTok.
    */
-  private fun showSiteWithoutListener(packageName: String, category: String, now: Long) {
+  private fun noteDoorLeft(now: Long) {
+    val prefs = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE) ?: return
+    if (!prefs.contains(KEY_DOOR_LEFT)) prefs.edit().putLong(KEY_DOOR_LEFT, now).apply()
+  }
+
+  /** The first time that happened since JavaScript stopped, or null. Asking clears it. */
+  fun consumeDoorLeft(context: Context): Long? {
+    val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    if (!prefs.contains(KEY_DOOR_LEFT)) return null
+    val at = prefs.getLong(KEY_DOOR_LEFT, 0L)
+    prefs.edit().remove(KEY_DOOR_LEFT).apply()
+    return at
+  }
+
+  /**
+   * A website is open while the app's JavaScript is not running. If it is a
+   * closed one, and not just let in, bring the app up with
+   * "site|rule|browser|address" pending; JavaScript shows the shield.
+   */
+  private fun showSiteWithoutListener(browser: String, host: String, now: Long) {
     val ctx = appContext ?: return
-    val pending = "site|$category|$packageName"
-    if (pending == lastFallbackPackage && now - lastFallbackAt < FALLBACK_REPEAT_MS) return
-    lastFallbackPackage = pending
+    val rule = guardRules.firstOrNull { it.matches(host) && (quietUntil[it.quietKey] ?: 0L) <= now } ?: return
+    val about = "site|${rule.name}|$browser"
+    if (about == lastFallbackPackage && now - lastFallbackAt < FALLBACK_REPEAT_MS) return
+    lastFallbackPackage = about
     lastFallbackAt = now
-    pendingPackage = pending
+    pendingPackage = "$about|$host"
     pendingAt = now
     try {
-      PauseActivity.show(ctx, packageName, "pending")
+      PauseActivity.show(ctx, browser, "pending")
     } catch (t: Throwable) {
-      Log.w(TAG, "Could not start the app for a guarded site: ${t.message}")
+      Log.w(TAG, "Could not start the app for a website: ${t.message}")
     }
   }
 

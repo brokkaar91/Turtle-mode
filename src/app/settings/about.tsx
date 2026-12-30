@@ -24,8 +24,8 @@ export default function About() {
     {
       title: tr('We never read your messages'),
       body: FEATURES.browserAi
-        ? tr('The accessibility service reports which app is in front. It only looks inside an app if you switch on Browser AI or close a website, and then only at the address in your browser.')
-        : tr('The accessibility service reports which app is in front. It only looks inside an app if you close a website, and then only at the address in your browser.'),
+        ? tr('The accessibility service reports which app is in front. It only looks inside an app if you switch on Browser AI, or close a website or the back door, and then only at the address in your browser.')
+        : tr('The accessibility service reports which app is in front. It only looks inside an app if you close a website or the back door, and then only at the address in your browser.'),
     },
     {
       title: tr('We never type or tap for you'),
