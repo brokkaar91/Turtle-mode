@@ -225,7 +225,7 @@ def beach():
     sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Tik op een hol', 200); reach('^(Eigen hol|Zelf een site dichtzetten)'); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach'); above()
 def friend():
     """The key of a friend: the boxes stay above the keyboard, and a tap on them brings it back after someone put it away. (setup(more={'siteGuard': …}) first.)"""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key'); above()
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('today'); time.sleep(9); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key'); above()
     sh('input keyevent KEYCODE_BACK'); time.sleep(10); photo('type-key-away'); tap('^(Typ de sleutel|12$)'); log('put away, and back with a tap', 'GOOD' if keys() else 'WRONG'); sh('input text 3'); time.sleep(8); photo('type-key-back'); above(); log(words(screen())[:400])
 
 def task():
