@@ -5,6 +5,10 @@
 # On 2027-01-02 that turned Expo's code for reading settings into "throw null": the app could not open its own database, and never started.
 -keep @interface * { *; }
 
+# A planned message is saved as a whole object, under the names in the code. With other names in every build, the next update could not
+# read the messages of the one before.
+-keep class expo.modules.notifications.** { *; }
+
 # React Native, Expo and their packages look up their own classes while the app runs, and leave rewriting off themselves. Keep it that way.
 -keep,allowshrinking,allowobfuscation class expo.** { *; }
 -keep,allowshrinking,allowobfuscation class com.facebook.** { *; }
