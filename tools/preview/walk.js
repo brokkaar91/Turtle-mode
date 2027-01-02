@@ -283,6 +283,15 @@ let bad = 0, n = 0, turn = 0;
       await m.open('com.android.chrome'); await site('www.bet365.com'); await m.see('het schild noemt de site niet', [/Nitro zit erop\./, /Op slot tot/, /Praat met iemand/, /Nieuw tabblad/], /bet365|Noodgeval|Toch openen/i); await m.leave(/Iets anders doen/);
       await m.go('/settings/sites'); await m.tap(/Vraag of hij opstaat/); await m.see('dat duurt een dag', [/Nitro staat op\. Hij is klaar op/, /Blijf toch maar zitten/]); await m.wait(60 * 24 + 1); await m.go('/deal'); await m.go('/settings/sites'); await m.see('en dan is hij eraf', /Twee diepe holen/, /Op slot tot/);
     }),
+    walk('De sleutel van een vriend', `${day}14:30:00+01:00`, '&friend=Sam', async (m) => {
+      await m.go('/pause/site-key?demo=1'); await m.see('vraag Sam om je sleutel', [/Echt nodig\?/, /Stuur Sam een bericht/, /Met de sleutel gaat het slot eraf/]);
+      // On the boxes themselves, as a thumb would: the field lies over them, and the next digit always comes last.
+      const field = m.p.getByLabel('Typ de sleutel van Sam, 6 cijfers'), at = await field.boundingBox(); const box = async (i) => { await m.p.mouse.click(at.x + (at.width / 6) * (i + 0.5), at.y + at.height / 2); await m.settle(); };
+      await m.p.getByText('Echt nodig?').click(); await box(4); await m.p.keyboard.type('12'); await m.settle(); await m.see('twee cijfers in de vakjes', /\| 1 \| 2 \|/);
+      await box(0); await m.p.keyboard.type('3'); await m.settle(); await m.see('het volgende komt achteraan', /\| 1 \| 2 \| 3 \|/);
+      await m.p.keyboard.type('456'); await m.settle(); await m.see('de verkeerde sleutel', /Dat is niet de sleutel\. Nog 4 pogingen/, /Het slot is eraf/);
+      await field.fill('Je sleutel is 482 913, sterkte!'); await m.settle(); await m.see('geplakt uit het bericht van Sam', /Het slot is eraf\./);
+    }),
     walk('Alles verwijderen', `${day}14:30:00+01:00`, '&name=Flash&skin=coral', async (m) => {
       await m.go('/more'); await m.tap(/Alles verwijderen/); await m.settle(); const t = await m.text(); m.ok('weer bij het begin', /Traag wint\.|Alles verwijderen/.test(t), t);
     }),

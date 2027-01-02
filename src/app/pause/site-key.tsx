@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,6 @@ export default function SiteKeyScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [talk, setTalk] = useState(false);
-  const input = useRef<TextInput>(null);
   useEffect(() => {
     if (!loaded) void useSiteGuard.getState().load();
   }, [loaded]);
@@ -112,35 +111,30 @@ export default function SiteKeyScreen() {
           {friend ? (
             <View style={styles.actions}>
               <GlassButton label={tr('Message {name}', { name: friend })} onPress={askFriend} />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={tr('Type {name}’s key, {n} digits', { name: friend, n: KEY_LENGTH })}
-                disabled={waitUntil !== null}
-                onPress={() => input.current?.focus()}
-                style={styles.boxes}
-              >
-                {Array.from({ length: KEY_LENGTH }, (_, i) => (
-                  <View key={i} style={[styles.box, { borderColor: i < digits.length ? c.accent : c.glassBorder, backgroundColor: c.glass, opacity: waitUntil ? 0.4 : 1 }]}>
-                    {/* Each digit drops into its box. */}
-                    <Reveal key={`${i}-${digits[i] ?? ''}`} play={digits[i] !== undefined} duration={250} kind="pop">
-                      <Text style={[t.title, { color: c.textPrimary }]}>{digits[i] ?? ''}</Text>
-                    </Reveal>
-                  </View>
-                ))}
-              </Pressable>
-              <TextInput
-                ref={input}
-                value={digits}
-                onChangeText={type}
-                keyboardType="number-pad"
-                maxLength={KEY_LENGTH}
-                editable={waitUntil === null}
-                autoFocus={waitUntil === null}
-                caretHidden
-                style={styles.hiddenInput}
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-              />
+              <View>
+                <View style={styles.boxes} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  {Array.from({ length: KEY_LENGTH }, (_, i) => (
+                    <View key={i} style={[styles.box, { borderColor: i < digits.length ? c.accent : c.glassBorder, backgroundColor: c.glass, opacity: waitUntil ? 0.4 : 1 }]}>
+                      {/* Each digit drops into its box. */}
+                      <Reveal key={`${i}-${digits[i] ?? ''}`} play={digits[i] !== undefined} duration={250} kind="pop">
+                        <Text style={[t.title, { color: c.textPrimary }]}>{digits[i] ?? ''}</Text>
+                      </Reveal>
+                    </View>
+                  ))}
+                </View>
+                {/* The field itself lies over the boxes, unseen. A tap on it brings the keyboard back, also after they went to
+                    ask their friend, and holding it pastes what the friend sent. A tap that only asked for the focus did nothing then. */}
+                <TextInput
+                  value={digits}
+                  onChangeText={type}
+                  keyboardType="number-pad"
+                  editable={waitUntil === null}
+                  autoFocus={waitUntil === null}
+                  caretHidden
+                  accessibilityLabel={tr('Type {name}’s key, {n} digits', { name: friend, n: KEY_LENGTH })}
+                  style={styles.field}
+                />
+              </View>
               {message || waitUntil ? (
                 <Text accessibilityLiveRegion="polite" style={[t.caption, { color: c.amber }]}>
                   {message ?? tr('Too many tries. Try again at {time}.', { time: formatClock(new Date(waitUntil!)) })}
@@ -184,6 +178,7 @@ const styles = StyleSheet.create({
   actions: { gap: space.md },
   boxes: { flexDirection: 'row', gap: 6, minHeight: 56 },
   box: { flex: 1, height: 56, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  hiddenInput: { position: 'absolute', width: 1, height: 1, opacity: 0 },
+  // Letters this small: a tap on any box lands behind them, so the next digit always comes last.
+  field: { ...StyleSheet.absoluteFillObject, padding: 0, fontSize: 1, color: 'transparent', backgroundColor: 'transparent' },
   talk: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, padding: space.md, borderRadius: 20, borderWidth: 2, borderBottomWidth: 4 },
 });

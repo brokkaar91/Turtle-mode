@@ -64,9 +64,9 @@ export async function seed(h) {
   }
   if (cfg.holes !== '0') await set('blockedSites', cfg.holes.split(','));
   if (cfg.door) await set('modules', { backDoor: true });
-  // Gambling and adult sites locked, with the key at a friend's: `&friend=Sam`.
+  // Gambling and adult sites locked, with the key at a friend's: `&friend=Sam`. The key is 482913.
   if (cfg.friend) {
-    await set('siteGuard', { gambling: true, adult: true, lock: { since: started, until: null }, offRequestedAt: null, key: { salt: 's', code: 'c', friend: cfg.friend, since: started }, pendingKey: null, misses: [] });
+    await set('siteGuard', { gambling: true, adult: true, lock: { since: started, until: null }, offRequestedAt: null, key: { salt: 's', code: 'FEPMNCG5', friend: cfg.friend, since: started }, pendingKey: null, misses: [] });
   }
   if (cfg.empty) return;
   // Days that are over, as the app keeps them itself.

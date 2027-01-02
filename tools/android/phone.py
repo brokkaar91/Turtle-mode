@@ -209,8 +209,9 @@ def beach():
     """An address of their own, typed on the beach."""
     sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); down(); down(); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach')
 def friend():
-    """The key of a friend, on the screen that comes with a deep hole: the six boxes and what stands under them can be seen with the keyboard up."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); keys(); photo('type-key'); log(words(screen())[:500]); down(); photo('type-key-down')
+    """The key of a friend: the boxes stay above the keyboard, and a tap on them brings it back after someone put it away. (setup(more={'siteGuard': …}) first.)"""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(10); photo('type-key-away'); tap('^Typ de sleutel'); log('put away, and back with a tap', 'GOOD' if keys() else 'WRONG'); sh('input text 3'); time.sleep(8); photo('type-key-back'); log(words(screen())[:400])
 
 def task():
     """The number of our task, and whether Android hides it: a hidden one is thrown away with the next app that opens."""
