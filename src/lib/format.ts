@@ -2,9 +2,9 @@ import { dateLocale, decimalComma, language, tr, uses24hClock } from '@/i18n';
 
 /** Human-readable durations, matching the copy in the designs. */
 
-/** A date without the year: "January 21", "21 januari". */
+/** A date without the year: "January 21", "21 januari". It never breaks over two lines: a hard space. */
 export function formatDay(ms: number): string {
-  return new Date(ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
+  return new Date(ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' }).replace(/ /g, '\u00a0');
 }
 
 /** 1.5 → "1.5", or "1,5" in Dutch, German and French. */

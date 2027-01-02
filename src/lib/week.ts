@@ -77,7 +77,7 @@ export function weekKey(date: Date): string {
   return dayKey(startOfWeek(date));
 }
 
-/** "15 – 21 September", the way A2 titles the week. */
+/** "15 – 21 september", and "September 15 – 21" in the US. Over two months both are short: "28 sep – 4 okt". */
 export function formatWeekRange(weekStart: Date): string {
   const end = new Date(
     weekStart.getFullYear(),
@@ -85,10 +85,10 @@ export function formatWeekRange(weekStart: Date): string {
     weekStart.getDate() + 6,
   );
   const sameMonth = weekStart.getMonth() === end.getMonth();
-  const month = end.toLocaleDateString(dateLocale(), { month: 'long' });
-  if (sameMonth) return `${weekStart.getDate()} – ${end.getDate()} ${month}`;
-  const startMonth = weekStart.toLocaleDateString(dateLocale(), { month: 'short' });
-  return `${weekStart.getDate()} ${startMonth} – ${end.getDate()} ${month}`;
+  const month = (d: Date) => d.toLocaleDateString(dateLocale(), { month: sameMonth ? 'long' : 'short' });
+  const [a, b] = [weekStart.getDate(), end.getDate()];
+  if (dateLocale() === 'en-US') return `${month(weekStart)} ${a} – ${sameMonth ? '' : `${month(end)} `}${b}`;
+  return `${a}${sameMonth ? '' : ` ${month(weekStart)}`} – ${b} ${month(end)}`;
 }
 
 /** Mon…Sun initials for the heatmap columns. */

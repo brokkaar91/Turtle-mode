@@ -56,7 +56,7 @@ describe('the message before it ends', () => {
   it('comes two days before, in the afternoon, and says that nothing has to be done', () => {
     const r = freeMonthReminder(END, 3, START)!;
     expect(new Date(r.at)).toEqual(new Date(2027, 0, 27, 17, 0));
-    expect(r.title).toBe('Your free month ends on 29 January');
+    expect(r.title).toBe('Your free month ends on 29\u00a0January');
     expect(r.body).toContain('one app for free');
     expect(r.body).toContain('don’t have to do anything');
   });

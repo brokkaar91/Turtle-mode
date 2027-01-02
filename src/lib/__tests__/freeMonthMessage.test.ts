@@ -33,7 +33,7 @@ afterEach(() => jest.useRealTimers());
 it('is planned once, however often it is checked', async () => {
   await syncFreeMonthReminder();
   await syncFreeMonthReminder();
-  expect([...mockPlanned.values()]).toEqual([{ title: 'Your free month ends on 29 January', at: new Date(2027, 0, 27, 17), channel: 'turtle-news' }]);
+  expect([...mockPlanned.values()]).toEqual([{ title: 'Your free month ends on 29\u00a0January', at: new Date(2027, 0, 27, 17), channel: 'turtle-news' }]);
 });
 
 it('goes away when Premium is bought, or when one app is left: AI apps and apps that are off do not count', async () => {

@@ -1,4 +1,5 @@
 import { bandFor, buildHeatmap, busiestBand, dayInitials, formatWeekRange, weekKey } from '../week';
+import { setLocaleHints } from '@/i18n';
 
 describe('bandFor', () => {
   it('splits the day into the four bands from the design', () => {
@@ -76,7 +77,14 @@ describe('week labels', () => {
   });
 
   it('formats a week that crosses a month', () => {
-    expect(formatWeekRange(new Date(2026, 8, 28))).toBe('28 Sept – 4 October');
+    expect(formatWeekRange(new Date(2026, 8, 28))).toBe('28 Sept – 4 Oct');
+  });
+
+  it('puts the month first in the US', () => {
+    setLocaleHints({ region: 'US', clock24: false });
+    expect(formatWeekRange(new Date(2026, 8, 21))).toBe('September 21 – 27');
+    expect(formatWeekRange(new Date(2026, 8, 28))).toBe('Sep 28 – Oct 4');
+    setLocaleHints({ region: null, clock24: true });
   });
 
   it('labels the columns Mon first', () => {
