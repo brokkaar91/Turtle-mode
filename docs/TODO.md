@@ -60,7 +60,8 @@ Bijgewerkt op 2027-01-02. Wat alleen Geoff kan, staat in `TURTLE-STAPPEN.md`.
   een andere site staan ze stil. Nitro komt ook als Android de app had gesloten, en als je hem van je scherm veegt. Voor apps ook zonder "Zie welke app opent".
 - Daar gevonden en gerepareerd: na zo'n afsluiting kwam Nitro wel, maar met Vandaag erop in plaats van het schild. In `TURTLE.md` onder Nagekeken staat hoe dat kwam.
 - Ook daar gevonden en gerepareerd (2027-01-02): het toetsenbord viel over "Iets van jezelf" heen, en de eerste tik op de plus deed alleen het toetsenbord weg. En wie even
-  wegging om een vriend om de sleutel te vragen, kreeg bij terugkomst geen toetsenbord meer. De sleutel kun je nu ook plakken. Een test kijkt elk tekstvak na.
+  wegging om een vriend om de sleutel te vragen, kreeg bij terugkomst geen toetsenbord meer. De sleutel kun je nu ook plakken. Wordt het toetsenbord
+  hoger terwijl het al open is (iemand zoekt een emoji), dan schuift het tekstvak mee. Een test kijkt elk tekstvak na.
 - Ook opgelost (2027-01-02): zolang Android je schermtijd nog las, zei Week even "Bijna", ook als je al uren terug had.
 - Eerder gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.
 - **Nog niet:** een echte telefoon, Android 15 of 16, een echte aankoop, en de konijnenholen in Samsung Internet en Firefox.

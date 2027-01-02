@@ -304,4 +304,8 @@ export const TurtleNative = {
   onPermissionChange(listener: (s: PermissionStatus) => void): EventSubscription | null {
     return native?.addListener('onPermissionChange', (p) => listener(p as PermissionStatus)) ?? null;
   },
+  /** Where the keyboard begins, counted from the top of the screen: now, and every time it gets higher or lower while it is up. */
+  onKeyboard(listener: (top: number) => void): EventSubscription | null {
+    return native?.addListener('onKeyboard', (p) => listener((p as { top: number }).top)) ?? null;
+  },
 };

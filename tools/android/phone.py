@@ -5,7 +5,7 @@
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
     python3 -u tools/android/phone.py chrome sites deep asleep                                      (rabbit holes and the back door, in a real Chrome)
     python3 -u tools/android/phone.py swiped backup                                                 (our screens are gone, and he comes all the same)
-    python3 -u tools/android/phone.py typing beach friend                                           (does the keyboard cover what someone types?)
+    python3 -u tools/android/phone.py typing grows beach friend                                           (does the keyboard cover what someone types?)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -197,17 +197,26 @@ def keys():
         if 'mInputShown=true' in sh('dumpsys input_method | grep mInputShown', 40): log('the keyboard is up after', round(time.time() - t, 1)); time.sleep(8); return True
         time.sleep(2)
     log('NO keyboard'); return False
+def above():
+    """Is the field whole, above the keyboard? Measured, not looked at: Android says where both of them are, and a field that is cut off is lower than a finger (48dp)."""
+    top = re.search(r'type=ime frame=\[\d+,(\d+)\]', sh('dumpsys window', 60)); out = sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml; rm -f /sdcard/u.xml', 90)
+    field = re.search(r'class="android.widget.EditText"[^>]*bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"', out); a, b = [int(x) for x in field.groups()] if field else (0, 0); k = int(top.group(1)) if top else 0
+    good = 0 < b <= k and b - a >= 90; log(f'the field is at {a} to {b}, the keyboard begins at {k}', 'GOOD' if good else 'WRONG'); return good
+def grows():
+    """Someone who looks up an emoji gets a higher keyboard while it is already up. The field has to move along. The two taps are on the keyboard itself: Android does not list what is on it."""
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('deal'); seen('^Jouw afspraak', 200); tap('^(een van mijn|lezen)'); seen('^Iets van jezelf', 60); tap('^Iets van jezelf'); keys(); sh('input text Gitaar'); time.sleep(8); above()
+    sh('input tap 216 1340'); time.sleep(9); sh('input tap 360 960'); time.sleep(9); photo('grows'); above(); [(sh('input keyevent KEYCODE_BACK'), time.sleep(3)) for _ in range(3)]
 def typing():
     """What someone types stays above the keyboard: their own idea in a sheet. And the button next to it works the first time."""
     sh('settings put secure show_ime_with_hard_keyboard 1'); tab('Afspraak'); tap('^(een van mijn|lezen)'); seen('^Iets van jezelf', 60); photo('type-sheet')
-    tap('^Iets van jezelf'); keys(); sh('input text Gitaar'); time.sleep(8); photo('type-sheet-keys'); tap('^Toevoegen'); time.sleep(8); photo('type-sheet-added'); log(words(screen())[:400])
+    tap('^Iets van jezelf'); keys(); sh('input text Gitaar'); time.sleep(8); photo('type-sheet-keys'); above(); tap('^Toevoegen'); time.sleep(8); photo('type-sheet-added'); log(words(screen())[:400])
     sh('input keyevent KEYCODE_BACK'); time.sleep(8); photo('type-sheet-after'); log(words(screen())[:300]); tap('^Afgesproken'); time.sleep(8); log(words(screen())[:300])
 def link(to):
     """Opens a page of the app by its address."""
     sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://{to}' {P}")
 def beach():
     """An address of their own, typed on the beach."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); down(); down(); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach')
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); [down() for _ in range(3)]; tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach'); above()
 def friend():
     """The key of a friend: the boxes stay above the keyboard, and a tap on them brings it back after someone put it away. (setup(more={'siteGuard': …}) first.)"""
     sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key')

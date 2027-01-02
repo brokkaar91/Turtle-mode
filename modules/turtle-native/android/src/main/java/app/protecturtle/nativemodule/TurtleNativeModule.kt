@@ -23,11 +23,12 @@ class TurtleNativeModule : Module() {
   private val usage by lazy { UsageReader(context) }
   private val apps by lazy { AppList(context) }
   private val scheduler by lazy { Scheduler(context) }
+  private val keyboard = KeyboardWatch { top -> sendEvent("onKeyboard", mapOf("top" to top)) }
 
   override fun definition() = ModuleDefinition {
     Name("TurtleNative")
 
-    Events("onForeground", "onBrowserUrl", "onPermissionChange")
+    Events("onForeground", "onBrowserUrl", "onPermissionChange", "onKeyboard")
 
     OnCreate {
       ForegroundBus.attach(context)
@@ -41,7 +42,10 @@ class TurtleNativeModule : Module() {
 
     // The JavaScript runtime is going away while the detectors keep running:
     // they must stop sending to it (see ForegroundBus.deliver).
-    OnDestroy { ForegroundBus.clearListeners() }
+    OnDestroy {
+      ForegroundBus.clearListeners()
+      keyboard.stop()
+    }
 
     // Per event, not for all events at once: JavaScript subscribes to
     // onPermissionChange on its own schedule, and removing that subscription
@@ -78,6 +82,10 @@ class TurtleNativeModule : Module() {
 
     OnStartObserving("onPermissionChange") { ForegroundBus.setServiceListener { emitPermissions() } }
     OnStopObserving("onPermissionChange") { ForegroundBus.setServiceListener(null) }
+
+    // Only while someone types: the app asks for it when the keyboard is up.
+    OnStartObserving("onKeyboard") { keyboard.start(appContext.currentActivity) }
+    OnStopObserving("onKeyboard") { keyboard.stop() }
 
     /**
      * Start detecting. The fallback poll service only runs when the fast path is
