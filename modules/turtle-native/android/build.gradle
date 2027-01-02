@@ -21,6 +21,8 @@ android {
   defaultConfig {
     minSdk 28
     targetSdk 36
+    // What R8 has to leave alone in the whole app, not only in this module.
+    consumerProguardFiles 'proguard-rules.pro'
   }
 
   compileOptions {

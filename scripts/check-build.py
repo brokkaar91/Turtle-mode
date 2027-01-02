@@ -16,6 +16,7 @@ Everything is read from the file itself, not from the settings it should have be
   Permissions  nothing but ALLOWED. Packages bring their own along, and Google shows the whole list in the store.
   Code         made smaller by R8. From 2027-02-15 Google wants at least 25% of it shrunk, renamed and optimized:
                https://support.google.com/googleplay/android-developer/answer/18852573
+               And with our own rules (modules/turtle-native/android/proguard-rules.pro): without them the app does not start.
   Memory       every native library fits memory pages of 16 KB. From 2027-02-01 Google refuses the others:
                https://developer.android.com/guide/practices/page-sizes
 
@@ -195,7 +196,8 @@ def main(path: str, kind: str) -> int:
         print(f'Permissions  {len(m["permissions"])}, of which {len(extra)} we never asked for')
         wrong += [f'permission {p}: block it in app.config.ts' for p in extra]
 
-        code = sum(z.getinfo(n).file_size for n in names if re.search(r'(^|/)classes\d*\.dex$', n)) / 1048576
+        dex = [z.read(n) for n in names if re.search(r'(^|/)classes\d*\.dex$', n)]
+        code = sum(map(len, dex)) / 1048576
         report = next((n for n in names if n.endswith('com.android.tools/r8.json')), None)
         if report:
             stats = json.loads(z.read(report)).get('stats', {})
@@ -211,6 +213,9 @@ def main(path: str, kind: str) -> int:
             print(f'Code         {code:.1f} MB')
             if store:
                 wrong.append('R8 did not run: the code was not made smaller')
+        # Our rules keep every label under its own name; R8 alone gives this one another.
+        if not any(b'Lexpo/modules/kotlin/records/Field;' in d for d in dex):
+            wrong.append('our rules for R8 took no part: the app cannot open its own database and never starts')
 
         libraries = [n for n in names if re.search(r'(^|/)lib/(arm64-v8a|x86_64)/.*\.so$', n)]
         small = sorted({n.rsplit('/', 1)[1] for n in libraries if page_size(z.read(n)) < PAGE})
