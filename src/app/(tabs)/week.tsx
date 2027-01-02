@@ -53,9 +53,9 @@ export default function Week() {
   const chosen = useCounted();
   const entitled = usePremium((s) => s.entitled);
   const { saved, apps, log } = useDeal();
-  const [rows, setRows] = useState<Row[]>([]);
-  /** The last fourteen full days from Android's log, oldest first. */
-  const [fourteen, setFourteen] = useState<DayUsage[]>([]);
+  /** The last fourteen full days from Android's log, oldest first, and the shields of this week. Nothing is said before both are read. */
+  const [read, setRead] = useState<{ fourteen: DayUsage[]; rows: Row[] } | null>(null);
+  const [failed, setFailed] = useState(false);
 
   // Read again every time the screen comes into view: a tab stays mounted, and
   // the numbers from this morning are not the ones of tonight.
@@ -64,11 +64,12 @@ export default function Week() {
       const first = lastCompleteDays(7)[0];
       if (!first) return;
       void useUsage.getState().show().catch(() => undefined);
-      void systemUsage.completeDays(14).then(setFourteen).catch(() => undefined);
-      void getDb().getAllAsync<Row>('SELECT ts, package, outcome, alternative FROM pauses WHERE day_key >= ?', [first.key]).then(setRows).catch(() => undefined);
+      const shields = getDb().getAllAsync<Row>('SELECT ts, package, outcome, alternative FROM pauses WHERE day_key >= ?', [first.key]).catch((): Row[] => []);
+      void Promise.all([systemUsage.completeDays(14), shields]).then(([fourteen, rows]) => setRead({ fourteen, rows })).catch(() => setFailed(true));
     }, []),
   );
 
+  const { fourteen, rows } = read ?? { fourteen: [], rows: [] };
   const recent = fourteen.slice(-7);
   const frame = (children: React.ReactNode) => (
     <ScreenBackground>
@@ -95,6 +96,16 @@ export default function Week() {
     );
   }
 
+  // Reading the log can take a while. Without it this screen would say "Almost" to someone with hours of time back.
+  const turtle = (pose: 'trophy' | 'read') => <Turtle pose={pose} height={width < 350 ? 112 : 138} move="idle" style={{ marginBottom: -6 }} />;
+  if (!read) {
+    return frame(
+      <Hero tone="gold" art={turtle('read')}>
+        <Text accessibilityLiveRegion="polite" style={[t.bodyMedium, { fontSize: 16, lineHeight: 21, color: c.textPrimary }]}>{failed ? tr('Your week could not be read just now.') : tr('Reading your week…')}</Text>
+      </Hero>,
+    );
+  }
+
   // "Before": what the chosen apps took a day in the week before.
   const before = settings.baseline ? [...chosen].reduce((sum, p) => sum + (settings.baseline?.perAppDailyMinutes[p] ?? 0), 0) : 0;
   // Only full days with the app can win time back; the ones before it are the comparison.
@@ -116,6 +127,9 @@ export default function Week() {
   const won = before > 0 && back.days > 0;
   const big = won ? formatDuration(back.totalMinutes) : before > 0 ? tr('Almost') : formatDuration(days.reduce((sum, d) => sum + d.minutes, 0));
 
+  // A word ("Almost") is wider than a number of the same length.
+  const room = (width - 2 * space.lg - 44 - (width < 350 ? 108 : 132)) * (/\d/.test(big) ? 1 : 0.875);
+
   const facts: { thing: ThingName; tone: Tone; title: string; value: string }[] = [
     { thing: 'footsteps', tone: 'mint', title: tr('Times you walked away'), value: String(resist.resisted + stopsOn(log, shown.map((d) => d.key))) },
     ...(hardest === null ? [] : [{ thing: 'clock' as const, tone: 'gold' as const, title: tr('Hardest hour'), value: tr('{from} – {to}', { from: formatHour(hardest), to: formatHour((hardest + 1) % 24) }) }]),
@@ -125,8 +139,8 @@ export default function Week() {
 
   return frame(
     <>
-      <Hero tone="gold" art={<Turtle pose={won ? 'trophy' : 'read'} height={width < 350 ? 112 : 138} move="idle" style={{ marginBottom: -6 }} />}>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={[t.numeric, { fontSize: sizeToFit(big, 46, width - 2 * space.lg - 44 - (width < 350 ? 108 : 132)), lineHeight: 52, color: c.textPrimary }]}>{big}</Text>
+      <Hero tone="gold" art={turtle(won ? 'trophy' : 'read')}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={[t.numeric, { fontSize: sizeToFit(big, 46, room), lineHeight: 52, color: c.textPrimary }]}>{big}</Text>
         <Text style={[t.bodyMedium, { fontSize: 16, lineHeight: 21, color: c.textPrimary }]}>{won ? tr('Time back') : before > 0 ? tr('Your time back shows up tomorrow') : tr('In your apps this week')}</Text>
         {won ? <Text style={[t.caption, { color: c.textSecondary }]}>{tr('Was {before} a day', { before: formatMinutes(before) })}</Text> : null}
       </Hero>

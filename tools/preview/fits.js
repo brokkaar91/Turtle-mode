@@ -17,6 +17,8 @@ const ROUTES = [
   ...['welcome', 'access', 'reveal', 'years', 'moves', 'apps', 'deal', 'shield', 'widget', 'done'].map((r) => [`/onboarding/${r}`, ['deal', 'shield', 'widget', 'done'].includes(r) ? `${FIRST}&chosen=1&detect=0` : FIRST]),
   ['/today', Q], ['/deal', Q], ['/race', Q], ['/week', Q], ['/more', Q], ['/deal?rules=1', `${Q}&rules=1`], ['/plans', Q], ['/plan', Q], ['/day', Q], ['/health', Q], ['/how', Q], ['/value', Q], ['/shields', Q],
   ['/today?news=1', `${Q}&news=1`], ['/week-story', Q],
+  // The first day: nothing to look back on yet.
+  ...['today', 'race', 'week', 'day', 'value'].map((r) => [`/${r}?days=0`, `${Q}&days=0&game=0`]),
   // The free month, the day it is over, and both ways to pay.
   ...['/paywall', '/today', '/more', '/settings/subscription'].flatMap((r) => ['month=3', 'free=1', 'plan=monthly', 'plan=canceled'].map((who) => [`${r}?${who}`, Q])),
   ['/paywall', Q], ['/onboarding/apps?month=3', FIRST], ['/onboarding/apps?free=1', FIRST],

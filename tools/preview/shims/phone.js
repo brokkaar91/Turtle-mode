@@ -42,6 +42,8 @@ export const cfg = {
   quiet: Number(get('quiet', '0')),
   // broken=1: a number is missing from every kept day (found on a real Android, 2026-12-29).
   broken: get('broken', '0') === '1',
+  // slow=1500: Android takes that many milliseconds to read its log, as an old phone does.
+  slow: Number(get('slow', '0')),
   // game=0: it begins today. news=1: this morning's news is still to be seen. skin=coral, name=Flash.
   game: get('game', '1') === '1',
   news: get('news', '0') === '1',
@@ -132,7 +134,7 @@ export const phone = {
   async openAppInfo() { return true; },
   async openOemAutostartSettings() { return true; },
   async getInstalledApps() { return APPS.map(([packageName, label, category]) => ({ packageName, label, category, iconBase64: null })); },
-  async getUsageEvents(a, b) { return { names, ...events(a, b), ignored: ['com.google.android.apps.nexuslauncher'] }; },
+  async getUsageEvents(a, b) { if (cfg.slow) await new Promise((go) => setTimeout(go, cfg.slow)); return { names, ...events(a, b), ignored: ['com.google.android.apps.nexuslauncher'] }; },
   async showPause() { return true; }, async goHome() { setTimeout(() => window.phone.home(), 50); },
   // The app was still open behind the shield, and says so.
   async closePause() { const pkg = front; setTimeout(() => { if (pkg && front === pkg) report(pkg, 'accessibility'); }, 50); },
