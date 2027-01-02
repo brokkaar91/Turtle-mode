@@ -13,6 +13,7 @@ import { usePlay, type PlayNow } from '@/game/usePlay';
 import { BADGE_LOOK, badgeGoal, badgeName, placeWord, rankName, rivalLine, runnerName, shellsWord, skinName } from '@/game/words';
 import { dateLocale, tr, trCount } from '@/i18n';
 import { shareUrl } from '@/lib/feedback';
+import { sizeToFit } from '@/lib/format';
 import { MIN_TOUCH, space, useTheme } from '@/theme';
 import { toneOf } from '@/theme/colors';
 import { Thing, Turtle, useSkin, type SkinId } from '@/turtle';
@@ -126,13 +127,17 @@ function Standings({ play }: { play: PlayNow }) {
 function Rank({ play }: { play: PlayNow }) {
   const { c, t } = useTheme();
   const { rank, shells } = play;
+  const name = rankName(rank.id);
+  // "Stroomzwemmer" is one long word: on a small phone it gets smaller instead of breaking in two. 176 is everything next to it.
+  const word = name.split(' ').reduce((a, b) => (b.length > a.length ? b : a));
+  const size = sizeToFit(word, 26, (useWindowDimensions().width - 176) * 0.92);
   return (
     <GlassCard style={{ gap: space.md, backgroundColor: c.goldTint, borderColor: c.goldBorder }}>
       <View style={styles.rank}>
         <Turtle pose="trophy" height={92} skin={RANKS[rank.at]!.skin} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[t.caption, { fontSize: 14, color: c.goldText }]}>{tr('Rank {n} of {total}', { n: rank.at + 1, total: RANKS.length })}</Text>
-          <Text accessibilityRole="header" style={[t.title, { color: c.textPrimary }]}>{rankName(rank.id)}</Text>
+          <Text accessibilityRole="header" style={[t.title, { fontSize: size, color: c.textPrimary }]}>{name}</Text>
           <Text style={[t.bodyMedium, { fontSize: 15, color: c.textSecondary }]}>{tr('{shells} in all', { shells: shellsWord(shells) })}</Text>
         </View>
       </View>
