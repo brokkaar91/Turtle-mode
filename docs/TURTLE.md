@@ -163,7 +163,8 @@ Gratis is alles, voor één app naar keuze, zo lang je wilt. Premium is al je ap
 schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 - **De eerste maand zijn al je apps gratis**, in de app zelf (`src/lib/freeMonth.ts`). Niemand vult een betaalmiddel in, dus het kan ook nooit vanzelf een betaling
-  worden. Dat staat er al bij het kiezen van je apps, en op dag één op Vandaag.
+  worden. Dat staat er al bij het kiezen van je apps, en op dag één op Vandaag. De eerste bestanden bij Google hebben nog geen prijzen. Daar telt de maand niet: wie
+  test, krijgt hem helemaal vanaf de dag dat de prijzen erin zitten.
 - **Twee dagen voor het einde** komt er één bericht: wat er verandert, en dat je niets hoeft te doen. Daarna laat Vandaag één keer zien welke app gratis blijft.
 - **Daarna betaal je één keer € 24,99, of € 2,99 per maand.** De bedragen staan in `src/data/prices.json`, ook voor de website. Geen jaarabonnement, geen einddatum en geen
   korting. Bij "per maand" staat tot wanneer dat voordeliger is.
@@ -174,10 +175,11 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 ## Nagekeken
 
-- **622 tests** en ruim duizend willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen, en met schermen die Android zomaar
+- **623 tests** en ruim duizend willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen, en met schermen die Android zomaar
   weggooit: het schild komt op tijd en de tijd klopt.
-- **34 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **84 schermen op drie telefoonmaten** met de
-  Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt.
+- **34 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **90 schermen op drie telefoonmaten**, de
+  schilden op vijf, met de Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt. Gevonden op 2027-01-02: op een Galaxy S
+  viel het streepje dat met je ademt achter de knop, als de titel en de tip allebei twee regels zijn. Nitro wordt dan nu iets kleiner getekend.
 - **Op een trage telefoon** (`tools/preview/flash.js`): staat er tijdens het laden iets wat niet waar is? Gevonden op 2027-01-02: Week zei dan even "Bijna" tegen iemand
   met uren gewonnen tijd. Nu staat er dat je week wordt opgehaald.
 - **Nagemaakt Android 14:** start, schild, balkje naast de klok, het schild dat na 3 minuten vanzelf komt, weglopen met +5, de race, en de
@@ -188,9 +190,15 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 - Daar gevonden en opgelost: **Nitro kwam wel, maar met Vandaag erop in plaats van het schild.** Had Android de app gesloten, dan gooide het ons scherm weg zodra er weer een
   app openging, en het schild ging mee. Het bewaken hangt nu niet meer aan het scherm (`src/services/foregroundWatcher.ts`), en ons venster staat na een schild gewoon tussen je
   recente apps. Veeg je Protecturtle daar weg, dan gaat het bewaken door, ook midden in een bezoek en ook zonder "Zie welke app opent".
+- **Nagemaakt Android 16, met de app zoals hij naar Google gaat** (2027-01-02), dus met verkleinde programmacode: start, schild, balkje, het schild na precies 3 minuten, weglopen, de race, de app
+  wegvegen, het bewaken zonder "Zie welke app opent", de widget, je race delen en het toetsenbord. Daar gevonden en opgelost, allebei vóórdat iemand ze had:
+  - **De verkleinde app startte niet.** Het gereedschap van Android dat de code verkleint, dacht dat een stuk van Expo nergens voor diende. `modules/turtle-native/android/proguard-rules.pro` zegt nu
+    wat het moet laten staan, en `scripts/check-build.py` keurt een bestand zonder die regels af.
+  - **Eén veeg terug en je zat in Instagram.** Android 16 zegt de app niet meer dat je terug veegt, tenzij die erom vraagt (`withBackButton`). Nu kom je op je beginscherm.
 - Gevonden: één ontbrekend getal in een oude dag maakte overal "NaN" van. `wholeLog` in `src/lib/deal.ts` vult dat nu aan, en de wandelingen
   keuren elk scherm met een kapot getal af.
-- **Nog niet:** een echte telefoon, Android 15 of 16, en de konijnenholen in Samsung Internet en Firefox.
+- **Nog niet:** een echte telefoon, Android 15, een tablet, een echte aankoop, en de konijnenholen in Samsung Internet en Firefox. Op het nagemaakte Android 16 zit geen browser, dus de holen en
+  de achterdeur zijn alleen op 14 bekeken.
 
 ## Waar het staat
 
@@ -218,7 +226,12 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 Geoff, 2026-12-30: "Ook wil ik kijken of in de toekomst een race tegen andere mensen mogelijk is met een leader board." Het kan. Er is nog niets van gebouwd: voor het
 eerst gaat er dan iets van de telefoon af, dus eerst een ja.
 
-**Voorstel, in deze volgorde**
+Geoff, 2027-01-02: "Laat de race dan maar even." Hij wacht dus tot na de start, en tot Geoff er zelf om vraagt.
+
+**De kleinste vorm, zonder server:** je stuurt je stand zelf in jullie groepsapp, zoals bij Wordle. Wie erop tikt, ziet jouw schildpad op het eigen strand. Bij ons komt niets binnen. De
+stand verandert alleen als iemand hem opnieuw stuurt, en valsspelen is makkelijk.
+
+**Voorstel met een server, in deze volgorde**
 
 1. **Een race met vrienden, via een link.** Twee tot tien mensen, elke maandag opnieuw. Iedereen loopt met zijn eigen schild over hetzelfde strand. Dit werkt al met één
    vriend, en iedereen die meedoet stuurt de app door.

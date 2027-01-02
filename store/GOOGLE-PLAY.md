@@ -1,9 +1,16 @@
 # Google Play: wat je waar invult
 
-Hoort bij stap 9 en 10 van `docs/TURTLE-STAPPEN.md`. Links staat wat Google vraagt, rechts wat je invult. De Engelse teksten zijn voor de mensen van Google: kopieer ze
+Hoort bij `docs/TURTLE-STAPPEN.md`. Links staat wat Google vraagt, rechts wat je invult. De Engelse teksten zijn voor de mensen van Google: kopieer ze
 precies. Vraagt Google iets dat hier niet staat, vul dan niets in en stuur een screenshot.
 
-De vragen komen uit de uitleg van Google zelf, gelezen op 29 december 2026. De winkel verandert vaak, dus een knop kan net anders heten.
+| Wanneer | Welk deel |
+|---|---|
+| Stap 4, de app alleen voor jou | nog niets |
+| Stap 8, vóór de testers | deel 1, 2, 3, 4 en 6 |
+| Stap 10, betalen | deel 5 |
+| Stap 12, na de 14 dagen | deel 7 |
+
+De vragen komen uit de uitleg van Google zelf, gelezen op 29 december 2026 en opnieuw nagekeken op 2 januari 2027. De winkel verandert vaak, dus een knop kan net anders heten.
 
 ## 1. De winkelpagina
 
@@ -101,7 +108,7 @@ Protecturtle is an app blocker. The user picks the apps they want to use less an
 5. Je opent Instagram. Nitro staat ervoor, jullie ademen, en je kiest **Do something else**.
 6. Je gaat naar **Deal**, dan **Rabbit holes**, en tikt op **Reddit**. Open reddit.com in Chrome: Nitro zit erop. Kies **New tab**.
 
-Zet je telefoon eerst op Engels. Doe dit pas met de app die naar Google gaat, niet met de testapp. Claude helpt met de knoppen als je zover bent.
+Zet je telefoon eerst op Engels. Gebruik de app van stap 4, uit de Play Store, en niet de testapp. Claude helpt met de knoppen als je zover bent.
 
 ## 4. De dienst op de achtergrond
 
@@ -115,7 +122,7 @@ Google noemt dit **Foreground service permissions**, soort **Special use**.
 
 ## 5. Producten
 
-**Monetize with Play → Products.** Kan pas als er een app-bestand is geüpload. De ID's moeten **precies** zo heten, anders vindt de app ze niet. Het zijn er twee. Een
+**Monetize with Play → Products.** Kan zodra er een app-bestand bij Google staat, dus na stap 4. De ID's moeten **precies** zo heten, anders vindt de app ze niet. Het zijn er twee. Een
 jaarabonnement en een aanbieding horen er niet bij, en ook geen gratis proefperiode: de gratis maand zit in de app zelf, en Google hoeft er niets van te weten.
 
 **One-time products → Create one-time product** (één keer betalen)
@@ -146,4 +153,24 @@ Zet de Nederlandse naam en beschrijving er als vertaling bij: `Protecturtle Prem
 ## 6. De landen
 
 **Test and release → Production → Countries / regions.** Kies voor de start alleen **Netherlands**. Zo zien we eerst of de app en de prijs kloppen. Andere landen zet je er later in
-één tik bij.
+één tik bij. Doe hetzelfde bij **Closed testing → Manage track → Countries / regions**, anders kunnen je testers de app niet vinden.
+
+## 7. Na de 14 dagen: Apply for production
+
+Google vraagt dit alleen bij een persoonlijk account van na 13 november 2023 ([uitleg](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)). Vul alleen in
+wat echt zo was; Google ziet zelf hoeveel testers de app gebruikten.
+
+**Houd tijdens de proef bij:** hoeveel mensen hem installeerden, wat ze gebruikten, wat ze letterlijk zeiden, en wat we daarna veranderden. Stuur het aan Claude, dan schrijft die de
+antwoorden bij de eerste en de laatste groep vragen.
+
+| Google vraagt | Antwoord |
+|---|---|
+| Hoe makkelijk vond je testers? | eerlijk kiezen |
+| Gebruikten ze alles, en net zoals gewone gebruikers? | na de proef |
+| Wat zeiden ze, en hoe vroeg je dat? | na de proef: vijf vragen na een week, per appje of in een gesprek |
+| Voor wie is de app? | `People from 16 to 25 in the Netherlands who lose more time to TikTok, Instagram and YouTube than they want to. It is not for children: the app starts at 16.` |
+| Wat heeft iemand eraan? | `Protecturtle puts a calm moment between you and the app you open without thinking. A turtle stands in front of it, you breathe together for eight seconds, and then you choose. One agreement covers all your apps together, and walking away earns shells in a friendly race against animals. There is no account, no advertising and no tracking: how you use your phone never leaves it.` |
+| Hoeveel installaties verwacht je in het eerste jaar? | de laagste groep die past; het is maar een schatting |
+| Wat heb je veranderd na de test? | na de proef |
+| Hoe weet je dat hij klaar is? | na de proef |
+
