@@ -4,8 +4,12 @@
     APK=app-x86.apk python3 -u tools/android/phone.py ready calm apps install welcome setup day away
     NEXT=newer-x86.apk python3 -u tools/android/phone.py update month over buy                    (what Geoff does with a new test app)
     python3 -u tools/android/phone.py chrome sites deep asleep                                      (rabbit holes and the back door, in a real Chrome)
+    python3 -u tools/android/phone.py back                                                          (one swipe back never opens the app behind him; look at this on the newest Android)
     python3 -u tools/android/phone.py swiped backup                                                 (our screens are gone, and he comes all the same)
+    PACKAGE=app.protecturtle NEXT=store-with-prices.apk python3 -u tools/android/phone.py update prices      (does the payment service survive the smaller code?)
+    python3 -u tools/android/phone.py widget share                                                  (the turtle on the home screen, and the race as a picture)
     python3 -u tools/android/phone.py typing grows beach friend                                           (does the keyboard cover what someone types?)
+    PACKAGE=app.protecturtle APK=store-x86.apk python3 -u tools/android/phone.py install welcome setup …    (the real app instead of the test app)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
@@ -138,6 +142,11 @@ def day():
 def away():
     """Walks away: the turtle goes along, and shells come in."""
     tap('^Ga (lezen|wandelen|thee)'); time.sleep(.6); photo('away'); time.sleep(6); log('in front:', front()); counter('after walking away'); tab('Race')
+def back():
+    """The back button on the shield goes home, never into the app behind it. On a page of Protecturtle it goes one page back. Android 16 hides the button from an app that does not ask for it."""
+    home(); time.sleep(6); openapp(IG); log('shield after', comes(P)); time.sleep(12); sh('input keyevent KEYCODE_BACK'); time.sleep(8); v = front(); photo('back-shield')
+    log('BACK on the shield leads to', v, 'WRONG' if IG in v or P in v else 'GOOD'); home(); time.sleep(6)
+    start(); time.sleep(10); link('settings/sites'); seen('^Tik op een hol', 200); sh('input keyevent KEYCODE_BACK'); time.sleep(8); v = front(); photo('back-page'); log('BACK on a page leads to', v, 'GOOD' if P in v else 'WRONG')
 def tab(name):
     start(); time.sleep(8); tap(f'^{name}'); time.sleep(12); photo('tab-' + name.lower()); log(words(screen())[:400])
 def down(): sh('input swipe 360 1050 360 450 500'); time.sleep(5)
@@ -172,6 +181,10 @@ def buy():
     """Buying, which costs nothing in the test app: he guards them all again."""
     tab('Vandaag'); top(); down(); tap('^Bewaak al mijn apps'); time.sleep(12); photo('prices'); log(words(screen())[:500]); tap('^Betaal'); time.sleep(12); photo('bought'); log(words(screen())[:300])
     guarded(TT)
+def prices():
+    """A store version with a key: the payment service is asked for the first time. Without Google Play on this phone the prices still have to be there."""
+    start(); time.sleep(8); adb('logcat', '-c'); link('paywall'); seen('^Betaal', 200); time.sleep(20); photo('prices'); log(words(screen())[:500])
+    L = adb('logcat', '-d', t=60).split('\n'); log('still running:', bool(sh(f'pidof {P}').strip()), '| what it said:', [x[31:190] for x in L if re.search(r'FATAL|\[Purchases\]|ReactNativeJS', x)][-8:])
 def chrome():
     """A real browser, without its questions for a new phone."""
     sh(f'pm enable {CHROME}; pm grant {CHROME} android.permission.POST_NOTIFICATIONS; am set-debug-app --persistent {CHROME}; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line', 120)
@@ -219,7 +232,7 @@ def typing():
     sh('input keyevent KEYCODE_BACK'); time.sleep(8); photo('type-sheet-after'); log(words(screen())[:300]); tap('^Afgesproken'); time.sleep(8); log(words(screen())[:300])
 def link(to):
     """Opens a page of the app by its address."""
-    sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://{to}' {P}")
+    sh(f"am start -a android.intent.action.VIEW -d '{"protecturtletest" if P.endswith(".test") else "protecturtle"}://{to}' {P}")
 def beach():
     """An address of their own, typed on the beach."""
     sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Tik op een hol', 200); reach('^(Eigen hol|Zelf een site dichtzetten)'); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach'); above()
@@ -246,6 +259,13 @@ def backup():
     home(); sh('settings put secure enabled_accessibility_services ""'); time.sleep(6); start(); time.sleep(25); log('service off; the backup runs:', 'ForegroundPollService' in sh(f'dumpsys activity services {P}', 40))
     swipe_away(); log('the backup still runs:', 'ForegroundPollService' in sh(f'dumpsys activity services {P}', 40)); openapp(TT); log('BACKUP: shield after', comes(P)); seen('^Open voor', 120); photo('backup')
     home(); sh(f'settings put secure enabled_accessibility_services {SERVICE}; settings put secure accessibility_enabled 1'); log('service on again after', bound(150))
+def widget():
+    """The button in the app, Android's own question, and the turtle on the home screen."""
+    start(); time.sleep(8); link('settings/widgets'); seen('^Zet op mijn beginscherm', 200); tap('^Zet op mijn beginscherm'); time.sleep(8); photo('widget-ask'); log(words(screen())[:300])
+    tap('^(Add to home screen|Add automatically|Toevoegen|Automatisch)'); time.sleep(8); home(); time.sleep(25); photo('widget'); log(words(screen())[:300])
+def share():
+    """The race as a picture, in Android's own sheet."""
+    start(); time.sleep(8); link('race'); seen('^De race', 200); photo('race'); tap('^Deel mijn race'); time.sleep(25); photo('share'); log('sharing:', front(), '|', words(screen())[:300]); sh('input keyevent KEYCODE_BACK'); time.sleep(5); log('and back in', front())
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)
