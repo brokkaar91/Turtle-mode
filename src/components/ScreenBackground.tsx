@@ -11,7 +11,9 @@ const STARS = [[8, 74, 1.6], [204, 16, 1.2], [226, 56, 1.8], [262, 24, 1.2], [18
 
 /**
  * Behind every screen (docs/TURTLE.md): the beach by day, with two clouds at the
- * top, and the sea at night, with the light from far above.
+ * top, and the sea at night, with the light from far above. It goes on behind the
+ * clock; a page that scrolls stops under it (`marginTop: insets.top` on the ScrollView),
+ * or its words run through the time (seen on Android 16, 2027-01-02).
  */
 export default function ScreenBackground({ children, plain = false, high = false }: { children: React.ReactNode; /** Without the clouds, where a scene of its own is drawn. */ plain?: boolean; /** The clouds behind the top row, where words begin right under it. */ high?: boolean }) {
   const { c, isNight } = useTheme();

@@ -110,7 +110,7 @@ export default function DealTab() {
 
   return (
     <ScreenBackground>
-      <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
+      <ScrollView ref={scroll} style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
         <GameHeader play={play} />
         <Text accessibilityRole="header" style={[t.display, { color: c.textPrimary }]}>{tr('Your agreement')}</Text>
 

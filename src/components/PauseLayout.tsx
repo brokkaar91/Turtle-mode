@@ -55,9 +55,10 @@ export default function PauseLayout({ icon, name, emergency, tag, tone = 'mint',
   return (
     <ScreenBackground high>
       <ScrollView
+        style={{ marginTop: insets.top }}
         onLayout={(e) => measure({ room: e.nativeEvent.layout.height })}
         onContentSizeChange={(_, all) => measure({ all })}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, gap: short ? space.sm : space.md }]}
+        contentContainerStyle={[styles.content, { paddingTop: space.sm, gap: short ? space.sm : space.md }]}
       >
         <View style={styles.top}>
           {icon}

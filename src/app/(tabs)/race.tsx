@@ -53,7 +53,7 @@ export default function RaceTab() {
   return (
     <ScreenBackground>
       <KeyboardRoom>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
           <GameHeader play={play} />
           <View style={styles.top}>
             <View style={{ flex: 1 }}>

@@ -73,7 +73,7 @@ export default function Week() {
   const recent = fourteen.slice(-7);
   const frame = (children: React.ReactNode) => (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
+      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
         <GameHeader play={play} />
         <View>
           <Text accessibilityRole="header" style={[t.display, { color: c.textPrimary }]}>{tr('Your week')}</Text>

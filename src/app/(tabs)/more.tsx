@@ -122,7 +122,7 @@ export default function More() {
 
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
+      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
         <GameHeader play={play} />
         <Text accessibilityRole="header" style={[t.display, { color: c.textPrimary }]}>{tr('More')}</Text>
 

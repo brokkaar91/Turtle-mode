@@ -66,9 +66,10 @@ export default function SettingsScreen({
     <ScreenBackground high>
       <KeyboardRoom>
         <ScrollView
+          style={{ marginTop: insets.top }}
           contentContainerStyle={[
             styles.content,
-            { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xl },
+            { paddingTop: space.md, paddingBottom: insets.bottom + space.xl },
           ]}
           keyboardShouldPersistTaps="handled"
         >

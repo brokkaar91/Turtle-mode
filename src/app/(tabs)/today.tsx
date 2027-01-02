@@ -79,7 +79,7 @@ function TodayScreen() {
 
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
+      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: space.sm, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + space.xl }]}>
         <GameHeader play={play} />
         <View style={styles.hello}>
           <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[t.display, { flex: 1, fontSize: sizeToFit(hello, small ? 28 : 33, width - 2 * space.lg - 118), lineHeight: small ? 34 : 40, color: c.textPrimary }]}>{hello}</Text>
