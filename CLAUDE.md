@@ -70,7 +70,8 @@ Slow, dry, loyal. Nitro is never angry, never cute on purpose, never a coach. Sh
 ## Checks, before every push
 `npx tsc --noEmit -p .`, `npx eslint src`, `npx jest`, `python3 scripts/check-native.py`, `node tools/preview/keys.js` (0 missing, 0
 unused). After a change on a screen also `tools/preview/walk.js` (someone using the app) and `fits.js` (three phone sizes, both languages):
-see `tools/preview/README.md`. Look at every picture yourself. Then `scripts/build-local.sh --proef` makes the test app.
+see `tools/preview/README.md`. Look at every picture yourself. Then `scripts/build-local.sh --proef` makes the test app, and without `--proef` the file for Google Play.
+`scripts/check-build.py` reads every finished file: how buying works in it, its permissions, and what Google demands of the code.
 
 ## Working with Geoff
 - He is an entrepreneur, not a developer, and speaks Dutch. Explain in plain Dutch, short, with one recommendation.

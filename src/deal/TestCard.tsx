@@ -11,7 +11,7 @@ import { pretend, usePremium } from '@/store/premium';
 import { space } from '@/theme';
 
 /**
- * Only in the test app, never in a store file (scripts/check-premium-flag.py):
+ * Only in the test app, never in a store file (scripts/check-build.py):
  * what would otherwise mean waiting for tomorrow, for half past ten, for weeks,
  * or for the end of the free month.
  */

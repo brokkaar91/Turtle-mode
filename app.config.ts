@@ -61,12 +61,33 @@ const config: ExpoConfig = {
       'android.permission.RECEIVE_BOOT_COMPLETED',
       'android.permission.VIBRATE',
     ],
-    // expo-file-system asks for storage. We only write to our own cache (export,
-    // shared week image), which needs no permission, so Play never lists "Storage".
+    // What packages ask for and we don't use, so Google Play never lists it. scripts/check-build.py
+    // finds new ones in the finished file.
     blockedPermissions: [
       'android.permission.QUERY_ALL_PACKAGES',
+      // expo-file-system: we only write to our own cache (export, shared week image).
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      // expo-notifications: messages from a server, and who sent you to the store. Our notifications come from the phone itself.
+      'com.google.android.c2dm.permission.RECEIVE',
+      'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+      // expo-notifications again: a number on the app icon, per brand of phone. We never show one: nobody has to come back for a number.
+      'android.permission.READ_APP_BADGE',
+      'com.anddoes.launcher.permission.UPDATE_COUNT',
+      'com.htc.launcher.permission.READ_SETTINGS',
+      'com.htc.launcher.permission.UPDATE_SHORTCUT',
+      'com.huawei.android.launcher.permission.CHANGE_BADGE',
+      'com.huawei.android.launcher.permission.READ_SETTINGS',
+      'com.huawei.android.launcher.permission.WRITE_SETTINGS',
+      'com.majeur.launcher.permission.UPDATE_BADGE',
+      'com.oppo.launcher.permission.READ_SETTINGS',
+      'com.oppo.launcher.permission.WRITE_SETTINGS',
+      'com.sec.android.provider.badge.permission.READ',
+      'com.sec.android.provider.badge.permission.WRITE',
+      'com.sonyericsson.home.permission.BROADCAST_BADGE',
+      'com.sonymobile.home.permission.PROVIDER_INSERT_BADGE',
+      'me.everything.badger.permission.BADGE_COUNT_READ',
+      'me.everything.badger.permission.BADGE_COUNT_WRITE',
     ],
   },
   plugins: [

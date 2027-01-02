@@ -4,6 +4,7 @@
 # build (eas-cli fetches the key; the work folder is removed afterwards).
 #
 #   EXPO_TOKEN=… bash scripts/build-local.sh [out.aab]             the store file (about 20 minutes, Linux x64)
+#   EXPO_TOKEN=… bash scripts/build-local.sh --first [out.aab]     the first store file: no prices yet, every app guarded (src/config/billing.ts)
 #   EXPO_TOKEN=… bash scripts/build-local.sh --premium [out.apk]   to test on a phone, with Premium switched on
 #   EXPO_TOKEN=… bash scripts/build-local.sh --proef [out.apk]     the separate "Protecturtle Test" (src/config/trial.ts)
 #   bash scripts/build-local.sh --setup                            only install the tools
@@ -56,15 +57,19 @@ if [ "${1:-}" = "--setup" ]; then
   exit 0
 fi
 
-PROFILE=production
+PROFILE=production KIND=store
 OUT=${1:-$A/app.aab}
+if [ "${1:-}" = "--first" ]; then
+  PROFILE=first KIND=first
+  OUT=${2:-$A/app-first.aab}
+fi
 if [ "${1:-}" = "--premium" ]; then
-  PROFILE=preview-premium # no store file, so it leaves the version counter alone
+  PROFILE=preview-premium KIND=test # no store file, so it leaves the version counter alone
   OUT=${2:-$A/app-premium.apk}
   export ORG_GRADLE_PROJECT_reactNativeArchitectures=${TURTLE_ARCHS:-arm64-v8a,armeabi-v7a} # phones only, half the work
 fi
 if [ "${1:-}" = "--proef" ]; then
-  PROFILE=proef
+  PROFILE=proef KIND=test
   OUT=${2:-$A/app-proef.apk}
   export ORG_GRADLE_PROJECT_reactNativeArchitectures=${TURTLE_ARCHS:-arm64-v8a,armeabi-v7a}
 fi
@@ -77,11 +82,9 @@ export EAS_LOCAL_BUILD_WORKINGDIR=$A/work GRADLE_USER_HOME=$A/gradle CI=1
 export GRADLE_OPTS="-Dorg.gradle.workers.max=4 -Dorg.gradle.daemon=false"
 cd "$REPO"
 npx --yes eas-cli@latest build --local --platform android --profile "$PROFILE" --non-interactive --output "$OUT"
-WANT=off
-if [ "$PROFILE" != "production" ]; then WANT=on; fi
-if ! python3 "$REPO/scripts/check-premium-flag.py" "$OUT" "$WANT"; then
+if ! python3 "$REPO/scripts/check-build.py" "$OUT" "$KIND"; then
   mv "$OUT" "$OUT.wrong"
-  echo "Premium should be $WANT in this build. Do not use $OUT.wrong." >&2
+  echo "Do not use $OUT.wrong." >&2
   exit 1
 fi
 echo "Ready: $OUT"

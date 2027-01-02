@@ -9,7 +9,7 @@ import { allowNotifications } from '@/services/notifications';
 import { deleteEverything } from '@/services/reset';
 import { APP_NAME } from '@/config/brand';
 import { CONTACT_EMAIL } from '@/config/contact';
-import { PREMIUM_PREVIEW } from '@/config/billing';
+import { BILLING_ENABLED, PREMIUM_PREVIEW } from '@/config/billing';
 import { AGE_RANGES } from '@/lib/years';
 import { formatDay } from '@/lib/format';
 import { usePermissions } from '@/store/permissions';
@@ -126,21 +126,23 @@ export default function More() {
         <GameHeader play={play} />
         <Text accessibilityRole="header" style={[t.display, { color: c.textPrimary }]}>{tr('More')}</Text>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr('Premium. {plan}', { plan: planValue })}
-          onPress={() => router.push('/settings/subscription')}
-          style={({ pressed }) => [styles.plan, { backgroundColor: c.goldTint, borderColor: c.goldBorder, opacity: pressed ? 0.8 : 1 }]}
-        >
-          <View style={{ flex: 1, gap: 2, paddingVertical: space.base }}>
-            <Text style={[t.title, { fontSize: 24, lineHeight: 29, color: c.textPrimary }]}>Premium</Text>
-            <Text style={[t.bodyMedium, { fontSize: 15, lineHeight: 20, color: c.goldText }]}>{planValue}</Text>
-          </View>
-          <Turtle pose={entitled ? 'trophy' : 'hello'} height={98} skin="gold" move="idle" style={{ marginBottom: -4 }} />
-          <Icon name="chev" size={20} color={c.goldText} strokeWidth={2.4} />
-        </Pressable>
+        {BILLING_ENABLED ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Premium. {plan}', { plan: planValue })}
+            onPress={() => router.push('/settings/subscription')}
+            style={({ pressed }) => [styles.plan, { backgroundColor: c.goldTint, borderColor: c.goldBorder, opacity: pressed ? 0.8 : 1 }]}
+          >
+            <View style={{ flex: 1, gap: 2, paddingVertical: space.base }}>
+              <Text style={[t.title, { fontSize: 24, lineHeight: 29, color: c.textPrimary }]}>Premium</Text>
+              <Text style={[t.bodyMedium, { fontSize: 15, lineHeight: 20, color: c.goldText }]}>{planValue}</Text>
+            </View>
+            <Turtle pose={entitled ? 'trophy' : 'hello'} height={98} skin="gold" move="idle" style={{ marginBottom: -4 }} />
+            <Icon name="chev" size={20} color={c.goldText} strokeWidth={2.4} />
+          </Pressable>
+        ) : null}
 
-        {/* Only in the test app, never in a store file: scripts/check-premium-flag.py. */}
+        {/* Only in the test app, never in a store file: scripts/check-build.py. */}
         {PREMIUM_PREVIEW ? <TestCard /> : null}
 
         <Part title={tr('How it looks')} />

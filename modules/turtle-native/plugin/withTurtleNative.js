@@ -2,6 +2,7 @@ const {
   AndroidConfig,
   withAndroidManifest,
   withAndroidStyles,
+  withAppBuildGradle,
   withGradleProperties,
   withStringsXml,
 } = require('expo/config-plugins');
@@ -13,7 +14,7 @@ const {
  * needs in the app's own manifest has to be added here rather than edited by
  * hand. The module's own manifest (modules/turtle-native/android/src/main/
  * AndroidManifest.xml) declares the services and receivers; this plugin adds the
- * app-level entries and the SDK levels.
+ * app-level entries, the SDK levels and how the code is made smaller.
  *
  * Deliberately NOT added, per CLAUDE.md rule 4: QUERY_ALL_PACKAGES, Device
  * Admin, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS.
@@ -31,17 +32,45 @@ const mainQuery = (category) => ({
   ],
 });
 
-/** targetSdk 36 / minSdk 28, per CLAUDE.md "Tech stack". */
-function withSdkVersions(config) {
+/** Settings in android/gradle.properties. */
+function withProperties(config, properties) {
   return withGradleProperties(config, (cfg) => {
-    const set = (key, value) => {
+    for (const [key, value] of Object.entries(properties)) {
       const existing = cfg.modResults.find((p) => p.type === 'property' && p.key === key);
       if (existing) existing.value = value;
       else cfg.modResults.push({ type: 'property', key, value });
-    };
-    set('android.compileSdkVersion', '36');
-    set('android.targetSdkVersion', '36');
-    set('android.minSdkVersion', '28');
+    }
+    return cfg;
+  });
+}
+
+/** targetSdk 36 / minSdk 28, per CLAUDE.md "Tech stack". */
+function withSdkVersions(config) {
+  return withProperties(config, {
+    'android.compileSdkVersion': '36',
+    'android.targetSdkVersion': '36',
+    'android.minSdkVersion': '28',
+  });
+}
+
+/**
+ * R8 makes the program code smaller. From 2027-02-15 Google Play wants at least 25% of the code of an app
+ * like ours shrunk, renamed and optimized; scripts/check-build.py reads the numbers from the finished file.
+ * Expo leaves R8 off, and its template names the rules file that forbids optimizing.
+ */
+function withSmallerCode(config) {
+  config = withProperties(config, {
+    'android.enableProguardInReleaseBuilds': 'true',
+    // R8 needs more room than the 2 GB of the template.
+    'org.gradle.jvmargs': '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
+  });
+  return withAppBuildGradle(config, (cfg) => {
+    const before = 'getDefaultProguardFile("proguard-android.txt")';
+    const after = 'getDefaultProguardFile("proguard-android-optimize.txt")';
+    if (!cfg.modResults.contents.includes(after)) {
+      if (!cfg.modResults.contents.includes(before)) throw new Error('withSmallerCode: the template of build.gradle changed');
+      cfg.modResults.contents = cfg.modResults.contents.replace(before, after);
+    }
     return cfg;
   });
 }
@@ -86,6 +115,19 @@ function withPauseActivityFlags(config) {
   });
 }
 
+/**
+ * The back button reaches the app. On Android 16 an app for level 36 no longer hears it, unless it asks for that here, and
+ * React Native 0.79 knows no other way: one swipe back pushed the turtle aside, straight into the app behind him.
+ * Expo SDK 54 has a setting of its own for this (android.predictiveBackGestureEnabled).
+ * https://developer.android.com/about/versions/16/behavior-changes-16#predictive-back
+ */
+function withBackButton(config) {
+  return withAndroidManifest(config, (cfg) => {
+    AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults).$['android:enableOnBackInvokedCallback'] = 'false';
+    return cfg;
+  });
+}
+
 /** The accessibility disclosure string, so Play review can find it in the APK. */
 function withAccessibilityStrings(config) {
   return withStringsXml(config, (cfg) => {
@@ -123,8 +165,10 @@ function withDarkBars(config) {
 
 module.exports = function withTurtleNative(config) {
   config = withSdkVersions(config);
+  config = withSmallerCode(config);
   config = withLauncherQueries(config);
   config = withPauseActivityFlags(config);
+  config = withBackButton(config);
   config = withAccessibilityStrings(config);
   config = withDarkBars(config);
   return config;

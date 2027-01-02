@@ -16,8 +16,11 @@ import { language } from '@/i18n';
  * app. The secret key (sk_…) never goes in the app or the repo.
  */
 
-/** Build-time switch. Off = no price screen and everything unlocked. */
-export const BILLING_ENABLED = true;
+/**
+ * Off = no prices anywhere, and every app guarded. Only for the first file at Google Play (profile "first" in eas.json): prices can be
+ * made there once a file is in. scripts/check-build.py stops any other store file in which nobody can pay.
+ */
+export const BILLING_ENABLED = process.env.EXPO_PUBLIC_BILLING !== 'off';
 
 /** Public RevenueCat SDK key for Android, from eas.json (see above). The test app never talks to it. */
 export const REVENUECAT_ANDROID_KEY = PROEF ? '' : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '';

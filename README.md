@@ -43,3 +43,6 @@ node tools/preview/keys.js          # every text in both languages, none unused
 ```
 
 A test app: `scripts/build-local.sh --proef out.apk`. The accessibility service only works in a real build on a real phone, never in Expo Go.
+
+A file for Google Play: the same script without `--proef`. `scripts/check-build.py` then reads the file itself: how buying works in it, its permissions,
+the back button, and what Google demands of the code.

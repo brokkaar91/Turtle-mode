@@ -36,6 +36,12 @@
         "buildType": "app-bundle"
       },
       "autoIncrement": true
+    },
+    "first": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_BILLING": "off"
+      }
     }
   },
   "submit": {
