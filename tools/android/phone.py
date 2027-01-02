@@ -141,6 +141,12 @@ def away():
 def tab(name):
     start(); time.sleep(8); tap(f'^{name}'); time.sleep(12); photo('tab-' + name.lower()); log(words(screen())[:400])
 def down(): sh('input swipe 360 1050 360 450 500'); time.sleep(5)
+def reach(what):
+    """Scrolls down until this text is on screen."""
+    for _ in range(9):
+        if any(re.search(what, x[0], re.I) for x in screen()): return True
+        down()
+    log('NOT reached', what); return False
 def top(): [sh('input swipe 360 500 360 1300 200') for _ in range(3)]; time.sleep(5)
 def update():
     """The next test app over this one, as on a real phone: he has to be back on guard without being asked."""
@@ -216,11 +222,11 @@ def link(to):
     sh(f"am start -a android.intent.action.VIEW -d 'protecturtletest://{to}' {P}")
 def beach():
     """An address of their own, typed on the beach."""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Konijnenholen', 200); [down() for _ in range(3)]; tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach'); above()
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('settings/sites'); seen('^Tik op een hol', 200); reach('^(Eigen hol|Zelf een site dichtzetten)'); tap('^(Eigen hol|Zelf een site dichtzetten)'); keys(); sh('input text tweakers.net'); time.sleep(8); photo('type-beach'); above()
 def friend():
     """The key of a friend: the boxes stay above the keyboard, and a tap on them brings it back after someone put it away. (setup(more={'siteGuard': …}) first.)"""
-    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key')
-    sh('input keyevent KEYCODE_BACK'); time.sleep(10); photo('type-key-away'); tap('^(Typ de sleutel|12$)'); log('put away, and back with a tap', 'GOOD' if keys() else 'WRONG'); sh('input text 3'); time.sleep(8); photo('type-key-back'); log(words(screen())[:400])
+    sh('settings put secure show_ime_with_hard_keyboard 1'); link('pause/site-key?demo=1'); seen('Echt nodig', 200); tap('^Typ de sleutel'); keys(); sh('input text 12'); time.sleep(8); photo('type-key'); above()
+    sh('input keyevent KEYCODE_BACK'); time.sleep(10); photo('type-key-away'); tap('^(Typ de sleutel|12$)'); log('put away, and back with a tap', 'GOOD' if keys() else 'WRONG'); sh('input text 3'); time.sleep(8); photo('type-key-back'); above(); log(words(screen())[:400])
 
 def task():
     """The number of our task, and whether Android hides it: a hidden one is thrown away with the next app that opens."""
