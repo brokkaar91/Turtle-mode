@@ -30,7 +30,7 @@ type PremiumState = Standing & {
   available: boolean;
 
   load: () => Promise<void>;
-  /** The setup is done: the free month begins. Once; it never begins again. */
+  /** The setup is done: the free month begins. Once; it never begins again. In a build without prices it waits for the one that has them. */
   startMonth: (now?: number) => Promise<void>;
   seeMonth: () => Promise<void>;
   /** Start asking the payment service: from the screens about Premium, and at every start for whoever bought something. */
@@ -75,7 +75,7 @@ export const usePremium = create<PremiumState>((set, get) => ({
   },
 
   async startMonth(now = Date.now()) {
-    if (get().monthStart !== null) return;
+    if (!BILLING_ENABLED || get().monthStart !== null) return;
     set({ monthStart: now, ...stand(get().entitlement, now, now) });
     await setSetting(MONTH, now);
   },

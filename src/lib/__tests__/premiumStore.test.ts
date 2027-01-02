@@ -16,6 +16,8 @@ jest.mock('@/services/billing', () => ({
   fetchEntitlement: () => mockFetch(),
 }));
 
+/** With or without prices in this build. */
+const prices = (on: boolean) => void (jest.requireMock<{ BILLING_ENABLED: boolean }>('@/config/billing').BILLING_ENABLED = on);
 const premium: Entitlement = { ...FREE_ENTITLEMENT, active: true, kind: 'lifetime', productId: 'turtle_lifetime' };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -25,6 +27,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOON });
   usePremium.setState({ entitlement: FREE_ENTITLEMENT, monthStart: null, hadPremium: false, monthSeen: false });
   mockSettings.clear();
+  prices(true);
   mockConfigure.mockClear();
   mockFetch.mockClear();
 });
@@ -58,6 +61,22 @@ describe('the free month', () => {
     await has().load();
     expect(has().freeUntil).toBe(new Date(2027, 0, 29, 6).getTime());
     expect(mockSettings.get('freeMonthStart')).toBe(NOON);
+  });
+
+  it('waits for the first version with prices: nobody loses days of it in the test at Google', async () => {
+    prices(false);
+    await has().startMonth();
+    mockSettings.set('onboardingDone', true);
+    later(20);
+    await has().load();
+    expect(has()).toMatchObject({ entitled: true, monthStart: null, freeUntil: null });
+    expect(mockSettings.has('freeMonthStart')).toBe(false);
+    // The update with prices: a whole month from today.
+    prices(true);
+    later(40);
+    await has().load();
+    expect(mockSettings.get('freeMonthStart')).toBe(NOON + 40 * DAY);
+    expect(isPremium()).toBe(true);
   });
 
   it('ends by the clock, also while the app runs in the background for weeks', async () => {
