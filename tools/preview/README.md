@@ -25,7 +25,7 @@ test app: put `EXPO_PUBLIC_PROEF=1 EXPO_PUBLIC_PREMIUM_PREVIEW=1` and an empty `
 
 ```bash
 node tools/preview/walk.js "$PREVIEW_DIR/dist" 1/8        # someone using the app: 1/8 to 8/8, two at a time
-IN=en node tools/preview/fits.js "$PREVIEW_DIR/dist" /pause,/today   # three phone sizes: hidden buttons and cut-off texts
+IN=en node tools/preview/fits.js "$PREVIEW_DIR/dist" /pause,/today   # three phone sizes, the shields on five: hidden buttons, cut-off texts, a breath that falls behind the button
 node tools/preview/flash.js "$PREVIEW_DIR/dist" /week    # words that are there for a moment, while Android still reads its log
 ```
 

@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, useTheme } from '@/theme';
 import { toneOf, type Tone } from '@/theme/colors';
 
-import { SHORT_SCREEN } from './PauseTurtle';
+import { SHORT_SCREEN, TooHigh } from './PauseTurtle';
 import ScreenBackground from './ScreenBackground';
 
 /**
@@ -13,6 +13,10 @@ import ScreenBackground from './ScreenBackground';
  * is in the same place: whose it is, what is left, one line, the turtle, and the
  * choices. Only the turtle and the words differ. Whatever else a moment needs
  * comes in a sheet over it, never in a screen of its own.
+ *
+ * With a title and an idea of two lines each, the breath fell behind the button on
+ * a phone of 360 x 740 (seen on Android 16, 2027-01-02). So what does not fit is
+ * measured, and the turtle is drawn that much smaller.
  */
 export default function PauseLayout({ icon, name, emergency, tag, tone = 'mint', title, sub, turtle, children, actions }: {
   /** The app or site this is about: its icon and its name. */
@@ -38,9 +42,23 @@ export default function PauseLayout({ icon, name, emergency, tag, tone = 'mint',
   const look = toneOf(c, tone);
   // A long one ("Your 20 minutes of Instagram are used up") stays on two lines.
   const size = (short ? 29 : 35) - (title.length > 32 ? 5 : 0);
+
+  // Other words or another card: he starts at his own size again.
+  const what = [title, sub, tag, React.Children.toArray(children).length].join('|');
+  const [less, setLess] = useState({ what, by: 0 });
+  const tooHigh = less.what === what ? less.by : 0;
+  const measured = useRef({ room: 0, all: 0 });
+  function measure(now: { room?: number; all?: number }) {
+    const { room, all } = Object.assign(measured.current, now);
+    if (room > 0 && all > room + 1) setLess({ what, by: tooHigh + all - room });
+  }
   return (
     <ScreenBackground high>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, gap: short ? space.sm : space.md }]}>
+      <ScrollView
+        onLayout={(e) => measure({ room: e.nativeEvent.layout.height })}
+        onContentSizeChange={(_, all) => measure({ all })}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm, gap: short ? space.sm : space.md }]}
+      >
         <View style={styles.top}>
           {icon}
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[t.heading, { flexShrink: 1, fontSize: 20, lineHeight: 26, color: c.textPrimary }]}>{name}</Text>
@@ -56,7 +74,7 @@ export default function PauseLayout({ icon, name, emergency, tag, tone = 'mint',
           ) : null}
           {sub ? <Text style={[t.body, { fontSize: 16, lineHeight: 22, textAlign: 'center', color: c.textSecondary }]}>{sub}</Text> : null}
         </View>
-        <View style={styles.turtle}>{turtle}</View>
+        <View style={styles.turtle}><TooHigh.Provider value={tooHigh}>{turtle}</TooHigh.Provider></View>
         {children}
       </ScrollView>
 

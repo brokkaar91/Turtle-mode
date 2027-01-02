@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Ellipse, Path } from 'react-native-svg';
@@ -27,10 +27,14 @@ const HALF_BREATH_S = 4;
 /** The little blocks under the number. */
 const BLOCKS = 8;
 
+/** How much too high everything together is for this phone (dp): `PauseLayout` measures it, and his round gives way. */
+export const TooHigh = createContext(0);
+
 function useRound(): number {
   const { width, height } = useWindowDimensions();
-  const room = height < SHORT_SCREEN ? 178 : height < 780 ? 232 : 272;
-  return Math.min(room, width - 72);
+  const round = Math.min(height < SHORT_SCREEN ? 178 : height < 780 ? 232 : 272, width - 72);
+  // A quarter at most. What still does not fit then, scrolls.
+  return Math.max(Math.round(round * 0.75), Math.floor(round - useContext(TooHigh)));
 }
 
 const SPARK = 'M10 0C11 6 14 9 20 10C14 11 11 14 10 20C9 14 6 11 0 10C6 9 9 6 10 0Z';

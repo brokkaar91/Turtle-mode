@@ -1,8 +1,10 @@
 // node tools/preview/fits.js <dist> [part of a route, or several with commas]
 // Opens the screens of the browser build on phones of three sizes, with a status bar at
 // the top and Android's own three buttons at the bottom, and says where the main button
-// is out of sight, anything you can tap is hidden behind those buttons, or a text is cut
-// off with three dots. IN=en for the English app. A browser has
+// is out of sight, anything you can tap is hidden behind those buttons, the breath on a
+// shield is not in sight, or a text is cut off with three dots. The shields are looked at
+// on two more phones: a Galaxy S of 360 x 780, and one a little shorter. IN=en for the
+// English app. A browser has
 // no such bar, so ordinary pictures never show this (found on a real Android, 2026-12-27).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,6 +12,7 @@ const [, , DIST, only = ''] = process.argv;
 const OUT = process.env.OUT;
 const TOP = 28, BOTTOM = 48;
 const SIZES = [[360, 640], [384, 789], [412, 915]];
+const SHIELDS = [...SIZES, [360, 740], [360, 780]];
 const LANGUAGE = process.env.IN || 'nl';
 const Q = `lang=${LANGUAGE}&apps=3&premium=1`;
 const FIRST = `lang=${LANGUAGE}&apps=3&onboarded=0`;
@@ -23,6 +26,8 @@ const ROUTES = [
   ...['/paywall', '/today', '/more', '/settings/subscription'].flatMap((r) => ['month=3', 'free=1', 'plan=monthly', 'plan=canceled'].map((who) => [`${r}?${who}`, Q])),
   ['/paywall', Q], ['/onboarding/apps?month=3', FIRST], ['/onboarding/apps?free=1', FIRST],
   ...['ask', 'moreFirst', 'more', 'extra', 'used', 'own', 'times', 'night', 'plan', 'quiet', 'done', 'never', 'often'].map((d) => [`/pause/deal?demo=${d}`, `${Q}&instead=read,walk`]),
+  // With the longest idea under the button ("Phones in a pile. Who grabs first, pays."): the second one of the first thing, so two taps on "Another idea".
+  ...['ask', 'more', 'extra', 'own', 'night'].map((d) => [`/pause/deal?demo=${d}&long=1`, `${Q}&instead=friends,call`, 2]),
   ['/settings/legal?page=privacy', Q], ['/settings/legal?page=terms', Q],
   // The rabbit holes: open, closed with a lock on the deep ones, and their shields. (A long address shrinks on Android; a browser cuts it off.) The back door has the shield of its app.
   ['/settings/sites?closed=1', `${Q}&holes=reddit.com,nu.nl&door=1`], ['/settings/sites?key=1', `${Q}&friend=Sam`],
@@ -42,7 +47,7 @@ const server = http.createServer((req, res) => {
   await new Promise((r) => server.listen(0, r));
   const port = server.address().port;
   const b = await chromium.launch();
-  const jobs = ROUTES.flatMap(([route, q]) => SIZES.map(([w, h]) => ({ route, q, w, h })));
+  const jobs = ROUTES.flatMap(([route, q, taps = 0]) => (route.startsWith('/pause/') ? SHIELDS : SIZES).map(([w, h]) => ({ route, q, taps, w, h })));
   const wrong = [];
   let done = 0;
   if (OUT) fs.mkdirSync(OUT, { recursive: true });
@@ -55,6 +60,7 @@ const server = http.createServer((req, res) => {
       await page.clock.setFixedTime(new Date('2026-12-21T14:30:00'));
       await page.goto(`http://localhost:${port}${j.route}${j.route.includes('?') ? '&' : '?'}${j.q}`);
       await page.waitForTimeout(1500);
+      for (let n = 0; n < j.taps; n++) { await page.getByRole('button', { name: /^(Another idea|Een ander idee)$/ }).click({ timeout: 5000 }); await page.waitForTimeout(250); }
       const found = await page.evaluate(({ edge }) => {
         const out = [];
         const scrolls = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const s = getComputedStyle(e); if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e; } return null; };
@@ -65,6 +71,8 @@ const server = http.createServer((req, res) => {
         // The dark backdrop of a sheet covers the whole screen on purpose.
         for (const el of all) { const r = el.getBoundingClientRect(); if (r.height >= innerHeight - 1) continue; if (r.bottom > edge + 1 && !scrolls(el)) out.push(`achter de knoppen van Android: ${name(el)} (${Math.round(r.bottom - edge)})`); }
         for (const el of mains) { const r = el.getBoundingClientRect(); if (scrolls(el) && r.bottom > edge + 1) out.push(`hoofdknop pas na scrollen: ${name(el)} (${Math.round(r.bottom - edge)})`); }
+        // What tells how long the breath still takes, above the buttons of the shield.
+        for (const el of document.querySelectorAll('[role=timer]')) { const s = scrolls(el); const r = el.getBoundingClientRect(); if (s && r.bottom > s.getBoundingClientRect().bottom + 1) out.push(`het ademen valt achter de knop (${Math.round(r.bottom - s.getBoundingClientRect().bottom)})`); }
         // Text that is cut off with three dots.
         for (const el of document.querySelectorAll('div,span')) {
           const s = getComputedStyle(el);
@@ -78,7 +86,7 @@ const server = http.createServer((req, res) => {
         void inset;
         return out;
       }, { edge: j.h - BOTTOM });
-      if (OUT) { await page.evaluate(() => { for (const e of document.querySelectorAll('div')) if (e.scrollTop) e.scrollTop = 0; }); await page.screenshot({ path: `${OUT}/${j.w}_${j.route.replace(/[^a-z]+/gi, '_')}.png` }); }
+      if (OUT) { await page.evaluate(() => { for (const e of document.querySelectorAll('div')) if (e.scrollTop) e.scrollTop = 0; }); await page.screenshot({ path: `${OUT}/${j.w}x${j.h}_${j.route.replace(/[^a-z]+/gi, '_')}.png` }); }
       for (const f of found) wrong.push(`${j.w}×${j.h} ${j.route}: ${f}`);
       done++;
       await ctx.close();
