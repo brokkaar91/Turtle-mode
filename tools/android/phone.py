@@ -9,12 +9,12 @@
     PACKAGE=app.protecturtle NEXT=store-with-prices.apk python3 -u tools/android/phone.py update prices      (does the payment service survive the smaller code?)
     python3 -u tools/android/phone.py widget share                                                  (the turtle on the home screen, and the race as a picture)
     python3 -u tools/android/phone.py typing grows beach friend                                           (does the keyboard cover what someone types?)
-    PACKAGE=app.protecturtle APK=store-x86.apk python3 -u tools/android/phone.py install welcome setup …    (the real app instead of the test app)
+    PACKAGE=app.protecturtle APK=store.apks python3 -u tools/android/phone.py install welcome setup …    (the real app instead of the test app: from-store.sh)
 
 Every step is a function below, so `python3 phone.py "tab('Race')"` works too. Pictures and the log go to $TURTLE_ANDROID/phone.
 Slow: a step takes from half a minute to four. Reading the screen pushes our service aside for a moment, so tapping waits until it is back.
 """
-import html, json, os, re, sqlite3, subprocess, sys, time
+import glob, html, json, os, re, sqlite3, subprocess, sys, tempfile, time, zipfile
 
 A = os.environ.get('TURTLE_ANDROID', os.path.expanduser('~/.cache/turtle-android')); W = A + '/phone'
 P = os.environ.get('PACKAGE', 'app.protecturtle.test'); SERVICE = f'{P}/app.protecturtle.nativemodule.TurtleAccessibilityService'
@@ -95,10 +95,14 @@ def calm():
     sh('pm disable-user --user 0 com.android.vending; pm disable-user --user 0 com.android.chrome'); time.sleep(90); log('calm', sh('uptime').strip()[-40:])
 def apps():
     for f in (IG, TT, YT): log(f, adb('install', '-r', f'{W}/apps/{f}.apk', t=590)[-60:])
+def put(path):
+    """An .apk, or the pieces that from-store.sh cut out of a store file."""
+    if not path.endswith('.apks'): return adb('install', '-r', path, t=590)
+    d = tempfile.mkdtemp(); zipfile.ZipFile(path).extractall(d); return adb('install-multiple', '-r', *glob.glob(d + '/splits/*.apk'), t=590)
 def install():
     sh('settings put secure enabled_accessibility_services ""'); adb('uninstall', P, t=200)
     for _ in range(3):
-        log(adb('install', '-r', os.environ['APK'], t=590)[-120:])
+        log(put(os.environ['APK'])[-120:])
         if 'package:' in sh(f'pm path {P}'): return
 def welcome():
     """The very first screen, drawn by Android itself."""
@@ -159,7 +163,7 @@ def reach(what):
 def top(): [sh('input swipe 360 500 360 1300 200') for _ in range(3)]; time.sleep(5)
 def update():
     """The next test app over this one, as on a real phone: he has to be back on guard without being asked."""
-    log('update:', adb('install', '-r', os.environ['NEXT'], t=590)[-80:]); log('back on guard by itself after', bound(240))
+    log('update:', put(os.environ['NEXT'])[-80:]); log('back on guard by itself after', bound(240))
     start(); time.sleep(60); photo('update'); log(words(screen())[:300])
 def message():
     """When Android will show our next dated message (the end of the free month)."""

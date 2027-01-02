@@ -59,7 +59,7 @@ Er komt tot de start niets nieuws bij; alleen fouten worden gerepareerd. De test
 
 ## Nagekeken
 
-- 623 tests, 34 wandelingen door de app met 224 controles, en 90 schermen op drie telefoonmaten (de schilden op vijf) in twee talen: alles goed (2027-01-02). Ook 1200 willekeurige dagen op een
+- 624 tests, 34 wandelingen door de app met 224 controles, en 90 schermen op drie telefoonmaten (de schilden op vijf) in twee talen: alles goed (2027-01-02). Ook 1200 willekeurige dagen op een
   nagemaakte telefoon, met schilden op de website van een app en met schermen die Android zomaar weggooit.
 - Op een nagemaakt Android 14, met de nieuwe naam: start, ademen, openen, het balkje naast de klok, het schild dat na 3 minuten vanzelf komt (de teller stond op 180,0
   seconden), weglopen met +5 schelpen, en de race. Na een update staat de bewaking er vanzelf weer, met alle cijfers.
@@ -71,7 +71,8 @@ Er komt tot de start niets nieuws bij; alleen fouten worden gerepareerd. De test
   hoger terwijl het al open is (iemand zoekt een emoji), dan schuift het tekstvak mee. Een test kijkt elk tekstvak na.
 - Ook opgelost (2027-01-02): zolang Android je schermtijd nog las, zei Week even "Bijna", ook als je al uren terug had.
 - Op een nagemaakt Android 16, met de winkelversie zoals hij naar Google gaat (2027-01-02): start, schild, het balkje, het schild na precies 3 minuten, weglopen, de race, de app wegvegen, het
-  bewaken zonder "Zie welke app opent", de widget, je race delen en het toetsenbord. Daar gevonden en gerepareerd: de verkleinde app startte niet, en met één veeg terug zat je gewoon in Instagram.
+  bewaken zonder "Zie welke app opent", de widget, je race delen en het toetsenbord. Daar gevonden en gerepareerd: de verkleinde app startte niet, met één veeg terug zat je gewoon in Instagram, en tekst die
+  je weg scrolde, liep dwars door de klok. Probeer elk volgend winkelbestand zo: `tools/android/from-store.sh`.
 - Ook gerepareerd (2027-01-02): op een Galaxy S viel het streepje dat met je ademt achter de knop bij een lange tip. En de gratis maand telt niet tijdens de proef bij Google, zolang er
   nog geen prijzen in de app zitten.
 - Eerder gevonden en gerepareerd: op een heel drukke telefoon loopt Androids eigen logboek achter. De app dacht dan dat je op je beginscherm was en haalde het schild weg.

@@ -175,7 +175,7 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
 
 ## Nagekeken
 
-- **623 tests** en ruim duizend willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen, en met schermen die Android zomaar
+- **624 tests** en ruim duizend willekeurige dagen op een nagemaakte telefoon in de tests, ook met de website van een app ertussen, en met schermen die Android zomaar
   weggooit: het schild komt op tijd en de tijd klopt.
 - **34 wandelingen** door de app (`tools/preview/walk.js`), van de start tot "Alles verwijderen", ook door het einde van de gratis maand en het kopen, en **90 schermen op drie telefoonmaten**, de
   schilden op vijf, met de Android-knoppen (`tools/preview/fits.js`), in het Nederlands en Engels: geen knop zit erachter en geen tekst is afgekapt. Gevonden op 2027-01-02: op een Galaxy S
@@ -191,10 +191,13 @@ schildpad niet sneller. (Geoff, 2026-12-29: "Dus voer het hele plan in.")
   app openging, en het schild ging mee. Het bewaken hangt nu niet meer aan het scherm (`src/services/foregroundWatcher.ts`), en ons venster staat na een schild gewoon tussen je
   recente apps. Veeg je Protecturtle daar weg, dan gaat het bewaken door, ook midden in een bezoek en ook zonder "Zie welke app opent".
 - **Nagemaakt Android 16, met de app zoals hij naar Google gaat** (2027-01-02), dus met verkleinde programmacode: start, schild, balkje, het schild na precies 3 minuten, weglopen, de race, de app
-  wegvegen, het bewaken zonder "Zie welke app opent", de widget, je race delen en het toetsenbord. Daar gevonden en opgelost, allebei vóórdat iemand ze had:
+  wegvegen, het bewaken zonder "Zie welke app opent", de widget, je race delen en het toetsenbord. `tools/android/from-store.sh` snijdt de app uit het bestand
+  voor Google, met Googles eigen gereedschap, dus het is precies wat iemand uit de winkel krijgt. Daar gevonden en opgelost:
   - **De verkleinde app startte niet.** Het gereedschap van Android dat de code verkleint, dacht dat een stuk van Expo nergens voor diende. `modules/turtle-native/android/proguard-rules.pro` zegt nu
     wat het moet laten staan, en `scripts/check-build.py` keurt een bestand zonder die regels af.
   - **Eén veeg terug en je zat in Instagram.** Android 16 zegt de app niet meer dat je terug veegt, tenzij die erom vraagt (`withBackButton`). Nu kom je op je beginscherm.
+    Testapp 3 heeft deze fout nog.
+  - **Tekst liep door de klok.** Wat scrolde, schoof dwars door de tijd bovenin. Nu stopt het eronder.
 - Gevonden: één ontbrekend getal in een oude dag maakte overal "NaN" van. `wholeLog` in `src/lib/deal.ts` vult dat nu aan, en de wandelingen
   keuren elk scherm met een kapot getal af.
 - **Nog niet:** een echte telefoon, Android 15, een tablet, een echte aankoop, en de konijnenholen in Samsung Internet en Firefox. Op het nagemaakte Android 16 zit geen browser, dus de holen en

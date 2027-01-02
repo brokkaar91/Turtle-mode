@@ -48,7 +48,7 @@ let bad = 0, n = 0, turn = 0;
       async leave(label) { await me.tap(label); await p.clock.runFor(1700); await settle(); },
       async hold() { const b2 = p.getByRole('button', { name: /Houd/ }).last(); await b2.hover(); await p.mouse.down(); await p.clock.runFor(3400); await p.mouse.up(); await settle(); },
       mine: async () => Number(/Dat ben jij \| (\d+)/.exec(await me.text())?.[1] ?? NaN),
-      messages: () => p.evaluate(() => Object.values(window.phone.messages).join(' | ')),
+      messages: () => p.evaluate(() => Object.values(window.phone.messages).join(' | ').replace(/\u00a0/g, ' ')),
       where: () => new URL(p.url()).pathname,
     };
     try { await f(me); } catch (e) { me.ok('liep vast', false, e.message); }
